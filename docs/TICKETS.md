@@ -11,7 +11,7 @@ Tickets are GitHub Issues on the Project board **[Feevol Into — v1 build](http
 | --- | --- | --- | --- | --- | --- | --- |
 | FI-001 | #2 | Scaffold Next.js app: pnpm, strict TypeScript, Tailwind v4, ESLint, Prettier, `.nvmrc` | DevOps | — | M0 |  |
 | FI-002 | #3 | `ci.yml`: lint, typecheck, unit tests, build | DevOps | FI-001 (#2) | M0 |  |
-| FI-003 | #4 | Branch protection, PR template, CODEOWNERS, labels, Project board | DevOps | FI-001 (#2) | M0 | yes |
+| FI-003 | #4 | Branch protection, PR template, CODEOWNERS, labels, Project board | DevOps | FI-001 (#2) | M0 |  |
 | FI-004 | #5 | Vercel project, turn off Git auto-deploys, secrets, `preview.yml` | DevOps | FI-002 (#3) | M0 | yes |
 | FI-005 | #6 | Add spec and positioning to `docs/`, create every ticket as an issue | Spec & QA | FI-003 (#4) | M0 |  |
 | FI-006 | #7 | Ask Feevol for the domain, LinkedIn URL, contact email and AwAir/ProVision links | Spec & QA | — | M0 | yes |
@@ -41,7 +41,7 @@ Tickets are GitHub Issues on the Project board **[Feevol Into — v1 build](http
 | FI-042 | #31 | Blueprint section | Dev C | FI-014 (#12), FI-016 (#14) | M2 | yes |
 | FI-043 | #32 | About section with stats and recognition | Dev C | FI-014 (#12) | M2 |  |
 | FI-044 | #33 | Horizon section and contact paths | Dev C | FI-014 (#12), FI-016 (#14) | M2 | yes |
-| FI-045 | #34 | SEO: metadata, Open Graph images, JSON-LD, sitemap, robots | Dev C | FI-017 (#15) | M2 | yes |
+| FI-045 | #34 | SEO: metadata, Open Graph images, JSON-LD, sitemap, robots | Dev C | FI-017 (#15) | M2 |  |
 | FI-050 | #35 | Night theme pass on every section | Design Engineer | M2 done | M3 |  |
 | FI-051 | #36 | Motion polish and reduced-motion audit | Dev A | M2 done | M3 |  |
 | FI-052 | #37 | E2E, axe and visual regression suites; `e2e.yml` | Spec & QA (DevOps wires the workflow) | M2 done | M3 |  |

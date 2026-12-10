@@ -12,6 +12,8 @@ All agents share one GitHub account, and GitHub does not let an account approve 
 
 ### D-002: The repo is private for now
 
+> Superseded by D-022 (2026-12-11): Feevol made the repo public.
+
 The repo was created private as the safe default. Making it public is Feevol's call. It matters because, on a free GitHub plan, branch protection and required reviewers on environments are only available for public repos (affects FI-003 and FI-061).
 
 ### D-003: QA on a local production build until previews exist
@@ -38,6 +40,8 @@ FI-006 is Done when Feevol has answered the five early items: domain, LinkedIn U
 
 ### D-008: `TODO(feevol)` never reaches the page
 
+> Amended by D-030: `lib/content/todo.ts` is the one mechanism, and a `TODO(feevol)` string may be the value itself.
+
 The spec says both "anything not yet confirmed is written as `TODO(feevol): …`" and "no `TODO(feevol)` text renders in a production build". Ruling:
 
 - A value that is still `TODO(feevol)` is treated as missing. The link, button or field that would show it is not rendered (LinkedIn and email links, repo and demo buttons, role and duration in the flight data strip, `sameAs` entries).
@@ -46,6 +50,8 @@ The spec says both "anything not yet confirmed is written as `TODO(feevol): …`
 - Features that need a missing value (the `mailto:` contact cards) are accepted in M2 with a unit test that uses a fixture value; the real value is verified in FI-060.
 
 ### D-009: "Production" for photo placeholders means the production deployment
+
+> Amended by D-030: one switch decides for both unconfirmed copy and optional photo placeholders, and a plain local production build hides them.
 
 Optional photo slots hide "in production" and stay visible "in previews". This is decided by the deployment environment (`VERCEL_ENV === "production"`, or one explicit environment variable that `production.yml` sets), not by `NODE_ENV`. A local `pnpm build && pnpm start` and every preview show placeholders, so gaps stay easy to spot during QA.
 
@@ -71,6 +77,8 @@ Components may not hard-code copy, but the sample omits strings the spec uses el
 The spec names five client islands (intro, theme toggle, scroll runway, role rotator, board flicker) but also specifies behaviour that needs client code: the header hiding on scroll, the mobile menu's focus trap, and the stat count-up. These are allowed as small client components of their own. The limit that counts is the budget: home page first-load JavaScript under 120 KB gzipped. Everything else stays a Server Component.
 
 ### D-015: The amber focus ring must reach 3:1
+
+> Resolved by D-028: the two-tone ring is accepted.
 
 The spec asks for a visible amber focus ring and WCAG 2.2 AA. The starting dawn accent `#FFB000` on a white surface is about 1.9:1, below the 3:1 that AA asks of focus indicators. The ring stays amber, since the spec is explicit, but it must reach 3:1 against the surface next to it in both themes. How is the Design Engineer's call in FI-010 (a deeper amber for the ring on light surfaces, or a second contrasting edge), recorded in `styles/globals.css`.
 
@@ -109,3 +117,70 @@ The spec's QA flow says "file a `bug` issue". The label set has `type:bug`; that
 | lychee link check | FI-052 |
 | Smoke test of every route after the production deploy | FI-061 |
 | `content/more-projects.ts` | FI-035 |
+
+## Feevol's answers (2026-12-11, relayed by the team lead)
+
+### D-022: First answers to FI-006
+
+| Question | Answer | What follows |
+| --- | --- | --- |
+| Domain | `fvlnt.tech` | Another of Feevol's projects already uses this domain. In FI-061 DevOps checks the existing DNS records before proposing any change and never replaces a record that project needs. Canonical URLs, the sitemap and Open Graph use this domain from FI-045 on. |
+| LinkedIn | `https://www.linkedin.com/in/feevolinto` | In `site.links.linkedin`; used by the footer, Horizon and JSON-LD `sameAs`. |
+| AwAir and ProVision links | There are none | `repo: null` and `demo: null` in both files. No button renders. This is an answer, not a `TODO(feevol)`. |
+| Role on the five project case studies | "Project Manager, Developer, Designer" | The `role` of frizko, solarscope-ph, up-siyasat, awair and provision. `aws-sbg-upmin` keeps "Community Lead" (the lead told Feevol). |
+| Repo visibility | Public | Supersedes D-002. Branch protection and required reviewers on the `production` environment are available. Because the repo is public, CI must not be moved to a self-hosted runner (`CI_RUNNER`) while pull requests from forks can trigger it. |
+
+Still open, so FI-006 is not Done (D-007): the contact email. Open for later tickets: duration and outcome numbers for each case study, copy approvals, photos, and the Vercel project, token and three secrets, plus Feevol's choice on Vercel preview authentication.
+
+## Spec & QA rulings (2026-12-11, first review round: pull requests #43 to #48)
+
+### D-023: CI runs on pull requests and on pushes to `main`
+
+The spec says `ci.yml` runs on "every pull request and push". It runs on every pull request (each push to its branch) and on every push to `main`, not on pushes to other branches. Accepted: every commit that can reach `main` is checked, and running each pull request commit twice adds nothing. `format:check` is an accepted extra step.
+
+### D-024: FI-001 deviations, accepted
+
+- **CSP with `'unsafe-inline'` in `script-src` and `style-src`.** All routes must stay static, a nonce needs per-request rendering, and the App Router's own inline scripts change per build, so hashes cannot be listed. Scripts still load from this origin only, with no `eval` in production. The pre-paint theme script is a plain inline script; nobody adds a hash or nonce for it. FI-053 re-checks this against Lighthouse Best Practices.
+- **TypeScript 6.0.3, ESLint 9, jsdom 29.** "Latest stable" is read as the latest version the rest of the toolchain accepts. Each hold-back and its reason is listed in `.github/dependabot.yml` and lifted when the reason goes away.
+- **HSTS without `includeSubDomains` or `preload`.** Required, not just accepted: `fvlnt.tech` hosts another project (D-022), and `includeSubDomains` would bind its subdomains. Revisit only in FI-061, with Feevol.
+
+### D-025: One source for section ids and labels: `site.sections`
+
+`content/site.ts` holds the six sections (`site.sections`: `id`, `aviation`, `plain`, `runwayLabel`) and is the only source. `content/sections.ts` from FI-018 is retired.
+
+- Section keys are the anchor ids: `home`, `work`, `engine`, `blueprint`, `about`, `horizon`.
+- Header links are derived from the sections, not typed again. `site.nav` lists which sections appear and in what order; a section may carry an optional `navLabel` that the header shows instead of `plain`. Horizon gets `navLabel: "Contact"` (D-010). The `href` is built from the `id`.
+- The shell's own strings (skip link, not-found page, site name and description) live in `site.ts` (`site.a11y.skipToContent` already exists; a `notFound` block is added).
+- Helpers that are code, not copy (`sectionHeadingId`, `dualLabel`, `MAIN_ID`), live with the `Section` component in `components/layout/`.
+
+### D-026: One container and spacing mechanism: the Design Engineer's utilities
+
+`section-y` and `page-container` in `styles/globals.css` are the only place the section padding, the content width and the gutters are defined. Dev C's `Section` and `Container` components stay as the structural wrappers every section uses (they carry the `id`, `data-runway-label` and heading contract), but they apply those two utilities and hold no literal spacing values. Nobody else writes `max-w-[1200px]`, `pl-[72px]`, `py-20 lg:py-32` or their equivalents.
+
+### D-027: Gallery captions
+
+The spec asks for gallery captions but the frontmatter sample has only ids. A `gallery` entry is either a photo id (`IMG-07`, as in the spec) or an object `{ id: IMG-07, caption: "…" }`. A caption may be a `TODO(feevol)` note. An image without a confirmed caption renders without one in production. Still at most three entries. Dev B adds this to the schema before FI-031.
+
+### D-028: Two-tone focus ring
+
+Accepted, and it settles D-015: a 2px `--accent` outline at a 2px offset, with the gap filled by `--focus-backing`. The ring is still amber and 2px at 2px offset as the spec says; the dark backing carries the 3:1 contrast on light surfaces. Rule for component authors: the backing is a `box-shadow`, so a component that sets its own `box-shadow` (Card) must keep the backing in its focus state, or use the `focus-ring` utility.
+
+### D-029: Dawn color limits
+
+- Dawn `--brand` is `#1560DB` (spec start `#1667E8`), so it reaches 4.5:1 on `--surface-muted`. Accepted; the spec calls its values starting points.
+- On the blue lower part of a dawn sky gradient (`--sky-bottom`), text under 24px (or under 18.66px bold) uses `--ink`. `--brand` and `--ink-muted` are for large text there. QA checks this on every section that puts text over a sky gradient (Hero, Horizon).
+- `--accent` is never text or an icon on a light surface.
+
+### D-030: One switch for showing gaps
+
+Amends D-008 and D-009. `lib/content/todo.ts` is the single mechanism.
+
+- A value Feevol has not confirmed is a string starting `TODO(feevol): `. Components pass copy through `copy()` or `copyList()`; a URL or email that is still a TODO is never used, in any build.
+- `showTodos()` decides whether gaps are visible: `NEXT_PUBLIC_SHOW_TODOS=1` or a preview deploy shows them; `next dev` and unit tests show them; any other production build hides them.
+- PhotoSlot (FI-013) uses the same switch for optional slots: an empty optional slot shows its placeholder when `showTodos()` is true and hides otherwise. Required slots always show their placeholder.
+- `preview.yml` sets `NEXT_PUBLIC_SHOW_TODOS=1` for the preview build explicitly, since a `vercel build` in GitHub Actions is not guaranteed to define `NEXT_PUBLIC_VERCEL_ENV`.
+- QA reviews every section twice: a `NEXT_PUBLIC_SHOW_TODOS=1` build to see the gaps, and a plain production build to confirm no `TODO(feevol)` text is in the HTML.
+
+### D-031: `<main>` belongs to the layout
+
+`app/layout.tsx` renders the one `<main id="main">`. Pages and templates never render their own `<main>`.
