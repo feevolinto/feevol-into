@@ -151,4 +151,34 @@ describe("Card", () => {
     expect(screen.getByRole("article")).toBeInTheDocument();
     expect(screen.getAllByRole("link")).toHaveLength(1);
   });
+
+  it("draws the link's focus ring on the card itself, so overflow-hidden cannot clip it (D-037)", () => {
+    render(
+      <Card as="article" interactive className="overflow-hidden" data-testid="card">
+        <a href="#case-study" className={cardLinkClassName}>
+          Read
+        </a>
+      </Card>,
+    );
+    const card = screen.getByTestId("card");
+    const link = screen.getByRole("link");
+    // The card clips its content and still carries the ring: outline plus backing shadow,
+    // both on the card element, switched on by its focused link.
+    expect(card).toHaveClass("overflow-hidden");
+    expect(card.className).toContain("has-[.card-link:focus-visible]:outline-2");
+    expect(card.className).toContain("has-[.card-link:focus-visible]:outline-offset-2");
+    expect(card.className).toContain("has-[.card-link:focus-visible]:outline-accent");
+    expect(card.className).toMatch(
+      /has-\[\.card-link:focus-visible\]:shadow-\[0_0_0_2px_var\(--focus-backing\)/,
+    );
+    // The link is what the card looks for, and it draws no ring of its own (a ring on the
+    // link or on its ::after would sit inside the clip).
+    expect(link).toHaveClass("card-link", "focus-visible:outline-none");
+    expect(link.className).not.toMatch(/after:(focus-ring|outline)/);
+  });
+
+  it("gives a plain card no link-focus styles", () => {
+    render(<Card data-testid="card">Body</Card>);
+    expect(screen.getByTestId("card").className).not.toContain("card-link");
+  });
 });
