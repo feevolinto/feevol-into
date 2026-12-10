@@ -1,11 +1,11 @@
 import { Section, SectionHeading } from "@/components/layout/Section";
-import { sections } from "@/content/sections";
+import { site } from "@/content/site";
 
 // Stub (FI-018). FI-043 fills it in.
 export function About() {
   return (
     <Section sectionKey="about" className="min-h-svh">
-      <SectionHeading sectionKey="about">{sections.about.plain}</SectionHeading>
+      <SectionHeading sectionKey="about">{site.sections.about.plain}</SectionHeading>
     </Section>
   );
 }

@@ -1,4 +1,4 @@
-import type { SectionKey } from "@/content/sections";
+import type { SectionKey } from "@/content/site";
 
 /**
  * The contract between the page shell and everything that navigates it (skip link,

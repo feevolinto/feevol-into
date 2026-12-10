@@ -6,7 +6,7 @@ import { Hero } from "@/components/sections/Hero";
 import { Horizon } from "@/components/sections/Horizon";
 
 // The one-page site: six sections in the spec's order ("Section specs" in docs/SPEC.md).
-// `<main>` lives in app/layout.tsx. The order must match `sections` in content/sections.ts.
+// `<main>` lives in app/layout.tsx. The order must match `site.sections` in content/site.ts.
 export default function HomePage() {
   return (
     <>

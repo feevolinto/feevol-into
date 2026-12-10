@@ -12,10 +12,10 @@ import { FlightLog } from "@/components/sections/FlightLog";
 import { Hero } from "@/components/sections/Hero";
 import { Horizon } from "@/components/sections/Horizon";
 import { MAIN_ID, sectionHeadingId } from "@/components/layout/section-contract";
-import { sections, shell } from "@/content/sections";
+import { site } from "@/content/site";
 
 // The table under "Section specs" in docs/SPEC.md, written out on purpose: the test
-// must fail if content/sections.ts drifts from the spec.
+// must fail if site.sections drifts from the spec.
 const spec = [
   { name: "Hero", Component: Hero, id: "home", label: "DEPARTURE / Home", heading: "H1" },
   {
@@ -82,11 +82,13 @@ describe("section stubs", () => {
   });
 });
 
-describe("content/sections.ts", () => {
+describe("site.sections", () => {
   it("lists the six sections in the spec's order", () => {
-    expect(Object.keys(sections)).toEqual(spec.map((row) => row.id));
-    expect(Object.values(sections).map((section) => section.id)).toEqual(spec.map((row) => row.id));
-    expect(Object.values(sections).map((section) => section.runwayLabel)).toEqual(
+    expect(Object.keys(site.sections)).toEqual(spec.map((row) => row.id));
+    expect(Object.values(site.sections).map((section) => section.id)).toEqual(
+      spec.map((row) => row.id),
+    );
+    expect(Object.values(site.sections).map((section) => section.runwayLabel)).toEqual(
       spec.map((row) => row.label),
     );
   });
@@ -134,7 +136,7 @@ describe("root layout", () => {
     const first = doc.body.querySelector(FOCUSABLE);
 
     expect(first?.tagName).toBe("A");
-    expect(first?.textContent).toBe(shell.skipLink);
+    expect(first?.textContent).toBe(site.a11y.skipToContent);
     expect(first?.getAttribute("href")).toBe(`#${MAIN_ID}`);
   });
 
@@ -150,8 +152,8 @@ describe("root layout", () => {
   });
 
   it("gives the page a title and description", () => {
-    expect(metadata.title).toMatchObject({ default: shell.name });
-    expect(metadata.description).toBe(shell.description);
+    expect(metadata.title).toMatchObject({ default: site.name });
+    expect(metadata.description).toBe(site.identityLine);
   });
 });
 
@@ -159,7 +161,7 @@ describe("not-found page", () => {
   it("renders its copy from content with a link home", () => {
     const { getByRole } = render(<NotFound />);
 
-    expect(getByRole("heading", { level: 1 })).toHaveTextContent(shell.notFound.title);
-    expect(getByRole("link", { name: shell.notFound.homeLink })).toHaveAttribute("href", "/");
+    expect(getByRole("heading", { level: 1 })).toHaveTextContent(site.notFound.title);
+    expect(getByRole("link", { name: site.notFound.homeLink })).toHaveAttribute("href", "/");
   });
 });
