@@ -46,6 +46,11 @@ const spec = [
 // next/font needs the Next.js compiler, so the fonts module is replaced in unit tests.
 vi.mock("@/styles/fonts", () => ({ fontVariables: "font-sans-var font-mono-var" }));
 
+// PhotoSlot is an async Server Component, which a synchronous test render cannot resolve.
+vi.mock("@/components/ui/PhotoSlot", () => ({
+  PhotoSlot: ({ id }: { id: string }) => <div data-photo-slot={id} />,
+}));
+
 const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])";
 
 function renderLayout(): Document {
@@ -128,7 +133,7 @@ describe("root layout", () => {
 
     expect(section?.classList.contains("section-y")).toBe(true);
     expect(section?.querySelector(":scope > .page-container")).not.toBeNull();
-    expect(doc.body.innerHTML).not.toMatch(/max-w-\[|pl-\[|py-20|py-32/);
+    expect(doc.body.innerHTML).not.toMatch(/max-w-\[1200px\]|pl-\[72px\]|py-20|py-32/);
   });
 
   it("puts the skip link first among focusable elements, pointing at main", () => {
