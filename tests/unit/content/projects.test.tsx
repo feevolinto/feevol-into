@@ -365,4 +365,18 @@ describe("renderMdx", () => {
     const source = "Kept.\n\n<Note>TODO(feevol): the note</Note>";
     expect(await html(source, { Note })).toBe("<p>Kept.</p>");
   });
+
+  it("treats a component as unconfirmed when one of its props holds the marker", async () => {
+    function Map({ todo, items }: { todo?: string; items: string[] }) {
+      return <figure data-note={todo}>{items.join(", ")}</figure>;
+    }
+    const source = 'Kept.\n\n<Map todo="TODO(feevol): confirm" items={["a", "b"]} />';
+    expect(await html(source, { Map })).toBe(
+      '<p>Kept.</p>\n<figure data-note="TODO(feevol): confirm">a, b</figure>',
+    );
+
+    productionBuild();
+    expect(await html(source, { Map })).toBe("<p>Kept.</p>");
+    expect(await html('<Map items={["TODO(feevol): name"]} />', { Map })).toBeNull();
+  });
 });

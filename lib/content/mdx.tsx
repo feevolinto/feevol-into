@@ -18,11 +18,17 @@ type MarkdownNode = {
   type: string;
   value?: string;
   children?: MarkdownNode[];
+  /** Props of a component written in the MDX: a string, or an expression with its source. */
+  attributes?: { value?: string | { value?: string } | null }[];
   data?: { hProperties?: Record<string, string> };
 };
 
+/** The text of a block: its own text, its children's, and the props of a component. */
 function textOf(node: MarkdownNode): string {
-  return (node.value ?? "") + (node.children ?? []).map(textOf).join("");
+  const props = (node.attributes ?? []).map((attribute) =>
+    typeof attribute.value === "string" ? attribute.value : (attribute.value?.value ?? ""),
+  );
+  return [node.value ?? "", ...props, ...(node.children ?? []).map(textOf)].join(" ");
 }
 
 function stripDraftPrefixes(node: MarkdownNode): void {
@@ -67,7 +73,9 @@ function filterBlocks(nodes: MarkdownNode[], show: boolean): MarkdownNode[] {
  * - in a production build is left out, and so is a list or quote it leaves empty;
  * - where unconfirmed copy shows, renders with `data-todo="gap"` or `data-todo="draft"`,
  *   and a draft loses its `TODO(feevol) draft:` prefix.
- * Write the marker at the start of the paragraph or list item it applies to. A heading
+ * Write the marker at the start of the paragraph or list item it applies to. A component
+ * is unconfirmed when its content or any of its props contains the marker, for example
+ * `<SystemsMap todo="TODO(feevol): confirm these connections" … />`. A heading
  * above a block that is still a TODO stays, so keep headings out of unconfirmed parts or
  * mark the heading too.
  *
