@@ -17,7 +17,9 @@ jobs:
   ci:
     # Branch protection on main requires this check by name. Do not rename it.
     name: CI
-    runs-on: ubuntu-latest
+    # GitHub-hosted by default. To move CI to a self-hosted runner without a code
+    # change, set the repository variable CI_RUNNER to that runner's label.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - name: Check out
