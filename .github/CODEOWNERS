@@ -1,0 +1,61 @@
+# Folder ownership, from the table in docs/SPEC.md ("Team, workflow and ticket board").
+#
+# All six agents share one GitHub account, so every rule names @feevolinto and GitHub
+# cannot route a review to one agent. The comment above each group names the owning
+# agent: that is who reviews a change there, and who to ask (through the lead) before
+# editing a file you do not own. Approvals are pull request comments; see CLAUDE.md.
+#
+# The last matching rule wins, so the specific rules sit below the general ones.
+
+# DevOps (devops): anything not listed below, which is the root config files
+*                                   @feevolinto
+
+# DevOps (devops): CI/CD, Vercel, Next.js and tool config
+/.github/                           @feevolinto
+/vercel.json                        @feevolinto
+/next.config.ts                     @feevolinto
+
+# Team lead (lead): working rules for agents
+/CLAUDE.md                          @feevolinto
+/.claude/                           @feevolinto
+
+# Spec & QA lead (qa)
+/docs/                              @feevolinto
+/tests/e2e/                         @feevolinto
+
+# Shared (author of the code under test): unit tests
+/tests/unit/                        @feevolinto
+
+# Design Engineer (design)
+/styles/                            @feevolinto
+/components/ui/                     @feevolinto
+/components/theme/                  @feevolinto
+/illustrations/                     @feevolinto
+/scripts/dotify-portrait.ts         @feevolinto
+
+# Dev A: motion (dev-a)
+/components/sections/Hero*          @feevolinto
+/components/intro/                  @feevolinto
+/components/runway/                 @feevolinto
+
+# Dev B: work (dev-b)
+/content/projects/                  @feevolinto
+/content/more-projects.ts           @feevolinto
+/lib/content*                       @feevolinto
+/components/case-study/             @feevolinto
+/components/sections/FlightLog*     @feevolinto
+/app/work/                          @feevolinto
+
+# Shared, reviewed by Dev B (dev-b): created by Dev B, anyone may edit in a small pull request
+/content/site.ts                    @feevolinto
+
+# Dev C: story (dev-c)
+/app/page.tsx                       @feevolinto
+/app/layout.tsx                     @feevolinto
+/components/layout/                 @feevolinto
+/components/sections/Engine*        @feevolinto
+/components/sections/Blueprint*     @feevolinto
+/components/sections/About*         @feevolinto
+/components/sections/Horizon*       @feevolinto
+/app/sitemap.ts                     @feevolinto
+/app/robots.ts                      @feevolinto
