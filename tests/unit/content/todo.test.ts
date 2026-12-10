@@ -96,7 +96,7 @@ describe("hasTodo", () => {
 describe("content/site.ts", () => {
   it("matches the facts Feevol has confirmed", () => {
     expect(site.links.linkedin).toBe("https://www.linkedin.com/in/feevolinto");
-    expect(isTodo(site.links.email)).toBe(true);
+    expect(site.links.email).toBe("intofeevol@gmail.com");
     expect(site.roles).toHaveLength(5);
     expect(site.roleShortForms[site.roles[4]]).toBe("Community Lead, AWS SBG UPMin");
     expect(site.bio.startsWith("I'm Feevol, a developer who builds products end to end.")).toBe(
@@ -109,10 +109,24 @@ describe("content/site.ts", () => {
     ]);
   });
 
-  it("gives every section an anchor and a runway label made of its two labels", () => {
-    for (const section of Object.values(site.sections)) {
+  it("keys every section by its anchor id and builds the runway label from both labels", () => {
+    expect(Object.keys(site.sections)).toEqual([
+      "home",
+      "work",
+      "engine",
+      "blueprint",
+      "about",
+      "horizon",
+    ]);
+    for (const [key, section] of Object.entries(site.sections)) {
+      expect(section.id).toBe(key);
       expect(section.runwayLabel).toBe(`${section.aviation} / ${section.plain}`);
-      expect(section.id).toMatch(/^[a-z]+$/);
     }
+  });
+
+  it("derives the header links from the sections, with Contact for Horizon", () => {
+    const labels = site.nav.map((key) => site.sections[key].navLabel ?? site.sections[key].plain);
+    expect(labels).toEqual(["Work", "How I build", "How I design", "About", "Contact"]);
+    expect(site.nav.map((key) => site.sections[key].id)).toEqual([...site.nav]);
   });
 });

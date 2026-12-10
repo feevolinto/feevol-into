@@ -34,6 +34,18 @@ const optionalLink = z.union([
 ]);
 
 /**
+ * One gallery image (ruling D-027): a photo id, or `{ id, caption }`. Both forms load as
+ * `{ id, caption }`, with `caption: null` when there is none. A caption may be a
+ * `TODO(feevol)` note; render it through `copy()`.
+ */
+export const galleryItemSchema = z.union([
+  imageIdSchema.transform((id) => ({ id, caption: null as string | null })),
+  z.strictObject({ id: imageIdSchema, caption: text }),
+]);
+
+export type GalleryItem = z.infer<typeof galleryItemSchema>;
+
+/**
  * Frontmatter of `content/projects/<slug>.mdx`, as in the spec's "Content model".
  * Every key is required and unknown keys are rejected, so a typo fails the build.
  */
@@ -52,7 +64,7 @@ export const projectFrontmatterSchema = z
     repo: optionalLink,
     demo: optionalLink,
     cover: imageIdSchema,
-    gallery: z.array(imageIdSchema).max(3, "must have at most 3 images"),
+    gallery: z.array(galleryItemSchema).max(3, "must have at most 3 images"),
   })
   .superRefine((value, context) => {
     if (value.section === "flight-log" && value.order < 1) {

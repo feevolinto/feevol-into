@@ -6,7 +6,8 @@ import { copy } from "@/lib/content/todo";
 
 // Minimal route that proves the content pipeline on a production build (FI-017): every
 // project file is validated and its five sections are compiled from MDX at build time.
-// FI-031 replaces this file with the real case study template.
+// FI-031 replaces this file with the real case study template. The layout owns `<main>`
+// (ruling D-031), so this page renders none.
 
 export const dynamicParams = false;
 
@@ -20,7 +21,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
   if (project === null) notFound();
 
   return (
-    <main id="main">
+    <>
       <h1>{project.title}</h1>
       <p>{project.mission}</p>
       {project.sections.map((section) => {
@@ -34,6 +35,6 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           </section>
         );
       })}
-    </main>
+    </>
   );
 }

@@ -124,8 +124,11 @@ export type ProjectLoader = {
   /** Every slug, for `generateStaticParams`. */
   getProjectSlugs(): string[];
   /**
-   * The neighbours of a case study in reading order, for the links at the bottom of its
-   * page. `null` at either end (no wrap-around) and for an unknown slug.
+   * The links at the bottom of a case study page (ruling D-018). Previous and next run
+   * through the Flight Log projects by `order` and wrap around, so the first project's
+   * previous is the last one. Both are `null` for a case study outside the Flight Log
+   * (the community one, which links back to About), for an unknown slug, and when the
+   * Flight Log has a single project.
    */
   getAdjacentProjects(slug: string): { previous: Project | null; next: Project | null };
   getPreviousProject(slug: string): Project | null;
@@ -152,10 +155,13 @@ export function createProjectLoader(dir: string): ProjectLoader {
   }
 
   function getAdjacentProjects(slug: string) {
-    const projects = getAllProjects();
-    const index = projects.findIndex((project) => project.slug === slug);
-    if (index === -1) return { previous: null, next: null };
-    return { previous: projects[index - 1] ?? null, next: projects[index + 1] ?? null };
+    const flightLog = getAllProjects().filter((project) => project.section === "flight-log");
+    const index = flightLog.findIndex((project) => project.slug === slug);
+    if (index === -1 || flightLog.length < 2) return { previous: null, next: null };
+    return {
+      previous: flightLog.at(index - 1) ?? null,
+      next: flightLog[(index + 1) % flightLog.length] ?? null,
+    };
   }
 
   function getProjectBySlug(slug: string): Project | null {

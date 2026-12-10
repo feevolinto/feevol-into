@@ -211,17 +211,25 @@ describe("project loader", () => {
     expect(loader.getProjectSection("zulu", "engine")).toBeNull();
   });
 
-  it("gives previous and next in reading order, with null at both ends", () => {
+  it("wraps previous and next through the Flight Log projects only", () => {
     const loader = sixProjects();
-    expect(loader.getPreviousProject("alpha")).toBeNull();
+    expect(loader.getPreviousProject("alpha")?.slug).toBe("echo");
     expect(loader.getNextProject("alpha")?.slug).toBe("bravo");
+    expect(loader.getPreviousProject("charlie")?.slug).toBe("bravo");
+    expect(loader.getNextProject("charlie")?.slug).toBe("delta");
     expect(loader.getPreviousProject("echo")?.slug).toBe("delta");
-    expect(loader.getNextProject("echo")?.slug).toBe("community");
-    expect(loader.getAdjacentProjects("community")).toMatchObject({
-      previous: { slug: "echo" },
-      next: null,
-    });
+    expect(loader.getNextProject("echo")?.slug).toBe("alpha");
+  });
+
+  it("gives the community case study and an unknown slug no previous or next", () => {
+    const loader = sixProjects();
+    expect(loader.getAdjacentProjects("community")).toEqual({ previous: null, next: null });
     expect(loader.getAdjacentProjects("zulu")).toEqual({ previous: null, next: null });
+  });
+
+  it("gives a lone Flight Log project no previous or next", () => {
+    const loader = createProjectLoader(folder({ "alpha.mdx": file({ slug: "alpha" }) }));
+    expect(loader.getAdjacentProjects("alpha")).toEqual({ previous: null, next: null });
   });
 
   it("fails the whole load when one file is bad", () => {

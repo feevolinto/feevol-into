@@ -5,7 +5,7 @@
  * - The first block (`name` … `links`) is the content model from docs/SPEC.md, key for key.
  * - After it, one block per area of the site, named after the area: `sections`, `nav`,
  *   `a11y`, `theme`, `intro`, `hero`, `flightLog`, `caseStudy`, `engine`, `blueprint`,
- *   `about`, `horizon`, `footer`. Add copy to the block of the area you own.
+ *   `about`, `horizon`, `notFound`, `footer`. Add copy to the block of the area you own.
  *
  * Unconfirmed copy
  * - Anything Feevol has not confirmed is a string starting with `TODO(feevol): ` followed by
@@ -16,6 +16,57 @@
  *
  * Changes go through a small pull request reviewed by Dev B.
  */
+
+/** The six sections of the one-page site. Each key is also that section's anchor id. */
+export type SectionKey = "home" | "work" | "engine" | "blueprint" | "about" | "horizon";
+
+export type SiteSection = {
+  /** Anchor id on the section's root element; always equal to the key. */
+  readonly id: SectionKey;
+  /** Aviation label, shown in mono uppercase. */
+  readonly aviation: string;
+  /** Plain label, so nobody has to decode the metaphor. */
+  readonly plain: string;
+  /** Both labels, e.g. "FLIGHT LOG / Work". The value of `data-runway-label`. */
+  readonly runwayLabel: string;
+  /** What the header shows for this section when it differs from `plain`. */
+  readonly navLabel?: string;
+};
+
+/**
+ * The only source for section ids and labels (ruling D-025), in page order.
+ * The header shows `navLabel ?? plain` and links to `/#${id}`.
+ */
+const sections: Readonly<Record<SectionKey, SiteSection>> = {
+  home: { id: "home", aviation: "DEPARTURE", plain: "Home", runwayLabel: "DEPARTURE / Home" },
+  work: { id: "work", aviation: "FLIGHT LOG", plain: "Work", runwayLabel: "FLIGHT LOG / Work" },
+  engine: {
+    id: "engine",
+    aviation: "ENGINE",
+    plain: "How I build",
+    runwayLabel: "ENGINE / How I build",
+  },
+  blueprint: {
+    id: "blueprint",
+    aviation: "BLUEPRINT",
+    plain: "How I design",
+    runwayLabel: "BLUEPRINT / How I design",
+  },
+  about: {
+    id: "about",
+    aviation: "FLIGHT DECK",
+    plain: "About",
+    runwayLabel: "FLIGHT DECK / About",
+  },
+  horizon: {
+    id: "horizon",
+    aviation: "HORIZON",
+    plain: "What's next",
+    runwayLabel: "HORIZON / What's next",
+    navLabel: "Contact",
+  },
+};
+
 export const site = {
   // ── Content model (docs/SPEC.md, "Content model") ────────────────────────────────────
   name: "Feevol Into",
@@ -53,56 +104,20 @@ export const site = {
   links: {
     github: "https://github.com/feevolinto",
     linkedin: "https://www.linkedin.com/in/feevolinto",
-    email: "TODO(feevol): contact email address",
+    email: "intofeevol@gmail.com",
   },
 
-  // ── Sections of the one-page site, in page order ─────────────────────────────────────
-  // `id` is the anchor, `aviation` and `plain` are the two halves of the label
-  // (SectionHeader shows both), `runwayLabel` is the `data-runway-label` value.
-  sections: {
-    home: { id: "home", aviation: "DEPARTURE", plain: "Home", runwayLabel: "DEPARTURE / Home" },
-    work: { id: "work", aviation: "FLIGHT LOG", plain: "Work", runwayLabel: "FLIGHT LOG / Work" },
-    engine: {
-      id: "engine",
-      aviation: "ENGINE",
-      plain: "How I build",
-      runwayLabel: "ENGINE / How I build",
-    },
-    blueprint: {
-      id: "blueprint",
-      aviation: "BLUEPRINT",
-      plain: "How I design",
-      runwayLabel: "BLUEPRINT / How I design",
-    },
-    about: {
-      id: "about",
-      aviation: "FLIGHT DECK",
-      plain: "About",
-      runwayLabel: "FLIGHT DECK / About",
-    },
-    horizon: {
-      id: "horizon",
-      aviation: "HORIZON",
-      plain: "What's next",
-      runwayLabel: "HORIZON / What's next",
-    },
-  },
-
-  // ── Header navigation ───────────────────────────────────────────────────────────────
-  nav: {
-    links: [
-      { label: "Work", href: "/#work" },
-      { label: "How I build", href: "/#engine" },
-      { label: "How I design", href: "/#blueprint" },
-      { label: "About", href: "/#about" },
-      { label: "Contact", href: "/#horizon" },
-    ],
-    runwayAriaLabel: "Sections",
-  },
+  // ── Sections and header navigation ───────────────────────────────────────────────────
+  // `Object.values(site.sections)` gives the six sections in page order.
+  sections,
+  // The sections the header links to, in order. Labels and hrefs come from `sections`.
+  nav: ["work", "engine", "blueprint", "about", "horizon"] satisfies readonly SectionKey[],
 
   // ── Accessibility and theme controls ────────────────────────────────────────────────
   a11y: {
     skipToContent: "Skip to content",
+    // `aria-label` of the runway's `<nav>`.
+    runwayNav: "Sections",
   },
   theme: {
     switchToNight: "Switch to night",
@@ -143,6 +158,8 @@ export const site = {
     },
     dataStrip: { role: "ROLE", duration: "DURATION", stack: "STACK", status: "STATUS" },
     backToFlightLog: "Back to Flight Log",
+    // The community case study is listed under About, so its back link goes there (D-018).
+    backToAbout: "Back to About",
   },
 
   // ── Engine: How I build (Dev C) ─────────────────────────────────────────────────────
@@ -183,6 +200,13 @@ export const site = {
     linkLabels: { github: "GitHub", linkedin: "LinkedIn", email: "Email" },
   },
 
+  // ── Not-found page (Dev C) ──────────────────────────────────────────────────────────
+  notFound: {
+    title: "Page not found",
+    body: "This page does not exist, or it has moved.",
+    homeLink: "Back to home",
+  },
+
   // ── Footer (Dev C) ──────────────────────────────────────────────────────────────────
   footer: {
     copyright: "© 2026 Feevol Into",
@@ -190,6 +214,4 @@ export const site = {
 } as const;
 
 export type Site = typeof site;
-export type SectionKey = keyof Site["sections"];
-export type SiteSection = Site["sections"][SectionKey];
 export type ContactPath = Site["horizon"]["contactPaths"][number];

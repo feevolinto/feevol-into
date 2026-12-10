@@ -29,7 +29,30 @@ function issuesFor(change: Record<string, unknown>, remove: string[] = []): stri
 
 describe("projectFrontmatterSchema", () => {
   it("accepts the frontmatter from the spec", () => {
-    expect(projectFrontmatterSchema.parse(valid)).toEqual(valid);
+    expect(projectFrontmatterSchema.parse(valid)).toEqual({
+      ...valid,
+      gallery: [
+        { id: "IMG-07", caption: null },
+        { id: "IMG-08", caption: null },
+        { id: "IMG-09", caption: null },
+      ],
+    });
+  });
+
+  it("accepts gallery entries with a caption, mixed with plain ids", () => {
+    const gallery = ["IMG-07", { id: "IMG-08", caption: "TODO(feevol): caption" }];
+    expect(projectFrontmatterSchema.parse({ ...valid, gallery }).gallery).toEqual([
+      { id: "IMG-07", caption: null },
+      { id: "IMG-08", caption: "TODO(feevol): caption" },
+    ]);
+  });
+
+  it("rejects a gallery entry with a bad id, an empty caption or an unknown key", () => {
+    expect(issuesFor({ gallery: [{ id: "frizko.jpg", caption: "x" }] })).toContain("gallery.0");
+    expect(issuesFor({ gallery: [{ id: "IMG-07", caption: "" }] })).toContain("gallery.0");
+    expect(issuesFor({ gallery: [{ id: "IMG-07", caption: "x", alt: "y" }] })).toContain(
+      "gallery.0",
+    );
   });
 
   it("accepts the community case study: order 0, section about, no repo", () => {
@@ -68,7 +91,7 @@ describe("projectFrontmatterSchema", () => {
 
   it("rejects cover and gallery values that are not IMG ids", () => {
     expect(issuesFor({ cover: "frizko.jpg" })).toContain("cover: must be a photo id");
-    expect(issuesFor({ gallery: ["IMG-7"] })).toContain("gallery.0: must be a photo id");
+    expect(issuesFor({ gallery: ["IMG-7"] })).toContain("gallery.0");
     expect(issuesFor({ gallery: ["IMG-07", "IMG-08", "IMG-09", "IMG-10"] })).toContain(
       "gallery: must have at most 3 images",
     );

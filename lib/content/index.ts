@@ -29,9 +29,11 @@ export { Mdx, renderMdx, type MdxComponents } from "./mdx";
 export {
   PROJECT_SECTIONS,
   PROJECT_STATUSES,
+  galleryItemSchema,
   moreProjectSchema,
   moreProjectsSchema,
   projectFrontmatterSchema,
+  type GalleryItem,
   type MoreProject,
   type ProjectFrontmatter,
   type ProjectSection,
