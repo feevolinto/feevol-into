@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
-import { dualLabel, getSection, sectionHeadingId, type SectionKey } from "@/content/sections";
+import { sections, type SectionKey } from "@/content/sections";
 
 import { Container } from "./Container";
+import { sectionHeadingId, sectionHeadingProps } from "./section-contract";
 
 type SectionProps = {
   /** Which of the six sections this is; sets `id`, `data-runway-label` and `aria-labelledby`. */
@@ -19,23 +20,21 @@ type SectionProps = {
 
 /**
  * The root of every one-page section. It sets the contract the runway and header rely on
- * (anchor `id`, `data-runway-label`), the spec's vertical padding (80px, 128px from 1024px
- * up) and wraps the children in the shared `Container`.
+ * (anchor `id`, `data-runway-label`), applies the section padding (`section-y`, ruling
+ * D-026) and wraps the children in the shared `Container`.
  *
- * The section's heading must have `id={sectionHeadingId(id)}` and `tabIndex={-1}`:
- * use `<SectionHeading>` or `sectionHeadingProps()` below.
- *
- * Literal values until FI-010 lands: `py-20` / `lg:py-32` -> the section padding tokens.
+ * The section's heading must carry `sectionHeadingProps(sectionKey)`: use
+ * `<SectionHeading>` below or spread the props on your own heading.
  */
 export function Section({ sectionKey, children, className, background }: SectionProps) {
-  const section = getSection(sectionKey);
+  const section = sections[sectionKey];
 
   return (
     <section
       id={section.id}
-      data-runway-label={dualLabel(section)}
-      aria-labelledby={sectionHeadingId(section.id)}
-      className={["relative isolate py-20 lg:py-32", className].filter(Boolean).join(" ")}
+      data-runway-label={section.runwayLabel}
+      aria-labelledby={sectionHeadingId(sectionKey)}
+      className={["relative isolate section-y", className].filter(Boolean).join(" ")}
     >
       {background ? (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
@@ -45,15 +44,6 @@ export function Section({ sectionKey, children, className, background }: Section
       <Container>{children}</Container>
     </section>
   );
-}
-
-/**
- * The attributes a section's heading needs so focus can be moved to it. Spread them on
- * any heading element or pass them to a heading component:
- * `<h2 {...sectionHeadingProps("engine")}>`.
- */
-export function sectionHeadingProps(sectionKey: SectionKey): { id: string; tabIndex: -1 } {
-  return { id: sectionHeadingId(getSection(sectionKey).id), tabIndex: -1 };
 }
 
 type SectionHeadingProps = {

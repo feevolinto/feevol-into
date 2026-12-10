@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: shell.notFound.title };
 
 export default function NotFound() {
   return (
-    <div className="py-20 lg:py-32">
+    <div className="section-y">
       <Container>
         <h1>{shell.notFound.title}</h1>
         <p>{shell.notFound.body}</p>
