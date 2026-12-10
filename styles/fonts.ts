@@ -6,6 +6,8 @@ import { Figtree, JetBrains_Mono } from "next/font/google";
  *
  * Figtree is the geometric sans for headings and body. JetBrains Mono is for flight
  * data and labels. Both are variable fonts, so each is one file for every weight.
+ * `next/font` generates a size-adjusted fallback face for each, which keeps text
+ * from shifting when the web font swaps in (CLS budget).
  *
  * Usage (app/layout.tsx): put `fontVariables` on <html>. Nothing goes on <body>:
  * styles/globals.css reads the two CSS variables and sets the families.
@@ -22,9 +24,6 @@ export const fontMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   // Mono is never the first text painted, so it is fetched when first used.
   preload: false,
-  // The automatic fallback is a resized Arial, which is not monospaced.
-  adjustFontFallback: false,
-  fallback: ["ui-monospace", "SF Mono", "Menlo", "monospace"],
 });
 
 /** Class names that define `--font-figtree` and `--font-jetbrains-mono`. */
