@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { DotMatrix, dotMatrixColumns } from "@/components/ui/DotMatrix";
+import { site } from "@/content/site";
 import {
   GLYPH_CHARS,
   GLYPH_COLS,
@@ -43,20 +44,16 @@ describe("glyph map", () => {
   });
 
   it("can draw every string the site puts on a board", () => {
-    // From the spec (content/site.ts is not on this branch yet).
-    const boardText = [
-      "FVLNT",
-      "HI! I'M",
-      "FEEVOL",
-      "INTO",
-      "DEVELOPER & BUILDER",
-      "Developer",
-      "Builder",
-      "Software Engineer",
-      "Tech Community Builder",
-      "Community Lead, AWS Student Builder Group - UPMin",
-      "Community Lead, AWS SBG UPMin",
+    // Read from content, so a new role with an unsupported character fails here.
+    const boardText: string[] = [
+      site.logo,
+      site.greeting,
+      ...site.hero.boardLines,
+      site.hero.reducedMotionRole,
+      ...site.roles,
+      ...Object.values(site.roleShortForms),
     ];
+    expect(boardText.length).toBeGreaterThan(8);
     for (const text of boardText) {
       for (const char of text.toUpperCase())
         expect(hasGlyph(char), `"${char}" in ${text}`).toBe(true);
