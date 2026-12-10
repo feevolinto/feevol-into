@@ -30,6 +30,7 @@ export {
   PROJECT_SECTIONS,
   PROJECT_STATUSES,
   galleryItemSchema,
+  isProjectStatus,
   moreProjectSchema,
   moreProjectsSchema,
   projectFrontmatterSchema,
