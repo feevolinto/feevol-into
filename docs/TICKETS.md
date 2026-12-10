@@ -14,7 +14,7 @@ Tickets are GitHub Issues on the Project board **[Feevol Into — v1 build](http
 | FI-003 | #4 | Branch protection, PR template, CODEOWNERS, labels, Project board | DevOps | FI-001 (#2) | M0 |  |
 | FI-004 | #5 | Vercel project, turn off Git auto-deploys, secrets, `preview.yml` | DevOps | FI-002 (#3) | M0 | yes |
 | FI-005 | #6 | Add spec and positioning to `docs/`, create every ticket as an issue | Spec & QA | FI-003 (#4) | M0 |  |
-| FI-006 | #7 | Ask Feevol for the domain, LinkedIn URL, contact email and AwAir/ProVision links | Spec & QA | — | M0 | yes |
+| FI-006 | #7 | Ask Feevol for the domain, LinkedIn URL, contact email and AwAir/ProVision links | Spec & QA | — | M0 |  |
 | FI-010 | #8 | Design tokens, both themes, fonts, type scale | Design Engineer | FI-001 (#2) | M1 |  |
 | FI-011 | #9 | ThemeProvider, pre-paint theme script, ThemeToggle | Design Engineer | FI-010 (#8) | M1 |  |
 | FI-012 | #10 | DotMatrix component and 5×7 glyph map | Design Engineer | FI-010 (#8) | M1 |  |
