@@ -102,6 +102,7 @@ describe("design tokens", () => {
   it("exposes every theme colour as a Tailwind colour", () => {
     for (const name of themes.dawn.keys()) {
       if (name === "--shadow-soft") continue; // used through shadow-card only
+      if (name.startsWith("--illo-")) continue; // illustration-only, read with var() in SVG
       expect(css, name).toContain(`var(${name});`);
     }
   });
