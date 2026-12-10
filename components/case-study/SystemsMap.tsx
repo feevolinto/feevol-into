@@ -1,4 +1,5 @@
 import { site } from "@/content/site";
+import { copy as confirmedCopy, isTodo, todoKind } from "@/lib/content/todo";
 
 import {
   EDGE_LABEL_LINE_HEIGHT,
@@ -19,6 +20,12 @@ export type SystemsMapProps = {
   edges: SystemsMapEdge[];
   /** Optional caption shown under the map. */
   caption?: string;
+  /**
+   * Set while the map itself is unconfirmed: `todo="TODO(feevol): what to confirm"`.
+   * The whole map is then left out of production builds. Where unconfirmed copy shows,
+   * the map renders with the note under it.
+   */
+  todo?: string;
 };
 
 /**
@@ -52,20 +59,27 @@ export type SystemsMapProps = {
  * The text version is always in the page for screen readers; the diagram is hidden from
  * them. Nothing is lost at 320px and nothing scrolls sideways.
  *
+ * Unconfirmed maps. A map drafted before Feevol has confirmed the architecture takes a
+ * `todo` prop holding a `TODO(feevol)` note. It then follows the rule for unconfirmed copy:
+ * hidden in production, shown with its note in previews.
+ *
  * A bad map (an edge to a missing node, a repeated id, an unknown kind, a column past 2)
  * throws, which fails the build.
  *
  * Server Component: no client JavaScript. Colours are design tokens only, so both themes
  * work without any theme-specific code.
  */
-export function SystemsMap({ nodes, edges, caption }: SystemsMapProps) {
+export function SystemsMap({ nodes, edges, caption, todo }: SystemsMapProps) {
   validateSystemsMap(nodes, edges);
+  const note = confirmedCopy(todo);
+  if (isTodo(todo) && note === null) return null;
+
   const layout = layoutSystemsMap(nodes, edges);
   const copy = site.caseStudy.systemsMap;
   const labelOf = new Map(nodes.map((node) => [node.id, node.label]));
 
   return (
-    <figure className="@container my-8" data-systems-map="">
+    <figure className="@container my-8" data-systems-map="" data-todo={todoKind(todo)}>
       <div className="rounded-card bg-surface-muted p-4 @2xl:p-6">
         {/* The diagram: wide containers only, hidden from assistive technology. */}
         <svg
@@ -212,6 +226,7 @@ export function SystemsMap({ nodes, edges, caption }: SystemsMapProps) {
           ) : null}
         </div>
       </div>
+      {note === null ? null : <p className="mt-3 text-sm text-ink-muted">{note}</p>}
       {caption === undefined ? null : (
         <figcaption className="mt-3 text-sm text-ink-muted">{caption}</figcaption>
       )}

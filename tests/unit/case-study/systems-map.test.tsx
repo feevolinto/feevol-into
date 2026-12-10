@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { caseStudyComponents } from "@/components/case-study/mdx-components";
 import { SystemsMap } from "@/components/case-study/SystemsMap";
@@ -202,6 +202,33 @@ describe("<SystemsMap>", () => {
   it("shows the caption when given", () => {
     render(<SystemsMap nodes={nodes} edges={edges} caption="How a match is made." />);
     expect(screen.getByRole("figure")).toHaveTextContent("How a match is made.");
+  });
+
+  describe("with a todo note", () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    const todo = "TODO(feevol): confirm these connections";
+
+    it("renders the map and the note where unconfirmed copy shows", () => {
+      render(<SystemsMap nodes={nodes} edges={edges} todo={todo} />);
+      expect(screen.getByRole("figure")).toHaveAttribute("data-todo", "gap");
+      expect(screen.getByText(todo)).toBeInTheDocument();
+    });
+
+    it("renders nothing in a production build", () => {
+      vi.stubEnv("NODE_ENV", "production");
+      vi.stubEnv("NEXT_PUBLIC_SHOW_TODOS", "");
+      vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "");
+      const { container } = render(<SystemsMap nodes={nodes} edges={edges} todo={todo} />);
+      expect(container).toBeEmptyDOMElement();
+    });
+
+    it("has no data-todo attribute when the map is confirmed", () => {
+      render(<SystemsMap nodes={nodes} edges={edges} />);
+      expect(screen.getByRole("figure")).not.toHaveAttribute("data-todo");
+    });
   });
 
   it("uses design tokens only: no hex colours and no dark: classes", () => {
