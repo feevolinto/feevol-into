@@ -8,9 +8,22 @@ export const imageIdSchema = z
   .regex(/^IMG-\d{2}$/, 'must be a photo id such as "IMG-02" (see the spec\'s photo table)');
 
 export const PROJECT_STATUSES = ["Live", "In flight", "Archived"] as const;
-export const projectStatusSchema = z.enum(PROJECT_STATUSES, {
-  error: `must be one of: ${PROJECT_STATUSES.join(" | ")}`,
-});
+export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
+
+/** True for one of the three statuses; false for a `TODO(feevol)` note or anything else. */
+export function isProjectStatus(value: unknown): value is ProjectStatus {
+  return (PROJECT_STATUSES as readonly unknown[]).includes(value);
+}
+
+/**
+ * A status, or a `TODO(feevol): …` note while Feevol has not said which one applies.
+ * Show the badge only when `isProjectStatus(project.status)`.
+ */
+export const projectStatusSchema = z
+  .string({ error: `must be one of: ${PROJECT_STATUSES.join(" | ")}` })
+  .refine((value) => isProjectStatus(value) || value.startsWith(TODO_MARKER), {
+    error: `must be one of: ${PROJECT_STATUSES.join(" | ")} (or a ${TODO_MARKER} note)`,
+  });
 
 export const PROJECT_SECTIONS = ["flight-log", "about"] as const;
 export const projectSectionSchema = z.enum(PROJECT_SECTIONS, {
@@ -84,7 +97,6 @@ export const projectFrontmatterSchema = z
   });
 
 export type ProjectFrontmatter = z.infer<typeof projectFrontmatterSchema>;
-export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 export type ProjectSection = (typeof PROJECT_SECTIONS)[number];
 
 /** One entry of `content/more-projects.ts`. */
