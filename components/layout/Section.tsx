@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { sections, type SectionKey } from "@/content/sections";
+import { site, type SectionKey } from "@/content/site";
 
 import { Container } from "./Container";
 import { sectionHeadingId, sectionHeadingProps } from "./section-contract";
@@ -27,7 +27,7 @@ type SectionProps = {
  * `<SectionHeading>` below or spread the props on your own heading.
  */
 export function Section({ sectionKey, children, className, background }: SectionProps) {
-  const section = sections[sectionKey];
+  const section = site.sections[sectionKey];
 
   return (
     <section

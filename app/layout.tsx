@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { MAIN_ID } from "@/components/layout/section-contract";
 import { SkipLink } from "@/components/layout/SkipLink";
-import { shell } from "@/content/sections";
+import { site } from "@/content/site";
 import { fontVariables } from "@/styles/fonts";
 
 import "@/styles/globals.css";
@@ -11,8 +11,8 @@ import "@/styles/globals.css";
 // Basic metadata so every page has a <title>. Full SEO (canonical URLs, Open Graph,
 // JSON-LD) is FI-045.
 export const metadata: Metadata = {
-  title: { default: shell.name, template: `%s · ${shell.name}` },
-  description: shell.description,
+  title: { default: site.name, template: `%s · ${site.name}` },
+  description: site.identityLine,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

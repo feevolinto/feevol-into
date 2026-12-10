@@ -1,4 +1,4 @@
-import { shell } from "@/content/sections";
+import { site } from "@/content/site";
 
 import { MAIN_ID } from "./section-contract";
 
@@ -17,7 +17,7 @@ export function SkipLink() {
       href={`#${MAIN_ID}`}
       className="fixed top-4 left-4 z-50 rounded-control bg-surface px-4 py-2 text-ink not-focus:visually-hidden"
     >
-      {shell.skipLink}
+      {site.a11y.skipToContent}
     </a>
   );
 }

@@ -2,18 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Container } from "@/components/layout/Container";
-import { shell } from "@/content/sections";
+import { site } from "@/content/site";
 
-export const metadata: Metadata = { title: shell.notFound.title };
+export const metadata: Metadata = { title: site.notFound.title };
 
 export default function NotFound() {
   return (
     <div className="section-y">
       <Container>
-        <h1>{shell.notFound.title}</h1>
-        <p>{shell.notFound.body}</p>
+        <h1>{site.notFound.title}</h1>
+        <p>{site.notFound.body}</p>
         <p>
-          <Link href="/">{shell.notFound.homeLink}</Link>
+          <Link href="/">{site.notFound.homeLink}</Link>
         </p>
       </Container>
     </div>
