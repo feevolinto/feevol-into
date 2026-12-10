@@ -1,0 +1,128 @@
+name: Preview
+
+# Deploys a Vercel preview of a pull request and comments its URL.
+# Called by ci.yml after the CI job passes, so nothing deploys unless it is green.
+#
+# Until Feevol adds the three Vercel secrets, the job passes with a notice and
+# deploys nothing. It starts deploying on the first run after they exist.
+
+on:
+  workflow_call:
+    secrets:
+      VERCEL_TOKEN:
+        required: false
+      VERCEL_ORG_ID:
+        required: false
+      VERCEL_PROJECT_ID:
+        required: false
+    outputs:
+      url:
+        description: The preview URL, or empty when the deploy was skipped.
+        value: ${{ jobs.deploy.outputs.url }}
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  # Pinned by hand: Dependabot does not see this. Bump it in a pull request.
+  VERCEL_CLI: vercel@68.9.0
+
+jobs:
+  deploy:
+    name: Deploy preview
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - name: Check that the Vercel secrets exist
+        id: config
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          missing=""
+          [ -n "$VERCEL_TOKEN" ] || missing="$missing VERCEL_TOKEN"
+          [ -n "$VERCEL_ORG_ID" ] || missing="$missing VERCEL_ORG_ID"
+          [ -n "$VERCEL_PROJECT_ID" ] || missing="$missing VERCEL_PROJECT_ID"
+          if [ -n "$missing" ]; then
+            echo "::notice title=Preview skipped::No preview was deployed. Missing GitHub secrets:$missing"
+            echo "Preview skipped. Missing GitHub secrets:$missing" >> "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out
+        if: steps.config.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up pnpm
+        if: steps.config.outputs.ready == 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node
+        if: steps.config.outputs.ready == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Pull Vercel project settings
+        if: steps.config.outputs.ready == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: pnpm dlx "$VERCEL_CLI" pull --yes --environment=preview --token="$VERCEL_TOKEN"
+
+      # The build runs the pull request's code, so it gets no token.
+      # VERCEL_ENV=preview is what next.config.ts reads to allow the Vercel toolbar.
+      - name: Build
+        if: steps.config.outputs.ready == 'true'
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_ENV: preview
+        run: pnpm dlx "$VERCEL_CLI" build
+
+      - name: Deploy
+        id: deploy
+        if: steps.config.outputs.ready == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        shell: bash
+        run: |
+          set -o pipefail
+          pnpm dlx "$VERCEL_CLI" deploy --prebuilt --token="$VERCEL_TOKEN" | tee deploy.log
+          url="$(grep -Eo 'https://[^[:space:]]+' deploy.log | tail -n 1)"
+          if [ -z "$url" ]; then
+            echo "::error::vercel deploy did not print a URL"
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      # One comment per pull request, updated on every new deploy.
+      - name: Comment the preview URL
+        if: steps.config.outputs.ready == 'true' && github.event.pull_request.number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          URL: ${{ steps.deploy.outputs.url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          marker="<!-- fi-preview-url -->"
+          body="$(printf '%s\n**Preview:** %s\n\nBuilt from %s. This comment updates on every push.' "$marker" "$URL" "${SHA:0:7}")"
+          id="$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1)"
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" --silent
+          else
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -f body="$body" --silent
+          fi
