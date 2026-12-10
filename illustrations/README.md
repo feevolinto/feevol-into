@@ -24,7 +24,7 @@ import { Skyline } from "@/illustrations/Skyline";
 - **Parallax:** every layer, including the sky, runs 200 units past the left and right edges, so a horizontal shift up to that far shows no gap. Buildings reach the bottom edge; shift layers sideways, or down only.
 - **Calm space:** nothing but sky, clouds and the orb above y = 390 (the top 48%). The motto goes there.
 - **Themes:** dawn has an amber sun and pale windows. Night has a pale moon, stars, and amber windows.
-- **Weight:** about 13 KB of markup before compression.
+- **Weight:** about 8 KB of markup before compression.
 
 ## CabinWindow
 
