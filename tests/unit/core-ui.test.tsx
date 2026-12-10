@@ -143,7 +143,7 @@ describe("Card", () => {
   it("renders the chosen element and keeps one link for a clickable card", () => {
     render(
       <Card as="article" interactive>
-        <a href="/work/x" className={cardLinkClassName}>
+        <a href="#case-study" className={cardLinkClassName}>
           Read
         </a>
       </Card>,
