@@ -1,0 +1,73 @@
+---
+slug: awair
+title: AwAir
+order: 4
+section: flight-log
+mission: An IoT device and web app that monitor methane and CO₂ in neighbourhoods.
+role: Project Manager, Developer, Designer
+duration: "TODO(feevol): how long the AwAir build took, and when"
+stack:
+  [
+    "TODO(feevol): the AwAir stack (microcontroller, sensors, firmware language, web framework, database, hosting)",
+  ]
+status: "TODO(feevol): is AwAir Live, In flight or Archived?"
+repo: null
+demo: null
+cover: IMG-05
+gallery: [IMG-16, IMG-17, IMG-18]
+---
+
+## Mission
+
+AwAir is an IoT device and a web app that monitor methane and CO₂ in neighbourhoods. The device takes the readings, and the web app turns them into something the public can read.
+
+TODO(feevol): the problem in one or two lines. Why do methane and CO₂ need watching at neighbourhood level, and what was missing before AwAir?
+
+TODO(feevol): who it is for (residents, a barangay, a local government office, a school, researchers?) and where it was meant to run.
+
+TODO(feevol): the constraints (budget for parts, power and connectivity outdoors, time, team size).
+
+## Blueprint
+
+TODO(feevol): the two or three design decisions that mattered most, each with its reason. For example: how a reading is shown to someone who is not a scientist, what the device enclosure had to survive, and what the first screen of the web app shows.
+
+TODO(feevol): for each decision, the alternative you rejected and why.
+
+TODO(feevol): any sketches, wireframes or before-and-after screens to show here.
+
+## Systems map
+
+<SystemsMap
+  todo="TODO(feevol): this map is drawn only from the one-line description of AwAir. Confirm or correct every part and arrow: what the device is built on, how readings leave it (Wi-Fi, cellular, LoRa?), where they are stored, and who reads the web app."
+  nodes={[
+    { id: "device", label: "AwAir device", kind: "service", x: 0, y: 0 },
+    { id: "readings", label: "Methane and CO₂ readings", kind: "data", x: 1, y: 0 },
+    { id: "web", label: "AwAir web app", kind: "app", x: 2, y: 0 },
+    { id: "people", label: "People in the neighbourhood", kind: "person", x: 2, y: 1 },
+  ]}
+  edges={[
+    { from: "device", to: "readings", label: "measures" },
+    { from: "readings", to: "web", label: "shown in" },
+    { from: "people", to: "web", label: "read" },
+  ]}
+/>
+
+## Engine
+
+TODO(feevol) draft: I built two things: the device that measures methane and CO₂, and the web app that shows the readings.
+
+TODO(feevol): the hardware. Which microcontroller and which sensors, how the device is powered, and how it sends its readings.
+
+TODO(feevol): the software. The firmware language, the web framework, where the data is stored and where the app is hosted.
+
+TODO(feevol): the hardest technical problem and how you solved it (sensor calibration, noisy readings, power, connectivity, something else?).
+
+TODO(feevol): which parts you built yourself and which parts teammates built, if it was a team project.
+
+## Landing
+
+TODO(feevol): the outcome, with numbers only where you have them. How many devices were built, where they were installed, for how long, and who used the readings.
+
+TODO(feevol): any recognition, competition result or pilot.
+
+TODO(feevol): what you would change next time.
