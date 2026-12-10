@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { caseStudyComponents } from "@/components/case-study/mdx-components";
 import { site } from "@/content/site";
 import { getProjectBySlug, getProjectSlugs, renderMdx } from "@/lib/content";
 
@@ -24,7 +25,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
   const sections = await Promise.all(
     project.sections.map(async (section) => ({
       ...section,
-      body: await renderMdx(section.source),
+      body: await renderMdx(section.source, caseStudyComponents),
     })),
   );
 

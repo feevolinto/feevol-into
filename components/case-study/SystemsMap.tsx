@@ -1,0 +1,220 @@
+import { site } from "@/content/site";
+
+import {
+  EDGE_LABEL_LINE_HEIGHT,
+  LABEL_LINE_HEIGHT,
+  NODE_WIDTH,
+  SHADOW_OFFSET,
+  layoutSystemsMap,
+  nodeShapePath,
+  validateSystemsMap,
+  type SystemsMapEdge,
+  type SystemsMapNode,
+} from "./systems-map-layout";
+
+export type { SystemsMapEdge, SystemsMapNode, SystemsMapNodeKind } from "./systems-map-layout";
+
+export type SystemsMapProps = {
+  nodes: SystemsMapNode[];
+  edges: SystemsMapEdge[];
+  /** Optional caption shown under the map. */
+  caption?: string;
+};
+
+/**
+ * A case study's systems diagram, for use in MDX:
+ *
+ *   <SystemsMap
+ *     nodes={[
+ *       { id: "buyer", label: "Buyer", kind: "person", x: 0, y: 0 },
+ *       { id: "app", label: "Mobile app", kind: "app", x: 1, y: 0 },
+ *       { id: "db", label: "Listings", kind: "data", x: 2, y: 0 },
+ *     ]}
+ *     edges={[
+ *       { from: "buyer", to: "app", label: "searches" },
+ *       { from: "app", to: "db", label: "reads" },
+ *     ]}
+ *   />
+ *
+ * Layout. `x` is the column (0, 1 or 2) and `y` the row (0 and up); halves are allowed.
+ * Three columns is the limit that keeps the text legible. Keep node labels to a few words
+ * and edge labels to two or three. Arrows are straight lines between boxes, so place
+ * connected nodes next to each other and avoid an arrow that would cross a third box.
+ *
+ * Kinds differ by shape as well as by the kind name on each box: a person is a pill, an
+ * app a rounded box, a service a box with cut corners, data a slanted box.
+ *
+ * Small screens. The map has two views of the same content and shows one at a time, by
+ * the width of its own container (a container query, so it also holds at 200% zoom):
+ * - 42rem (672px) and wider: the diagram. It never scales above one unit per pixel, and
+ *   at 672px a three-column map is drawn at 0.9, so the smallest text is about 10px.
+ * - narrower: the text version, a list of the parts and a list of the connections.
+ * The text version is always in the page for screen readers; the diagram is hidden from
+ * them. Nothing is lost at 320px and nothing scrolls sideways.
+ *
+ * A bad map (an edge to a missing node, a repeated id, an unknown kind, a column past 2)
+ * throws, which fails the build.
+ *
+ * Server Component: no client JavaScript. Colours are design tokens only, so both themes
+ * work without any theme-specific code.
+ */
+export function SystemsMap({ nodes, edges, caption }: SystemsMapProps) {
+  validateSystemsMap(nodes, edges);
+  const layout = layoutSystemsMap(nodes, edges);
+  const copy = site.caseStudy.systemsMap;
+  const labelOf = new Map(nodes.map((node) => [node.id, node.label]));
+
+  return (
+    <figure className="@container my-8" data-systems-map="">
+      <div className="rounded-card bg-surface-muted p-4 @2xl:p-6">
+        {/* The diagram: wide containers only, hidden from assistive technology. */}
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          viewBox={`0 0 ${layout.width} ${layout.height}`}
+          width={layout.width}
+          height={layout.height}
+          className="mx-auto hidden h-auto max-w-full @2xl:block"
+        >
+          {layout.edges.map((edge) => (
+            <g key={`${edge.from}-${edge.to}`}>
+              <line
+                x1={edge.start.x}
+                y1={edge.start.y}
+                x2={edge.end.x}
+                y2={edge.end.y}
+                className="stroke-ink-muted"
+                strokeWidth={2}
+                strokeLinecap="round"
+              />
+              <path
+                d="M0,0 L-11,-5.5 L-11,5.5 Z"
+                transform={`translate(${edge.end.x} ${edge.end.y}) rotate(${edge.angle})`}
+                className="fill-ink-muted"
+              />
+              {/* The one warm accent: a dot where each arrow starts. Decorative. */}
+              <circle cx={edge.start.x} cy={edge.start.y} r={4} className="fill-accent" />
+            </g>
+          ))}
+
+          {layout.nodes.map((node) => {
+            const shape = nodeShapePath(node.kind, NODE_WIDTH, layout.nodeHeight);
+            const onBrand = node.kind === "person";
+            const firstLine =
+              node.top +
+              26 +
+              ((layout.nodeHeight - 40 - node.lines.length * LABEL_LINE_HEIGHT) / 2 +
+                LABEL_LINE_HEIGHT * 0.8);
+            return (
+              <g key={node.id}>
+                <path
+                  d={shape}
+                  transform={`translate(${node.left + SHADOW_OFFSET} ${node.top + SHADOW_OFFSET})`}
+                  className="fill-shadow"
+                />
+                <path
+                  d={shape}
+                  transform={`translate(${node.left} ${node.top})`}
+                  className={onBrand ? "fill-brand" : "fill-surface"}
+                />
+                <text
+                  x={node.centre.x}
+                  y={node.top + 20}
+                  textAnchor="middle"
+                  fontSize={10}
+                  letterSpacing="0.08em"
+                  className={`font-mono font-medium uppercase ${onBrand ? "fill-on-brand" : "fill-ink-muted"}`}
+                >
+                  {copy.kinds[node.kind]}
+                </text>
+                <text
+                  x={node.centre.x}
+                  textAnchor="middle"
+                  fontSize={14}
+                  className={`font-sans font-medium ${onBrand ? "fill-on-brand" : "fill-ink"}`}
+                >
+                  {node.lines.map((line, index) => (
+                    <tspan key={index} x={node.centre.x} y={firstLine + index * LABEL_LINE_HEIGHT}>
+                      {line}
+                    </tspan>
+                  ))}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Edge labels are drawn last so no box or line covers them. */}
+          {layout.edges.map((edge) =>
+            edge.labelLines.length === 0 ? null : (
+              <g key={`${edge.from}-${edge.to}-label`}>
+                <rect
+                  x={edge.labelCentre.x - edge.labelWidth / 2}
+                  y={edge.labelCentre.y - edge.labelHeight / 2}
+                  width={edge.labelWidth}
+                  height={edge.labelHeight}
+                  rx={4}
+                  className="fill-surface-muted"
+                />
+                <text textAnchor="middle" fontSize={11} className="fill-ink font-mono">
+                  {edge.labelLines.map((line, index) => (
+                    <tspan
+                      key={index}
+                      x={edge.labelCentre.x}
+                      y={
+                        edge.labelCentre.y -
+                        edge.labelHeight / 2 +
+                        3 +
+                        (index + 0.78) * EDGE_LABEL_LINE_HEIGHT
+                      }
+                    >
+                      {line}
+                    </tspan>
+                  ))}
+                </text>
+              </g>
+            ),
+          )}
+        </svg>
+
+        {/* The text version: shown in narrow containers, always read by screen readers. */}
+        <div className="@2xl:visually-hidden" data-systems-map-text="">
+          <p className="label-mono text-ink-muted">{copy.partsLabel}</p>
+          <ul className="mt-2 grid list-none gap-2 p-0 @md:grid-cols-2">
+            {nodes.map((node) => (
+              <li key={node.id} className="m-0 rounded-control bg-surface px-3 py-2">
+                <span className="block label-mono text-ink-muted">{copy.kinds[node.kind]}</span>
+                <span className="block font-medium">{node.label}</span>
+              </li>
+            ))}
+          </ul>
+          {edges.length > 0 ? (
+            <>
+              <p className="mt-6 label-mono text-ink-muted">{copy.connectionsLabel}</p>
+              <ul className="mt-2 grid list-none gap-2 p-0">
+                {edges.map((edge) => (
+                  <li
+                    key={`${edge.from}-${edge.to}`}
+                    className="m-0 border-b border-border pb-2 last:border-b-0 last:pb-0"
+                  >
+                    <span className="font-medium">{labelOf.get(edge.from)}</span>
+                    <span aria-hidden="true" className="text-ink-muted">
+                      {" → "}
+                    </span>
+                    <span className="visually-hidden"> {copy.to} </span>
+                    <span className="font-medium">{labelOf.get(edge.to)}</span>
+                    {edge.label === undefined || edge.label.trim() === "" ? null : (
+                      <span className="text-ink-muted">: {edge.label}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </div>
+      </div>
+      {caption === undefined ? null : (
+        <figcaption className="mt-3 text-sm text-ink-muted">{caption}</figcaption>
+      )}
+    </figure>
+  );
+}
