@@ -32,6 +32,10 @@
 /components/theme/                  @feevolinto
 /illustrations/                     @feevolinto
 /scripts/dotify-portrait.ts         @feevolinto
+/scripts/check-photos.ts            @feevolinto
+# The glyph map and the theme resolver (lib/glyphs.ts, lib/theme*.ts)
+/lib/glyph*                         @feevolinto
+/lib/theme*                         @feevolinto
 
 # Dev A: motion (dev-a)
 /components/sections/Hero*          @feevolinto
@@ -52,6 +56,7 @@
 # Dev C: story (dev-c)
 /app/page.tsx                       @feevolinto
 /app/layout.tsx                     @feevolinto
+/app/not-found.tsx                  @feevolinto
 /components/layout/                 @feevolinto
 /components/sections/Engine*        @feevolinto
 /components/sections/Blueprint*     @feevolinto

@@ -209,3 +209,17 @@ Amends D-008 and D-030. There are two kinds of unconfirmed copy, and both start 
 ### D-034: "Back to About"
 
 The community case study's back link reads "Back to About" (`site.caseStudy.backToAbout`), by analogy with the spec's "Back to Flight Log". Accepted as interface wording that follows from D-018; it states nothing about Feevol.
+
+## Third review round (2026-12-11)
+
+### D-035: `translate`, `scale` and `rotate` count as `transform`
+
+The spec says only `transform` and `opacity` animate. Tailwind v4 writes transforms with the individual CSS properties `translate`, `scale` and `rotate`. They are the same thing to the browser's compositor and count as `transform` for this rule. Anything else (size, position, color, shadow, layout) still may not animate.
+
+### D-036: Milestone gates override dependency readiness for M3 and M4 (team lead)
+
+A ticket in M3 or M4 stays in Backlog until the previous milestone's gate has passed, even when everything in its "Depends on" column is Done. FI-061 therefore stays in Backlog until the M3 gate, although FI-006 is Done. M2 tickets are the exception the orchestration brief already makes: they may start as soon as their dependencies merge.
+
+### D-037: A clickable card must show its focus ring when it clips its content
+
+Found in the FI-014 review: a Card with `overflow-hidden` (needed for a flush cover photo) clipped the whole-card focus ring. Any component that draws a focus ring for a child on a pseudo-element or wrapper must keep the two-tone ring (D-028) visible when the component clips overflow. QA checks keyboard focus on every clickable card with its cover in place.
