@@ -1,0 +1,111 @@
+# Decisions
+
+Rulings on points where the spec is silent, unclear, or cannot be followed as written. `docs/SPEC.md` stays the source of truth; this file records how it is read. The Spec & QA lead maintains it. Tickets cite entries as `D-nnn`.
+
+Each entry: the question, the ruling, and who made it.
+
+## Team lead rulings (2026-12-11)
+
+### D-001: Approvals are pull request comments
+
+All agents share one GitHub account, and GitHub does not let an account approve its own pull request. Approvals are therefore pull request comments, as written in `CLAUDE.md`: `Design review: APPROVE` and `QA review — Result: APPROVE` (or `CHANGES REQUESTED`). Branch protection on `main` requires CI to pass and zero GitHub approvals. The spec's "the Spec & QA lead must approve" is met by the comment; the lead merges only after it and green CI.
+
+### D-002: The repo is private for now
+
+The repo was created private as the safe default. Making it public is Feevol's call. It matters because, on a free GitHub plan, branch protection and required reviewers on environments are only available for public repos (affects FI-003 and FI-061).
+
+### D-003: QA on a local production build until previews exist
+
+Until the Vercel secrets exist, the Spec & QA lead reviews each pull request on a local production build (`pnpm build && pnpm start -p 3100`) instead of a preview URL, in both themes at 375px and 1440px. The M0 gate item "the empty app deploys a preview from a pull request" stays open, labelled `needs-feevol` (FI-004), and does not block M1 work.
+
+### D-004: Labels and the Project board were created by Spec & QA
+
+The spec puts labels and the Project board in FI-003 (DevOps) and makes FI-005 depend on it. To remove that dependency, the Spec & QA lead created both under FI-005. FI-003 keeps branch protection, the pull request template and CODEOWNERS (plus Dependabot, see D-021).
+
+## Spec & QA rulings (2026-12-11, while writing the tickets)
+
+### D-005: The ticket table's dependencies decide Ready; "Also uses" does not
+
+Several tickets use parts that the table does not list as dependencies (for example FI-031 uses PhotoSlot and SectionHeader, FI-040 uses ThemeToggle and DotMatrix, FI-020 uses the terminal backdrop, FI-002 runs `check:photos`). The table is left as written: only its "Depends on" column decides when a ticket is Ready. Each issue lists the extra parts under "Also uses". If one is not merged when the ticket is built, the owner builds against the agreed props, says so in the pull request, and the integration is checked when the later piece lands (at the latest at the milestone gate). The lead may sequence around this.
+
+### D-006: What "M2 done" and "Feevol's photos" mean as dependencies
+
+"M2 done" (FI-050 to FI-053) means every M2 ticket, FI-020 to FI-045, is Done and the Spec & QA lead has passed the M2 gate. "Feevol's photos" (FI-060) is an external dependency: the ticket stays in Backlog with `needs-feevol` until the photos arrive.
+
+### D-007: When FI-006 is Done
+
+FI-006 is Done when Feevol has answered the five early items: domain, LinkedIn URL, contact email, AwAir link, ProVision link. Sending the message is not enough, because FI-034 and FI-061 depend on the answers. The later items (case study role, duration and outcomes; copy approval; photos) are tracked in FI-060.
+
+### D-008: `TODO(feevol)` never reaches the page
+
+The spec says both "anything not yet confirmed is written as `TODO(feevol): …`" and "no `TODO(feevol)` text renders in a production build". Ruling:
+
+- A value that is still `TODO(feevol)` is treated as missing. The link, button or field that would show it is not rendered (LinkedIn and email links, repo and demo buttons, role and duration in the flight data strip, `sameAs` entries).
+- Draft copy awaiting approval (Engine practices, Blueprint principles, stack one-liners) is real draft text in `content/`, marked as unapproved with a code comment or flag that starts with `TODO(feevol)` so it is still found by a search. The draft renders; the marker does not.
+- QA checks this on every section ticket by searching the built HTML for `TODO(feevol)`.
+- Features that need a missing value (the `mailto:` contact cards) are accepted in M2 with a unit test that uses a fixture value; the real value is verified in FI-060.
+
+### D-009: "Production" for photo placeholders means the production deployment
+
+Optional photo slots hide "in production" and stay visible "in previews". This is decided by the deployment environment (`VERCEL_ENV === "production"`, or one explicit environment variable that `production.yml` sets), not by `NODE_ENV`. A local `pnpm build && pnpm start` and every preview show placeholders, so gaps stay easy to spot during QA.
+
+### D-010: Header links
+
+The header lists "Contact" but there is no contact section. "Contact" links to `#horizon`, the same target as the hero's "Get in touch". The header uses the plain labels exactly as the spec lists them (Work, How I build, How I design, About, Contact). The paired aviation labels that Positioning asks for appear on SectionHeaders and runway tooltips.
+
+### D-011: Skip link and Skip intro both claim "first focusable"
+
+While the intro overlay is showing, its **Skip intro** button is the first focusable element. At every other time, and on every page where the intro does not show, "Skip to content" is first. This is what the spec's "after the intro" means.
+
+### D-012: Where Positioning and the spec differ, the spec's version is built
+
+- Reduced motion: Positioning allows "a short crossfade or straight to the hero"; the spec says the intro never plays. The intro never plays.
+- Long roles: Positioning allows a ticker or a short form; the spec says short form. Short form, from `site.roleShortForms`.
+
+### D-013: The `site.ts` sample in the spec is not the full list of fields
+
+Components may not hard-code copy, but the sample omits strings the spec uses elsewhere ("From blueprint to airborne.", "Built from Mindanao, for the world.", button and contact card labels, the theme toggle labels, the RoleRotator's reduced-motion text "DEVELOPER & BUILDER", footer text). Dev B adds fields for these in FI-017 or the section owner adds them in a small `site.ts` pull request. Field names are the author's choice; the fields and values shown in the spec stay as written.
+
+### D-014: Client JavaScript beyond the five islands
+
+The spec names five client islands (intro, theme toggle, scroll runway, role rotator, board flicker) but also specifies behaviour that needs client code: the header hiding on scroll, the mobile menu's focus trap, and the stat count-up. These are allowed as small client components of their own. The limit that counts is the budget: home page first-load JavaScript under 120 KB gzipped. Everything else stays a Server Component.
+
+### D-015: The amber focus ring must reach 3:1
+
+The spec asks for a visible amber focus ring and WCAG 2.2 AA. The starting dawn accent `#FFB000` on a white surface is about 1.9:1, below the 3:1 that AA asks of focus indicators. The ring stays amber, since the spec is explicit, but it must reach 3:1 against the surface next to it in both themes. How is the Design Engineer's call in FI-010 (a deeper amber for the ring on light surfaces, or a second contrasting edge), recorded in `styles/globals.css`.
+
+### D-016: Who delivers case study metadata
+
+"Each page has its own title, description and Open Graph image" is a case study criterion (Dev B) and also the SEO ticket (Dev C). FI-031 delivers each page's title and description. FI-045 delivers Open Graph images, canonical URLs, JSON-LD, the sitemap and robots, and is where the full criterion is signed off. FI-045 may edit files under `app/work/` for SEO only, and Dev B reviews that part.
+
+### D-017: Homes for files the ownership table does not place
+
+- RoleRotator and DotPortrait are listed under core components but belong to Dev A's tickets: they live in Dev A's `components/sections/Hero*` path, not in `components/ui/`.
+- `scripts/dotify-portrait.ts` is in the Design Engineer's folder list but is built in Dev A's FI-022: Dev A writes it and the Design Engineer reviews it.
+- `scripts/check-photos.ts`, the glyph map and the theme resolver in `lib/` belong to the Design Engineer (FI-011 to FI-013).
+- `tests/unit/` is shared: each agent adds tests for their own code and edits only those.
+
+### D-018: Case study navigation and the runway
+
+- Previous and next links run through the five Flight Log projects in `order` and wrap around (Frizko's previous is ProVision), so every project page has both.
+- The community case study (order 0, shown under About) has no previous or next link, and its back link goes to the About section, where it is listed. Link labels come from `content/`.
+- The five case study sections expose `id` and `data-runway-label`, the same contract as home page sections, so the runway's case study mode needs no special case.
+
+### D-019: Budgets and end-to-end checks before their workflows exist
+
+The spec says CI checks the budgets on every pull request, but `lighthouse.yml` and `e2e.yml` arrive in M3. Until then the Spec & QA lead checks the budgets a ticket names by hand on the local production build (Lighthouse mobile, axe in both themes). They become merge-blocking when FI-052 and FI-053 land. While there is no preview URL, both workflows run against a production build started inside the workflow (D-003).
+
+### D-020: `bug` means `type:bug`
+
+The spec's QA flow says "file a `bug` issue". The label set has `type:bug`; that is the one used, together with an owner label.
+
+### D-021: Spec items that had no ticket
+
+| Item in the spec | Placed in |
+| --- | --- |
+| Dependabot, weekly, npm and GitHub Actions | FI-003 |
+| Security headers in `next.config.ts` (CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy) | Delivered with the scaffold in FI-001. FI-053 re-checks them on the finished site: all five still served, and the CSP blocks nothing the site needs, including the inline theme script |
+| `app/not-found.tsx` | FI-018 |
+| lychee link check | FI-052 |
+| Smoke test of every route after the production deploy | FI-061 |
+| `content/more-projects.ts` | FI-035 |
