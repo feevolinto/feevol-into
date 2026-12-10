@@ -106,6 +106,9 @@ export const site = {
     linkedin: "https://www.linkedin.com/in/feevolinto",
     email: "intofeevol@gmail.com",
   },
+  // The production address (ruling D-022). The one place it is written: canonical URLs,
+  // the sitemap, robots.txt, Open Graph and JSON-LD all read it through `lib/seo/site-url`.
+  url: "https://fvlnt.tech",
 
   // ── Sections and header navigation ───────────────────────────────────────────────────
   // `Object.values(site.sections)` gives the six sections in page order.
