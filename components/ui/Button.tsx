@@ -34,7 +34,7 @@ export type ButtonProps = ButtonAsButton | ButtonAsLink;
 
 const BASE =
   "inline-flex items-center justify-center gap-2 rounded-control border-2 font-sans font-semibold no-underline " +
-  "transition-[transform,opacity] duration-fast ease-standard hover:-translate-y-0.5 active:translate-y-0 " +
+  "transition-[translate,opacity] duration-fast ease-standard hover:-translate-y-0.5 active:translate-y-0 " +
   "disabled:pointer-events-none disabled:opacity-50";
 
 const SIZES: Record<ButtonSize, string> = {
