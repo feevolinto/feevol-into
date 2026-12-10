@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { site } from "@/content/site";
-import { Mdx, getProjectBySlug, getProjectSlugs } from "@/lib/content";
-import { copy } from "@/lib/content/todo";
+import { getProjectBySlug, getProjectSlugs, renderMdx } from "@/lib/content";
 
 // Minimal route that proves the content pipeline on a production build (FI-017): every
 // project file is validated and its five sections are compiled from MDX at build time.
@@ -20,21 +19,27 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
   const project = getProjectBySlug(slug);
   if (project === null) notFound();
 
+  // Blocks that are still `TODO(feevol)` are left out of production builds; a section
+  // with nothing left renders as `null` and is skipped, heading included.
+  const sections = await Promise.all(
+    project.sections.map(async (section) => ({
+      ...section,
+      body: await renderMdx(section.source),
+    })),
+  );
+
   return (
     <>
       <h1>{project.title}</h1>
       <p>{project.mission}</p>
-      {project.sections.map((section) => {
-        // Unconfirmed sections are left out of production builds and shown in previews.
-        const source = copy(section.source);
-        if (source === null) return null;
-        return (
+      {sections.map((section) =>
+        section.body === null ? null : (
           <section key={section.id} id={section.id}>
             <h2>{site.caseStudy.sectionLabels[section.id]}</h2>
-            <Mdx source={source} />
+            {section.body}
           </section>
-        );
-      })}
+        ),
+      )}
     </>
   );
 }
