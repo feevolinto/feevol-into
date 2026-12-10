@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import { MAIN_ID } from "@/components/layout/section-contract";
 import { SkipLink } from "@/components/layout/SkipLink";
-import { MAIN_ID, shell } from "@/content/sections";
+import { shell } from "@/content/sections";
+import { fontVariables } from "@/styles/fonts";
 
 import "@/styles/globals.css";
 
@@ -15,8 +17,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // MOUNT: fonts (Design, FI-010) — next/font variable classes go on <html>.
-    <html lang="en">
+    // The font variables must sit on <html>: styles/globals.css reads them there.
+    <html lang="en" className={fontVariables}>
       <head>
         {/* MOUNT: theme-script (Design, FI-011) — the inline pre-paint script that sets
             data-theme on <html>. Add suppressHydrationWarning to <html> with it. */}
@@ -28,7 +30,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SkipLink />
         {/* MOUNT: header (Dev C, FI-040) — <Header /> */}
         {/* MOUNT: runway (Dev A, FI-024) — <ScrollRunway />. Fixed; uses the 72px left
-            gutter that Container keeps free from 1024px up. */}
+            gutter that `page-container` keeps free from 1024px up. */}
         <main id={MAIN_ID} tabIndex={-1}>
           {children}
         </main>

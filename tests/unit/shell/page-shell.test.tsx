@@ -1,6 +1,6 @@
 import { render } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import RootLayout, { metadata } from "@/app/layout";
 import NotFound from "@/app/not-found";
@@ -11,7 +11,8 @@ import { Engine } from "@/components/sections/Engine";
 import { FlightLog } from "@/components/sections/FlightLog";
 import { Hero } from "@/components/sections/Hero";
 import { Horizon } from "@/components/sections/Horizon";
-import { MAIN_ID, sectionHeadingId, sections, shell } from "@/content/sections";
+import { MAIN_ID, sectionHeadingId } from "@/components/layout/section-contract";
+import { sections, shell } from "@/content/sections";
 
 // The table under "Section specs" in docs/SPEC.md, written out on purpose: the test
 // must fail if content/sections.ts drifts from the spec.
@@ -41,6 +42,9 @@ const spec = [
     heading: "H2",
   },
 ] as const;
+
+// next/font needs the Next.js compiler, so the fonts module is replaced in unit tests.
+vi.mock("@/styles/fonts", () => ({ fontVariables: "font-sans-var font-mono-var" }));
 
 const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])";
 
@@ -80,7 +84,11 @@ describe("section stubs", () => {
 
 describe("content/sections.ts", () => {
   it("lists the six sections in the spec's order", () => {
-    expect(sections.map((section) => section.id)).toEqual(spec.map((row) => row.id));
+    expect(Object.keys(sections)).toEqual(spec.map((row) => row.id));
+    expect(Object.values(sections).map((section) => section.id)).toEqual(spec.map((row) => row.id));
+    expect(Object.values(sections).map((section) => section.runwayLabel)).toEqual(
+      spec.map((row) => row.label),
+    );
   });
 });
 
@@ -103,6 +111,22 @@ describe("root layout", () => {
   // so these tests read attributes directly.
   it("sets the document language", () => {
     expect(renderLayout().documentElement.getAttribute("lang")).toBe("en");
+  });
+
+  it("puts the font variables on <html> and no classes on <body>", () => {
+    const doc = renderLayout();
+
+    expect(doc.documentElement.getAttribute("class")).toBe("font-sans-var font-mono-var");
+    expect(doc.body.hasAttribute("class")).toBe(false);
+  });
+
+  it("applies the shared spacing utilities and no literal spacing values", () => {
+    const doc = renderLayout();
+    const section = doc.querySelector("section");
+
+    expect(section?.classList.contains("section-y")).toBe(true);
+    expect(section?.querySelector(":scope > .page-container")).not.toBeNull();
+    expect(doc.body.innerHTML).not.toMatch(/max-w-\[|pl-\[|py-20|py-32/);
   });
 
   it("puts the skip link first among focusable elements, pointing at main", () => {
