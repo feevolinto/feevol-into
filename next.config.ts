@@ -1,7 +1,5 @@
 import type { NextConfig } from "next";
 
-const isDev = process.env.NODE_ENV !== "production";
-
 /**
  * Content-Security-Policy
  *
@@ -29,22 +27,44 @@ const isDev = process.env.NODE_ENV !== "production";
  * `style-src` needs 'unsafe-inline' because Motion, `next/image` and `next/font`
  * write inline styles. Fonts are self-hosted by `next/font`, so `font-src 'self'`
  * is enough. To add any external origin, ask DevOps for a change here.
+ *
+ * Preview deploys only: Vercel injects its toolbar from vercel.live, so those
+ * origins are allowed when VERCEL_ENV is "preview". Production never allows them.
+ * Tests that should measure the site without the toolbar (Playwright, Lighthouse)
+ * send the request header `x-vercel-skip-toolbar: 1`.
  */
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  // React's dev build uses eval for debugging; production never does.
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self'",
-  // Dev needs websockets for hot reload.
-  `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  ...(isDev ? [] : ["upgrade-insecure-requests"]),
-].join("; ");
+export function buildContentSecurityPolicy({
+  dev,
+  preview,
+}: {
+  /** `next dev`: React's dev build needs eval, and hot reload needs websockets. */
+  dev: boolean;
+  /** A Vercel preview deploy: the Vercel toolbar (comments on previews) loads from vercel.live. */
+  preview: boolean;
+}): string {
+  const toolbar = (sources: string) => (preview ? ` ${sources}` : "");
+
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}${toolbar("https://vercel.live")}`,
+    `style-src 'self' 'unsafe-inline'${toolbar("https://vercel.live")}`,
+    `img-src 'self' data: blob:${toolbar("https://vercel.live https://vercel.com")}`,
+    `font-src 'self'${toolbar("https://vercel.live https://assets.vercel.com")}`,
+    `connect-src 'self'${dev ? " ws: wss:" : ""}${toolbar("https://vercel.live wss://ws-us3.pusher.com")}`,
+    ...(preview ? ["frame-src https://vercel.live"] : []),
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    ...(dev ? [] : ["upgrade-insecure-requests"]),
+  ].join("; ");
+}
+
+const contentSecurityPolicy = buildContentSecurityPolicy({
+  dev: process.env.NODE_ENV !== "production",
+  // Set by `vercel build` for preview deploys, and explicitly in preview.yml.
+  preview: process.env.VERCEL_ENV === "preview",
+});
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: contentSecurityPolicy },

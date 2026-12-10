@@ -116,7 +116,7 @@ The spec's QA flow says "file a `bug` issue". The label set has `type:bug`; that
 | `app/not-found.tsx` | FI-018 |
 | lychee link check | FI-052 |
 | Smoke test of every route after the production deploy | FI-061 |
-| `content/more-projects.ts` | FI-035 |
+| `content/more-projects.ts` | Created with the content layer in FI-017 (accepted in the FI-017 review); FI-035 renders it and fills in the descriptions |
 
 ## Feevol's answers (2026-12-11, relayed by the team lead)
 
@@ -184,3 +184,28 @@ Amends D-008 and D-009. `lib/content/todo.ts` is the single mechanism.
 ### D-031: `<main>` belongs to the layout
 
 `app/layout.tsx` renders the one `<main id="main">`. Pages and templates never render their own `<main>`.
+
+## Second review round (2026-12-11)
+
+### D-032: FI-006 is Done; the contact email
+
+Feevol confirmed the contact email: `intofeevol@gmail.com` (`site.links.email`). It is public on the site: the footer, the Horizon links and the three `mailto:` contact cards. With the domain, LinkedIn URL and the AwAir and ProVision answers (D-022), all five early items are in, so FI-006 is Done (D-007). What is still needed from Feevol is tracked in FI-060 (duration and outcome numbers, copy approvals, photos) and FI-004 (Vercel project, token, three secrets, preview authentication choice).
+
+### D-033: How draft copy is written, shown and approved
+
+Amends D-008 and D-030. There are two kinds of unconfirmed copy, and both start with `TODO(feevol)` so one search finds everything:
+
+| Kind | Written as | Preview, dev, `NEXT_PUBLIC_SHOW_TODOS=1` | Production |
+| --- | --- | --- | --- |
+| A gap: nobody has written it yet | `TODO(feevol): what is missing` | The note renders, so the gap is visible | Hidden |
+| A draft: written by an agent, waiting for Feevol | `TODO(feevol) draft: the draft text itself` | The draft text renders without the prefix | Hidden |
+
+- `copy()` and `copyList()` in `lib/content/todo.ts` strip the `TODO(feevol) draft: ` prefix when gaps are shown and return `null` in production, as they already do for gaps. An `isDraft()` helper lets a component mark the element (`data-todo="draft"`); components add no visible "draft" text of their own.
+- This applies to the Engine stack one-liners and practices, the Blueprint principles, the About systems paragraph, the More projects descriptions and any other copy an agent drafts. Case study bodies drafted from the repos are facts read from the repos, not drafts in this sense; only the unverifiable parts are `TODO(feevol)` gaps.
+- Approval: the Spec & QA lead sends Feevol the drafts as one numbered list, taken from `content/`. For each line Feevol approves, the owner deletes the prefix; for each line Feevol rewrites, the owner replaces the text and deletes the prefix. Nothing else changes, so the approval pull request is small and easy to check against Feevol's reply.
+- The release check "No `TODO(feevol)` left in `content/`" (FI-060, FI-062) covers drafts too: an unapproved draft cannot ship.
+- Dev B adds the draft form to `lib/content/todo.ts` with tests in a small pull request before FI-041 and FI-042 start.
+
+### D-034: "Back to About"
+
+The community case study's back link reads "Back to About" (`site.caseStudy.backToAbout`), by analogy with the spec's "Back to Flight Log". Accepted as interface wording that follows from D-018; it states nothing about Feevol.
