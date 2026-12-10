@@ -45,4 +45,14 @@ export {
   type CaseStudySection,
   type CaseStudySectionId,
 } from "./sections";
-export { TODO_MARKER, copy, copyList, hasTodo, isTodo, showTodos } from "./todo";
+export {
+  TODO_MARKER,
+  copy,
+  copyList,
+  hasTodo,
+  isDraft,
+  isTodo,
+  showTodos,
+  stripDraftPrefix,
+  todoKind,
+} from "./todo";
