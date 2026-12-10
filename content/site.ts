@@ -118,6 +118,12 @@ export const site = {
     skipToContent: "Skip to content",
     // `aria-label` of the runway's `<nav>`.
     runwayNav: "Sections",
+    // Header (Dev C): `aria-label`s of the logo link, the two `<nav>`s and the menu button.
+    homeLink: "Feevol Into, back to top",
+    mainNav: "Main",
+    menuNav: "Menu",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
   },
   theme: {
     switchToNight: "Switch to night",
@@ -163,34 +169,77 @@ export const site = {
   },
 
   // ── Engine: How I build (Dev C) ─────────────────────────────────────────────────────
+  // Lines marked `TODO(feevol) draft:` were written by Dev C and wait for Feevol (D-033).
   engine: {
+    title: "TODO(feevol) draft: I build products end to end.",
+    intro: "TODO(feevol) draft: I pick the tool that fits the job, and I ship in small steps.",
+    stackHeading: "Stack",
     // One line per entry of `stack`, in the same order.
     stackUses: [
-      { name: "AWS", use: "TODO(feevol): one line on what I use AWS for" },
-      { name: "React", use: "TODO(feevol): one line on what I use React for" },
-      { name: "Next.js", use: "TODO(feevol): one line on what I use Next.js for" },
-      { name: "Swift", use: "TODO(feevol): one line on what I use Swift for" },
+      { name: "AWS", use: "TODO(feevol) draft: Cloud services behind the products I build." },
+      { name: "React", use: "TODO(feevol) draft: Interfaces built from small, reusable parts." },
+      { name: "Next.js", use: "TODO(feevol) draft: Web apps that load fast and are easy to find." },
+      { name: "Swift", use: "TODO(feevol) draft: Native apps for Apple devices." },
     ],
+    shipHeading: "How I ship",
     shipSteps: ["Blueprint", "Build", "Test", "Ship"],
-    practices: ["TODO(feevol): three or four short build practices"],
+    practicesHeading: "Practices",
+    practices: [
+      "TODO(feevol) draft: Ship small, ship often.",
+      "TODO(feevol) draft: Typed end to end.",
+      "TODO(feevol) draft: Test what matters before it ships.",
+      "TODO(feevol) draft: Write decisions down so the next person can follow them.",
+    ],
   },
 
   // ── Blueprint: How I design (Dev C) ─────────────────────────────────────────────────
   blueprint: {
-    principles: ["TODO(feevol): three or four design principles"],
+    title: "TODO(feevol) draft: I design with intent.",
+    intro: "TODO(feevol) draft: Every decision about form, flow and feel has a reason.",
+    principlesHeading: "Principles",
+    principles: [
+      "TODO(feevol) draft: Every decision has a reason.",
+      "TODO(feevol) draft: Design the system, not just the screen.",
+      "TODO(feevol) draft: Start with the person using it.",
+      "TODO(feevol) draft: Make the next step obvious.",
+    ],
+    processHeading: "Process",
     processSteps: ["Understand", "Map", "Sketch", "Prototype", "Refine"],
     exampleCaption: "TODO(feevol): caption for the before-and-after example (IMG-26)",
   },
 
   // ── About: Flight Deck (Dev C) ──────────────────────────────────────────────────────
   about: {
-    systemsThinking: "TODO(feevol): one paragraph on how I think in systems",
+    title: "TODO(feevol) draft: A developer with a designer's eye and a systems mind.",
+    systemsThinking:
+      "TODO(feevol) draft: I think in systems. Before I build a feature, I look at how the parts around it connect: the components, the data, the people who use it and the process it belongs to. That keeps a product coherent as it grows. I build communities the same way.",
+    communityHeading: "Community",
     communityCaseStudySlug: "aws-sbg-upmin",
+    communityCaseStudyLink: "Read the community case study",
+    recognitionHeading: "Recognition",
+    // Labels and alt text of the three photo slots (subjects from the spec's photo table).
+    photos: {
+      "IMG-22": {
+        label: "Community, crowd",
+        alt: "The crowd at AWS Student Community Day Mindanao",
+      },
+      "IMG-23": {
+        label: "Community, speaking",
+        alt: "Feevol speaking at AWS Community Day Davao",
+      },
+      "IMG-25": {
+        label: "Recognition",
+        alt: "Community Builder nomination at Davao Startup Week",
+      },
+    },
     closingLine: "Built from Mindanao, for the world.",
   },
 
   // ── Horizon: What's next (Dev C) ────────────────────────────────────────────────────
   horizon: {
+    // The section's heading is `motto`.
+    contactIntro:
+      "TODO(feevol) draft: Hiring, building something, or planning an event? Pick the one that fits and it opens an email to me.",
     // Each path is a `mailto:` link to `links.email` with `subject` pre-filled.
     contactPaths: [
       { id: "hire", label: "Hire me", subject: "Hiring: " },
@@ -210,6 +259,8 @@ export const site = {
   // ── Footer (Dev C) ──────────────────────────────────────────────────────────────────
   footer: {
     copyright: "© 2026 Feevol Into",
+    // `aria-label` of the footer's link list.
+    linksNav: "Elsewhere",
   },
 } as const;
 
