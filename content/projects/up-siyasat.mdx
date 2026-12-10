@@ -1,0 +1,80 @@
+---
+slug: up-siyasat
+title: UP Siyasat
+order: 3
+section: flight-log
+mission: The research repository for UP Mindanao, a searchable home for undergraduate, postgraduate and faculty theses.
+role: Project Manager, Developer, Designer
+duration: "TODO(feevol): how long the UP Siyasat build took. The commits on GitHub run from 23 April to 13 May 2026."
+stack: [React, TypeScript, Laravel, Filament, Tailwind CSS, Laravel Sanctum]
+status: "TODO(feevol): is UP Siyasat Live, In flight or Archived? The positioning says it is deployed."
+repo: https://github.com/feevolinto/UP-Siyasat
+demo: "TODO(feevol): the public URL of UP Siyasat. The repo has a Vercel config for the front end but no URL."
+cover: IMG-04
+gallery: [IMG-13, IMG-14, IMG-15]
+---
+
+## Mission
+
+UP Siyasat is the institutional research repository of UP Mindanao. It brings undergraduate, postgraduate and faculty theses into one searchable place, so that students, faculty and the public can read a thesis's abstract, its authors and its publication details, and follow a link to the full manuscript.
+
+The aim is to turn scattered physical archives into one catalogue that can be searched.
+
+TODO(feevol): who asked for it and who runs it (which UP Mindanao office), and the constraints you worked within (deadline, an existing database, hosting, team size).
+
+## Blueprint
+
+- **Browse by kind of thesis first.** The site has one list each for undergraduate, postgraduate and faculty work. Every list filters by college and year and has its own search box. The three lists share one page component, which replaced an earlier page that only handled undergraduate theses.
+- **The catalogue holds the record, not the file.** A thesis record stores its title, abstract, authors, keywords, degree, department and year. The full text stays on Google Drive and the record links to it.
+- **Records are added by staff only.** Visitors browse without an account. Adding and editing records happens in a separate admin panel that only a College Secretary account can open, and sign-in is limited to UP email addresses.
+- **A look that belongs to the university.** The site uses a maroon, green and gold palette with the UP Mindanao logo and a campus photo.
+
+TODO(feevol): the reason for each decision and the alternative you rejected. For example: why full texts stay on Google Drive and are not uploaded, and why visitors do not need an account.
+
+TODO(feevol): sketches, wireframes or before-and-after screens to show here.
+
+## Systems map
+
+<SystemsMap
+  caption="Visitors only read. Records enter through the admin panel, which is part of the same Laravel application as the API."
+  nodes={[
+    { id: "visitor", label: "Student, faculty or public visitor", kind: "person", x: 0, y: 0 },
+    { id: "web", label: "React web app", kind: "app", x: 1, y: 0 },
+    { id: "drive", label: "Full texts on Google Drive", kind: "data", x: 2, y: 0 },
+    { id: "api", label: "Laravel API", kind: "service", x: 1, y: 1 },
+    { id: "db", label: "Thesis database", kind: "data", x: 2, y: 1 },
+    { id: "staff", label: "College Secretary", kind: "person", x: 0, y: 2 },
+    { id: "admin", label: "Admin panel", kind: "app", x: 1, y: 2 },
+  ]}
+  edges={[
+    { from: "visitor", to: "web", label: "browses, searches" },
+    { from: "web", to: "drive", label: "links to" },
+    { from: "web", to: "api", label: "requests" },
+    { from: "api", to: "db", label: "queries" },
+    { from: "staff", to: "admin", label: "adds records" },
+    { from: "admin", to: "db", label: "writes" },
+  ]}
+/>
+
+## Engine
+
+UP Siyasat was built by a team of three. My commits cover the Laravel backend, the database integration and the API endpoints, the admin panel, the connection between the React app and the API with filtering and search, and the About page. My teammates built the landing page, the footer, the mobile layout and the deployment fixes.
+
+- **Front end.** React with TypeScript on Vite, styled with Tailwind CSS, with React Router for the pages: home, the three lists, a detail page for each thesis, search and About.
+- **API.** A Laravel application that serves documents, browse lists and statistics as JSON. Search matches the title, the abstract and the authors' names, and combines with filters for type, college and year.
+- **Admin panel.** Built with Filament inside the same Laravel application. It manages documents, authors, keywords, degrees, departments and users. In the document form, the list of degrees follows the chosen department, and authors and keywords can be created without leaving the form.
+- **Search across all three kinds.** The search page asks for undergraduate, postgraduate and faculty results at the same time, and cancels a request when the query changes before it returns.
+
+The problem that shows most in the code is fitting Laravel to a database that does not follow its conventions: table names are singular, every table has its own key name, and the password column has a different name from the one Laravel expects. I set each model up by hand and wrote a custom sign-in provider so the admin panel's login works against that schema.
+
+TODO(feevol): which problem was the hardest for you, in your own words.
+
+## Landing
+
+The repository on GitHub has more than 100 commits and five merged pull requests.
+
+TODO(feevol): the outcome, with numbers only where you have them. Is it in use at UP Mindanao, how many theses does it hold, and who adds them?
+
+TODO(feevol): the public URL, and where the API is hosted.
+
+TODO(feevol): what you would change next time.

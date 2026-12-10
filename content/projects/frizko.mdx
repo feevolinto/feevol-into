@@ -5,31 +5,79 @@ order: 1
 section: flight-log
 mission: Agentic cold-storage discovery and matching for Philippine frozen seafood.
 role: Project Manager, Developer, Designer
-duration: "TODO(feevol): how long the Frizko build took"
+duration: "TODO(feevol): how long the Frizko build took. The commit history on GitHub covers one day, 25 August 2026, so it does not show it."
 stack: [Expo, React Native, TypeScript]
 status: In flight
 repo: https://github.com/feevolinto/frizko
-demo: null
+demo: https://frizko.vercel.app
 cover: IMG-02
 gallery: [IMG-07, IMG-08, IMG-09]
 ---
 
 ## Mission
 
-TODO(feevol): Frizko case study, Mission section. Drafted from the repo in FI-033.
+Cold storage for fish exists around General Santos, but a supplier with a fresh catch cannot see which facility has space, and a buyer cannot see what is already in storage. Frizko is a mobile app for the three people in that chain: the supplier finds and books open cold storage, the storage operator sees the request arrive, and the buyer browses the catch that is stored.
+
+The repo holds the contract I wrote for the build. It limits the first version to one pilot city, General Santos, to phones first, and to a short sprint, and it keeps the platform out of handling money.
+
+TODO(feevol): where the industry figures in `contract.md` come from (the size of the fishing industry, the share of catch lost to spoilage), if you want them quoted here.
 
 ## Blueprint
 
-TODO(feevol): Frizko case study, Blueprint section. Drafted from the repo in FI-033.
+I made five decisions that shaped the product. Each one is written down in the repo.
+
+- **An installable mobile app, not a responsive website.** The contract records the choice of React Native with Expo over a web app or PWA, because the people who use Frizko work in the field and on their phones.
+- **One set of design tokens.** The first mockups came out in two competing palettes. Three of the four screens already used one of them, so I standardised on it and rebuilt the fourth screen on the same tokens. Colour, type, spacing, radius and shadow now live in one file, `theme/tokens.ts`.
+- **Status and grade are different badges.** The mockups mixed them. A status badge has four states with fixed colours (available, pending, matched, closed) and is the single source of truth for a request's state. A fish grade gets its own badge.
+- **Three roles instead of four.** The plan had a fourth role, an operations person who matched requests to storage by hand. Once a booking made in the supplier's chat reached the operator directly, that screen had no job left, so I removed the role.
+- **Chat in the supplier's language.** The supplier picks Bisaya, Tagalog or English before the chat starts, and every message in the flow exists in all three.
+
+TODO(feevol): sketches, wireframes or before-and-after screens to show here (the two palettes side by side would work well).
 
 ## Systems map
 
-TODO(feevol): Frizko case study, Systems map section. Drafted from the repo in FI-033.
+<SystemsMap
+  caption="All three roles use one Expo app. There is no backend yet: the data is mock data inside the app."
+  nodes={[
+    { id: "supplier", label: "Supplier", kind: "person", x: 0, y: 0 },
+    { id: "chat", label: "Supplier chat", kind: "app", x: 1, y: 0 },
+    { id: "operator", label: "Storage operator", kind: "person", x: 0, y: 1 },
+    { id: "dashboard", label: "Operator dashboard", kind: "app", x: 1, y: 1 },
+    { id: "data", label: "Mock storage and catch data", kind: "data", x: 2, y: 1 },
+    { id: "buyer", label: "Buyer", kind: "person", x: 0, y: 2 },
+    { id: "market", label: "Marketplace", kind: "app", x: 1, y: 2 },
+  ]}
+  edges={[
+    { from: "supplier", to: "chat", label: "types or speaks" },
+    { from: "chat", to: "data", label: "lists facilities" },
+    { from: "chat", to: "dashboard", label: "sends booking" },
+    { from: "operator", to: "dashboard", label: "sees requests" },
+    { from: "dashboard", to: "data", label: "reads" },
+    { from: "buyer", to: "market", label: "browses" },
+    { from: "market", to: "data", label: "reads" },
+  ]}
+/>
 
 ## Engine
 
-TODO(feevol): Frizko case study, Engine section. Drafted from the repo in FI-033.
+I built Frizko as one Expo and React Native codebase in strict TypeScript, with file-based routing from Expo Router. The same code exports to the web, and that build is hosted on Vercel.
+
+- **Three role flows.** A supplier has a home screen with the chat, a request history, the market and a profile. A storage operator has a dashboard with a capacity gauge, active consignments and a queue of incoming requests. A buyer has the marketplace, an orders list and a detail page for each item.
+- **Shared components.** The top bar, the bottom navigation, cards, the two badges and the capacity gauge are shared. The marketplace and profile screens are the same components in all three roles.
+- **The supplier chat.** The supplier types or says the catch, for example "Yellowfin Tuna 500kg". The app reads the species and the weight from the message, lists storage facilities, and on booking creates a reference number and a consignment ticket. In this version the chat is scripted: it does not call a language model or a backend.
+- **Booking reaches the operator.** A booking appears in the operator's incoming queue straight away. With no backend, I did this with a small in-memory store that both screens subscribe to.
+- **Voice input.** On the web, the microphone uses the browser's speech recognition. Browsers have no speech locale for Bisaya, so Bisaya uses the Filipino one, and platforms without speech recognition fall back to a sample message.
+
+Two problems are recorded in the commit history. The first web deploy returned 404 on every route, because no build step was configured. I added a static web export and a rewrite so that a direct link to a screen resolves. The second was getting a booking from one role's screen to another's without a server, which the in-memory store solves for a single session.
+
+TODO(feevol): which problem was the hardest for you, in your own words.
 
 ## Landing
 
-TODO(feevol): Frizko case study, Landing section, with outcome numbers. Drafted from the repo in FI-033.
+Frizko runs as a web build at frizko.vercel.app. Today it is a working prototype of the three role flows on mock data.
+
+The contract leaves these for later phases: supplier intake by SMS through a gateway, a real matching engine, a backend with accounts, and payments through a licensed provider.
+
+TODO(feevol): the outcome, with numbers only where you have them. Was it built for a hackathon or a pitch, who has tried it, and what happened next?
+
+TODO(feevol): what you would change next time.
