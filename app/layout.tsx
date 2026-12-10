@@ -1,12 +1,39 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
+
+import { SkipLink } from "@/components/layout/SkipLink";
+import { MAIN_ID, shell } from "@/content/sections";
 
 import "@/styles/globals.css";
 
-// Bare scaffold (FI-001). Dev C replaces this file in FI-018.
+// Basic metadata so every page has a <title>. Full SEO (canonical URLs, Open Graph,
+// JSON-LD) is FI-045.
+export const metadata: Metadata = {
+  title: { default: shell.name, template: `%s · ${shell.name}` },
+  description: shell.description,
+};
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
+    // MOUNT: fonts (Design, FI-010) — next/font variable classes go on <html>.
     <html lang="en">
-      <body>{children}</body>
+      <head>
+        {/* MOUNT: theme-script (Design, FI-011) — the inline pre-paint script that sets
+            data-theme on <html>. Add suppressHydrationWarning to <html> with it. */}
+      </head>
+      <body>
+        {/* MOUNT: intro (Dev A, FI-023) — <IntroSequence />. A fixed overlay; while it is
+            open its Skip intro button is the first focusable element, so it mounts
+            before the skip link. */}
+        <SkipLink />
+        {/* MOUNT: header (Dev C, FI-040) — <Header /> */}
+        {/* MOUNT: runway (Dev A, FI-024) — <ScrollRunway />. Fixed; uses the 72px left
+            gutter that Container keeps free from 1024px up. */}
+        <main id={MAIN_ID} tabIndex={-1}>
+          {children}
+        </main>
+        {/* MOUNT: footer (Dev C, FI-040) — <Footer /> */}
+      </body>
     </html>
   );
 }
