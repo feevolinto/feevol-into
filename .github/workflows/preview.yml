@@ -31,7 +31,7 @@ env:
 jobs:
   deploy:
     name: Deploy preview
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
       url: ${{ steps.deploy.outputs.url }}
@@ -86,6 +86,8 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           VERCEL_ENV: preview
+          # Previews show TODO(feevol) gaps in the content; production never does.
+          NEXT_PUBLIC_SHOW_TODOS: "1"
         run: pnpm dlx "$VERCEL_CLI" build
 
       - name: Deploy
