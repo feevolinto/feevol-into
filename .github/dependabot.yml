@@ -1,0 +1,57 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Manila
+    # Wait a week after a release before proposing it, in line with pnpm's
+    # minimum release age.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    labels:
+      - "owner:devops"
+      - "type:chore"
+    groups:
+      # One pull request a week for all minor and patch updates. Majors come one by one.
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # These are held back by something else. Lift each one when its reason goes away.
+      # eslint-config-next accepts TypeScript below 6.1 only.
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
+      # The plugins inside eslint-config-next do not accept ESLint 10 yet.
+      - dependency-name: eslint
+        versions: [">=10.0.0"]
+      # jsdom 30 and later need Node 24.15 or newer; .nvmrc is 24.13.1.
+      - dependency-name: jsdom
+        versions: [">=30.0.0"]
+      # Types must match the Node major in .nvmrc.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Manila
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    labels:
+      - "owner:devops"
+      - "type:chore"
+    groups:
+      actions:
+        patterns: ["*"]
