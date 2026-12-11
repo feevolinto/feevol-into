@@ -141,6 +141,13 @@ describe("FlightLogCard", () => {
     expect(featured.item.className).toContain("md:col-span-2");
     expect(plain.item.className).not.toContain("md:col-span-2");
   });
+
+  it("sets every card title at the h3 size, the featured one too", async () => {
+    for (const featured of [true, false]) {
+      const { item } = await card({}, featured);
+      expect(item.querySelector("h3")?.className).toBe("text-h3");
+    }
+  });
 });
 
 describe("FlightLog", () => {
