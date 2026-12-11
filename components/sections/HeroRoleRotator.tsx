@@ -2,6 +2,7 @@
 
 import { type PointerEvent, useEffect, useState, useSyncExternalStore } from "react";
 
+import { INTRO_ATTRIBUTE, INTRO_PLAYING } from "@/components/intro/intro-state";
 import { DotMatrix } from "@/components/ui/DotMatrix";
 
 /**
@@ -9,8 +10,8 @@ import { DotMatrix } from "@/components/ui/DotMatrix";
  * at a time and flips to the next every 3 seconds, in order, looping. One of the
  * spec's five client islands.
  *
- * - Pauses while the pointer is over it, while it has keyboard focus and while the
- *   tab is hidden. It is a labelled group and a tab stop for that reason: focus is
+ * - Pauses while the pointer is over it, while it has keyboard focus, while the tab
+ *   is hidden, and while the intro overlay is playing in front of it. It is a labelled group and a tab stop for that reason: focus is
  *   the keyboard's way to hold the row still.
  * - Reduced motion: shows `reducedMotionRole` and never changes (D-012). CSS picks
  *   that row before JavaScript runs, so there is no swap after hydration.
@@ -98,6 +99,18 @@ function subscribeVisibility(onChange: () => void): () => void {
   return () => document.removeEventListener("visibilitychange", onChange);
 }
 
+/** Follows `data-intro` on <html>: the intro sets it while it plays and removes it at the end. */
+function subscribeIntro(onChange: () => void): () => void {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: [INTRO_ATTRIBUTE],
+  });
+  return () => observer.disconnect();
+}
+
+const introPlaying = () => document.documentElement.getAttribute(INTRO_ATTRIBUTE) === INTRO_PLAYING;
+
 const never = () => false;
 
 /** Rows stacked two dots apart, whatever `--dot-pitch` the parent sets. */
@@ -138,7 +151,11 @@ export function HeroRoleRotator({
   const hidden = useSyncExternalStore(subscribeVisibility, () => document.hidden, never);
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, prefersReducedMotion, never);
 
-  const running = roles.length > 1 && !reducedMotion && !hovered && !focused && !hidden;
+  // Behind the intro overlay the row waits, so the board arrives on the first role.
+  const behindIntro = useSyncExternalStore(subscribeIntro, introPlaying, never);
+
+  const running =
+    roles.length > 1 && !reducedMotion && !hovered && !focused && !hidden && !behindIntro;
 
   useEffect(() => {
     if (!running) return;

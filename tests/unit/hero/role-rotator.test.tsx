@@ -344,4 +344,25 @@ describe("HeroRoleRotator", () => {
     renderRotator({ roles: ["Developer"] });
     expect(vi.getTimerCount()).toBe(0);
   });
+
+  it("waits behind the intro and starts with the first role when the intro ends", async () => {
+    document.documentElement.setAttribute("data-intro", "playing");
+    try {
+      renderRotator();
+      const first = drawn();
+      expect(group()).toHaveAttribute("data-role-rotator", "paused");
+      tick(ROLE_INTERVAL_MS * 2);
+      expect(drawn()).toBe(first);
+
+      document.documentElement.removeAttribute("data-intro");
+      await act(async () => {}); // the attribute change is observed in a microtask
+      expect(group()).toHaveAttribute("data-role-rotator", "running");
+      tick(2999);
+      expect(drawn()).toBe(first);
+      tick(1);
+      expect(drawn()).not.toBe(first);
+    } finally {
+      document.documentElement.removeAttribute("data-intro");
+    }
+  });
 });
