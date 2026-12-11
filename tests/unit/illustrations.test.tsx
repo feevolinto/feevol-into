@@ -285,4 +285,35 @@ describe("set 2", () => {
     }
     expect(HORIZON_LINE).toBe(600);
   });
+
+  it("HorizonScene keeps the tower and the sun whole in a phone-shaped box", () => {
+    // xMidYMax slice in a 320 x 900 box shows the middle 810 * 320 / 900 = 288 units.
+    const half = (810 * 320) / 900 / 2;
+    const [left, right] = [720 - half, 720 + half];
+    const { container } = render(<HorizonScene />);
+    const orb = container.querySelector('[data-layer="orb"] circle');
+    const cx = Number(orb?.getAttribute("cx"));
+    const r = Number(orb?.getAttribute("r"));
+    expect(cx - r).toBeGreaterThanOrEqual(left);
+    expect(cx + r).toBeLessThanOrEqual(right);
+    // The tower's own shapes (the second path on is the tower; the first is its shadow).
+    const tower = [...container.querySelectorAll('[data-layer="tower"] path')].slice(1);
+    for (const path of tower) {
+      const xs = [...(path.getAttribute("d") ?? "").matchAll(/[MH](-?[\d.]+)/g)].map((m) =>
+        Number(m[1]),
+      );
+      expect(Math.min(...xs)).toBeGreaterThanOrEqual(left);
+      expect(Math.max(...xs)).toBeLessThanOrEqual(right);
+    }
+  });
+
+  it("JetEngine's shadow ends inside the viewBox", () => {
+    const { container } = render(<JetEngine />);
+    const shadow = container.querySelector('[data-part="shadow"] path');
+    const numbers = (shadow?.getAttribute("d") ?? "").match(/-?[\d.]+/g)?.map(Number) ?? [];
+    const reach = Number(shadow?.getAttribute("stroke-width")) / 2;
+    // Pairs of x, y after M and L, plus the H values; the stroke adds `reach` all round.
+    expect(Math.max(...numbers) + reach).toBeLessThanOrEqual(960);
+    expect(310 + reach).toBeLessThanOrEqual(480);
+  });
 });

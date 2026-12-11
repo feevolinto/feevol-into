@@ -116,7 +116,7 @@ import { JetEngine } from "@/illustrations/JetEngine";
 <JetEngine className="w-full max-w-[36rem]" />;
 ```
 
-- **viewBox** `0 0 960 480` (2:1). The engine spans x 108–872, y 34–364; the rest is its long shadow, which runs off the bottom-right corner. Put it on `--surface` or `--surface-muted`.
+- **viewBox** `0 0 960 480` (2:1). The engine spans x 108–872, y 34–364. Its hard shadow is the cowl's shape offset 80 units down and to the right; it ends inside the viewBox (x 922, y 442) with a round end, so the picture has no cut edge on a plain surface. Put it on `--surface` or `--surface-muted`.
 - **Props:** `title`, `className`. This is the one illustration that may deserve a `title`.
 - **Parts** (`data-part`), left to right as the air flows: `fan`, `compressor`, `combustor` (the amber part), `turbine`, plus `core` (shaft and exhaust cone), `cowl`, `pylon`, `shadow`. They line up with the section's Blueprint → Build → Test → Ship strip only loosely; do not label them as such.
 - If a part is animated (a fan blade pulse, say), set `transform-box: fill-box; transform-origin: center` on it.
@@ -134,7 +134,7 @@ import { BlueprintGrid } from "@/illustrations/BlueprintGrid";
 
 - No viewBox: it is drawn in px and fills its box (`size-full`), so squares never stretch and the grid simply continues as the section grows.
 - **Props:** `title`, `className`, `cell` (small square in px, default 24), `majorEvery` (a heavier line every N squares, default 5, so every 120px).
-- Lines are `--brand` at 10% (minor) and 20% (major) opacity, 1px and 1.5px. The squares themselves are `--surface`, so text keeps its normal contrast. Where a letter crosses a major line (the line colour blended over `--surface`): `--ink` 12.75:1 in dawn and 10.18:1 at night, `--ink-muted` 4.38:1 and 4.98:1, `--brand` 4.18:1 and 4.83:1. So in dawn, muted and brand text dip just under 4.5:1 on the 1.5px major lines only.
+- Lines are `--brand` at 10% (minor) and 12% (major) opacity, 1px and 1.5px; the major line reads as heavier because it is thicker. The squares themselves are `--surface`, so text keeps its normal contrast. Where a letter crosses a major line (the line colour blended over `--surface`): `--ink` 14.43:1 in dawn and 11.93:1 at night, `--ink-muted` 4.95:1 and 5.83:1, `--brand` 4.74:1 and 5.66:1. All pass 4.5:1.
 - Static. Nothing in it is meant to move.
 
 ## HorizonScene
@@ -155,4 +155,4 @@ import { HorizonScene, HORIZON_VANISHING_POINT } from "@/illustrations/HorizonSc
 - **Motto contrast:** the sky runs from `--sky-top` at the top of the viewBox to `--sky-bottom` at the horizon. `--brand` on it is 5.33:1 at the top and 3.33:1 at the horizon in dawn, so the motto must stay display-size (large text) or use `--ink`; small text over the sky uses `--ink` (D-029). Night is 5.70:1 or more throughout.
 - **The take-off:** the runway is centred and runs to `HORIZON_VANISHING_POINT` = `{ x: 720, y: 600 }` (50% across, 74% down with the default fit, measured from the scene's own box). Place `RunwayPlane` over the runway and fly it up along the centre line.
 - Dawn: amber sun low behind the hills. Night: pale moon.
-- **Narrow boxes:** with the default fit a portrait box shows only the middle of the scene. The runway, the tower (x 510–548) and the sun (x 842–958) all sit within the middle 36% of the width, so they stay in view down to a 9:14 box.
+- **Narrow boxes:** with the default fit a portrait box shows only the middle of the scene. The runway, the tower (x 590–628) and the sun (x 742–858) all sit within the middle 20% of the width, so they stay whole in any box down to 320 × 900 (a phone held upright in a `min-h-dvh` section).

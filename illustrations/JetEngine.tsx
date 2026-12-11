@@ -35,10 +35,11 @@ export function JetEngine({ title, className }: IllustrationProps) {
       data-illustration="jet-engine"
       {...a11yProps(title)}
     >
-      {/* Long hard shadow: the cowl's outline swept down and to the right, off the corner. */}
+      {/* Hard shadow: the cowl's outline swept 80 units down and to the right. It ends inside the
+          viewBox with the cowl's own round end, so nothing is cut off by the box. */}
       <g style={{ opacity: "var(--illo-shadow-opacity)" }} data-part="shadow">
         <path
-          d="M240 230H710L1710 1230H1240Z"
+          d="M240 230H710L790 310H320Z"
           fill="var(--shadow)"
           stroke="var(--shadow)"
           strokeWidth="264"

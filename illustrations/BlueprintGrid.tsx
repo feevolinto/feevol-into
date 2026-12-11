@@ -35,7 +35,7 @@ export function BlueprintGrid({ title, className, cell = 24, majorEvery = 5 }: B
             d={`M${major} 0H0V${major}`}
             fill="none"
             stroke="var(--brand)"
-            strokeOpacity="0.2"
+            strokeOpacity="0.12"
             strokeWidth="1.5"
           />
         </pattern>

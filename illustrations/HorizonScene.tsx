@@ -85,7 +85,7 @@ export function HorizonScene({
         />
       </g>
       <g {...layer("orb")}>
-        <circle cx="900" cy="566" r="58" fill="var(--illo-orb)" />
+        <circle cx="800" cy="566" r="58" fill="var(--illo-orb)" />
       </g>
       <g {...layer("hills")}>
         <path
@@ -116,12 +116,12 @@ export function HorizonScene({
       <g {...layer("tower")}>
         {/* The tower's long hard shadow, down and to the right across the ground. */}
         <path
-          d={`M520 648H538L${538 + H - 648 + BLEED} ${H + BLEED}H${520 + H - 648 + BLEED}Z`}
+          d={`M600 648H618L${618 + H - 648 + BLEED} ${H + BLEED}H${600 + H - 648 + BLEED}Z`}
           {...HARD_SHADOW}
         />
-        <path d="M520 648V560H510V532H548V560H538V648Z" fill="var(--illo-plane)" />
-        <path d="M510 540H548V552H510Z" fill="var(--illo-glass)" />
-        <path d="M527 532V508H531V532Z" fill="var(--illo-plane)" />
+        <path d="M600 648V560H590V532H628V560H618V648Z" fill="var(--illo-plane)" />
+        <path d="M590 540H628V552H590Z" fill="var(--illo-glass)" />
+        <path d="M607 532V508H611V532Z" fill="var(--illo-plane)" />
       </g>
     </svg>
   );
