@@ -5,7 +5,7 @@ import { render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { flapSequence, SplitFlap } from "@/components/ui/SplitFlap";
+import { changeSequence, flapSequence, SplitFlap } from "@/components/ui/SplitFlap";
 import { site } from "@/content/site";
 import { hasGlyph } from "@/lib/glyphs";
 
@@ -13,8 +13,11 @@ const css = readFileSync(join(process.cwd(), "components/ui/SplitFlap.module.css
 const tokens = readFileSync(join(process.cwd(), "styles/globals.css"), "utf8");
 
 const tilesOf = (container: HTMLElement) => [...container.querySelectorAll("[data-flap]")];
+/** The character a half shows: drawn by CSS from `data-char`, not a text node. */
+const shown = (half: Element | undefined) =>
+  half?.querySelector("[data-char]")?.getAttribute("data-char") ?? "";
 /** The character a tile settles on: its first two halves are the static ones. */
-const settled = (tile: Element) => tile.children[0]?.textContent ?? "";
+const settled = (tile: Element) => shown(tile.children[0]);
 
 describe("SplitFlap characters", () => {
   it("can show every string the site puts on the board", () => {
@@ -75,6 +78,13 @@ describe("SplitFlap accessibility", () => {
     expect(screen.getByText("Feevol")).toHaveClass("visually-hidden");
   });
 
+  it("keeps the tile letters out of the text content, so only the label is text", () => {
+    const { container } = render(<SplitFlap text="FEEVOL" label="Feevol Into" />);
+    expect(container.textContent).toBe("Feevol Into");
+    expect(tilesOf(container).map((tile) => tile.getAttribute("data-char"))).toEqual([..."FEEVOL"]);
+    expect(css).toMatch(/\.char::before \{\s*content: attr\(data-char\);/);
+  });
+
   it("lets the parent replace or drop the hidden text", () => {
     const { container, rerender } = render(<SplitFlap text="INTO" label="Feevol Into" />);
     expect(screen.getByText("Feevol Into")).toBeInTheDocument();
@@ -90,9 +100,9 @@ describe("SplitFlap animation", () => {
       const own = settled(tile);
       // 2 static halves, the start half, 2 falling upper flaps, 2 landing lower flaps.
       expect(tile.children).toHaveLength(7);
-      const landing = [...tile.children].slice(-2).map((half) => half.textContent);
+      const landing = [...tile.children].slice(-2).map(shown);
       expect(landing.at(-1)).toBe(own);
-      const falling = [...tile.children].slice(3, 5).map((half) => half.textContent);
+      const falling = [...tile.children].slice(3, 5).map(shown);
       expect(falling).not.toContain(own);
       expect(falling[1]).toBe(landing[0]);
     }
@@ -130,6 +140,41 @@ describe("SplitFlap animation", () => {
     expect(tilesOf(padded.container)[1]?.children).toHaveLength(2);
   });
 
+  it("with `from`, flips each changed tile from its old character, blanks included", () => {
+    const { container } = render(<SplitFlap text="BUILDER" from="ENGINEER" cols={9} flips={1} />);
+    const tiles = tilesOf(container);
+    expect(tiles.map(settled).join("")).toBe("BUILDER");
+    // E -> B: the start half is the old character, one landing flap shows the new one.
+    const first = [...(tiles[0]?.children ?? [])];
+    expect(first).toHaveLength(5);
+    expect(shown(first[2])).toBe("E");
+    expect(shown(first[3])).toBe("E");
+    expect(shown(first[4])).toBe("B");
+    // ENGINEER's last R -> blank: the tile flips to blank instead of snapping.
+    const blanked = [...(tiles[7]?.children ?? [])];
+    expect(tiles[7]).toHaveAttribute("data-flap", "blank");
+    expect(blanked).toHaveLength(5);
+    expect(shown(blanked[3])).toBe("R");
+    expect(shown(blanked[4])).toBe("");
+    // Blank before and after: nothing moves.
+    expect(tiles[8]?.children).toHaveLength(2);
+  });
+
+  it("leaves a tile still when `from` has the same character there", () => {
+    const { container } = render(<SplitFlap text="TECH" from="TEAM" flips={1} />);
+    const counts = tilesOf(container).map((tile) => tile.children.length);
+    expect(counts).toEqual([2, 2, 5, 5]);
+  });
+
+  it("builds a change sequence from the old character to the new, with `flips` steps", () => {
+    expect(changeSequence("A", "A", 0, 1)).toEqual([]);
+    expect(changeSequence("A", " ", 0, 1)).toEqual(["A", " "]);
+    const twice = changeSequence(" ", "B", 3, 2);
+    expect(twice[0]).toBe(" ");
+    expect(twice.at(-1)).toBe("B");
+    expect(twice).toHaveLength(3);
+  });
+
   it("animates only transform", () => {
     const frames = css.match(/@keyframes [\s\S]*?\n\}\n/g) ?? [];
     expect(frames).toHaveLength(2);
@@ -148,7 +193,7 @@ describe("SplitFlap animation", () => {
     for (const tile of tilesOf(container)) {
       const [top, bottom, ...flaps] = [...tile.children];
       // What is left when the flaps are gone is the tile's own character, top and bottom.
-      expect(top?.textContent).toBe(bottom?.textContent);
+      expect(shown(top)).toBe(shown(bottom));
       expect(top?.className).not.toContain("flip");
       expect(bottom?.className).not.toContain("flip");
       expect(flaps.every((flap) => flap.className.includes("flip"))).toBe(true);

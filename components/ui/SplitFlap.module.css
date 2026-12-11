@@ -75,6 +75,11 @@
   justify-content: center;
 }
 
+/* The letter itself: generated content, so it is not part of the page's text. */
+.char::before {
+  content: attr(data-char);
+}
+
 .top .char {
   top: 0;
 }
