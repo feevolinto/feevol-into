@@ -1,0 +1,159 @@
+/*
+ * SplitFlap (components/ui/SplitFlap.tsx). Sizes come from the component's own width:
+ * the root is a size container, one tile pitch is a `--cols`th of it, and the gap, the
+ * lettering, the corner radius and the shadow are all shares of that pitch. So a row
+ * scales as one piece and never shifts the layout.
+ *
+ * Only `transform` (rotateX) animates. The flaps are edge-on, and so invisible, before
+ * they land and after they fall, which is why no opacity is needed.
+ */
+
+.root {
+  container-type: inline-size;
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--cols) * var(--flap-size, 5rem));
+}
+
+.row {
+  --pitch: calc(100cqw / var(--cols));
+  --half: 110ms;
+  --stagger: 55ms;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: calc(var(--pitch) * 0.08);
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: calc(var(--pitch) * 1.16);
+  line-height: 1;
+}
+
+.tile {
+  position: relative;
+  aspect-ratio: 5 / 7;
+  border-radius: calc(var(--pitch) * 0.09);
+  /* The hard shadow, down and to the right, scaled to the tile. */
+  box-shadow: calc(var(--pitch) * 0.045) calc(var(--pitch) * 0.045) 0 0 var(--shadow);
+  perspective: calc(var(--pitch) * 5);
+  /* When each flip of this tile starts: its place in the row, then its place in the sequence. */
+  --start: calc(var(--i) * var(--stagger));
+}
+
+/* Each half is a window onto one character, set once at full tile height. */
+.half {
+  position: absolute;
+  inset-inline: 0;
+  height: 50%;
+  overflow: hidden;
+  background-color: var(--flap-bg);
+  backface-visibility: hidden;
+}
+
+.top {
+  top: 0;
+  border-radius: calc(var(--pitch) * 0.09) calc(var(--pitch) * 0.09) 0 0;
+  /* The upper flap sits a shade darker, as if lit from above and tilted back. */
+  background-color: color-mix(in srgb, var(--flap-bg) 82%, var(--board-bg));
+  transform-origin: 50% 100%;
+}
+
+.bottom {
+  bottom: 0;
+  border-radius: 0 0 calc(var(--pitch) * 0.09) calc(var(--pitch) * 0.09);
+  transform-origin: 50% 0;
+}
+
+.char {
+  position: absolute;
+  inset-inline: 0;
+  height: 200%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.top .char {
+  top: 0;
+}
+
+.bottom .char {
+  bottom: 0;
+}
+
+/* The split line and the two hinges, above every flap. */
+.tile::before,
+.tile::after {
+  content: "";
+  position: absolute;
+  z-index: 20;
+  background-color: var(--board-bg);
+}
+
+.tile::before {
+  inset-inline: 0;
+  top: calc(50% - var(--pitch) * 0.0125);
+  height: max(1px, calc(var(--pitch) * 0.025));
+}
+
+.tile::after {
+  inset-inline: calc(var(--pitch) * -0.02);
+  top: calc(50% - var(--pitch) * 0.06);
+  height: calc(var(--pitch) * 0.12);
+  /* Two short blocks at the tile's edges: transparent in between. */
+  background: linear-gradient(
+    to right,
+    var(--board-bg) 0 calc(var(--pitch) * 0.07),
+    transparent calc(var(--pitch) * 0.07) calc(100% - var(--pitch) * 0.07),
+    var(--board-bg) calc(100% - var(--pitch) * 0.07) 100%
+  );
+}
+
+/* A falling upper flap: flat, then swings down to edge-on. */
+.fall {
+  z-index: calc(10 - var(--j));
+  animation: split-flap-fall var(--half) ease-in both;
+  animation-delay: calc(var(--start) + var(--j) * var(--half) * 2);
+}
+
+/* A landing lower flap: edge-on, then swings down flat, covering the one before it. */
+.land {
+  z-index: calc(1 + var(--j));
+  animation: split-flap-land var(--half) ease-out both;
+  animation-delay: calc(var(--start) + var(--j) * var(--half) * 2 + var(--half));
+}
+
+@keyframes split-flap-fall {
+  from {
+    transform: rotateX(0deg);
+  }
+  to {
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes split-flap-land {
+  from {
+    transform: rotateX(90deg);
+  }
+  to {
+    transform: rotateX(0deg);
+  }
+}
+
+/*
+ * Held while the intro plays (components/intro/intro-state.ts sets data-intro on
+ * <html>): every flap stays on its first frame, so the board shows its scrambled
+ * start, and flips to the text the moment the attribute goes.
+ */
+:global(html[data-intro="playing"]) .fall,
+:global(html[data-intro="playing"]) .land {
+  animation-play-state: paused;
+}
+
+/* Reduced motion: no flaps at all. The tile shows its final character at once. */
+@media (prefers-reduced-motion: reduce) {
+  .flip {
+    display: none;
+  }
+}
