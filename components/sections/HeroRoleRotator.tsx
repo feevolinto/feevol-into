@@ -5,17 +5,19 @@ import { type PointerEvent, useEffect, useState, useSyncExternalStore } from "re
 import { DotMatrix } from "@/components/ui/DotMatrix";
 
 /**
- * RoleRotator (FI-021): one DotMatrix row that shows one role at a time and flips to
- * the next every 3 seconds, in order, looping. One of the spec's five client islands.
+ * RoleRotator (FI-021): a DotMatrix row (or `rows` stacked rows) that shows one role
+ * at a time and flips to the next every 3 seconds, in order, looping. One of the
+ * spec's five client islands.
  *
  * - Pauses while the pointer is over it, while it has keyboard focus and while the
  *   tab is hidden. It is a labelled group and a tab stop for that reason: focus is
  *   the keyboard's way to hold the row still.
  * - Reduced motion: shows `reducedMotionRole` and never changes (D-012). CSS picks
  *   that row before JavaScript runs, so there is no swap after hydration.
- * - Long roles: a role longer than the row (`cols` characters) is replaced by its
- *   entry in `shortForms`. The row is always `cols` characters wide, so it never
- *   changes size.
+ * - Long roles: a role wraps at word breaks over the `rows` rows of `cols` characters.
+ *   One that still does not fit is replaced by its entry in `shortForms`, wrapped the
+ *   same way. Every row is always drawn, lit or not, `cols` characters wide, so the
+ *   block never changes size. All rows flip together.
  * - Screen readers: the dots are hidden from them. They get every role once, in
  *   full, as a visually hidden list, and no live region.
  *
@@ -28,9 +30,41 @@ export const ROLE_INTERVAL_MS = 3000;
 
 type ShortForms = Readonly<Record<string, string>>;
 
-/** The text the row shows for `role`: the role itself, or its short form when it is too long. */
+/** Greedy word wrap: as many whole words per line as fit in `cols` characters. */
+export function wrapWords(text: string, cols: number): string[] {
+  const lines: string[] = [];
+  for (const word of text.split(" ").filter(Boolean)) {
+    const last = lines.at(-1);
+    if (last !== undefined && last.length + 1 + word.length <= cols) {
+      lines[lines.length - 1] = `${last} ${word}`;
+    } else {
+      lines.push(word);
+    }
+  }
+  return lines;
+}
+
+/**
+ * What each of the `rows` rows shows for `role`. The role wraps at word breaks; if it
+ * does not fit `rows` rows of `cols` characters, its short form is used instead.
+ * Always returns exactly `rows` strings, the unused ones empty. Text with no way to
+ * fit (no short form) is kept whole on the last row instead of being cut.
+ */
+export function roleLines(role: string, shortForms: ShortForms, cols: number, rows = 1): string[] {
+  const fits = (lines: string[]) =>
+    lines.length <= rows && lines.every((line) => line.length <= cols);
+  let lines = wrapWords(role, cols);
+  const short = shortForms[role];
+  if (!fits(lines) && short !== undefined) lines = wrapWords(short, cols);
+  if (lines.length > rows) {
+    lines = [...lines.slice(0, rows - 1), lines.slice(rows - 1).join(" ")];
+  }
+  return Array.from({ length: rows }, (_, row) => lines[row] ?? "");
+}
+
+/** The text a single row shows for `role`: the role, or its short form when it is too long. */
 export function roleForRow(role: string, shortForms: ShortForms, cols: number): string {
-  return role.length > cols ? (shortForms[role] ?? role) : role;
+  return roleLines(role, shortForms, cols, 1)[0] ?? "";
 }
 
 /**
@@ -66,6 +100,10 @@ function subscribeVisibility(onChange: () => void): () => void {
 
 const never = () => false;
 
+/** Rows stacked two dots apart, whatever `--dot-pitch` the parent sets. */
+const ROWS_LAYOUT = "flex-col gap-[calc(var(--dot-pitch,0.25rem)*2)]";
+const ROWS = `flex ${ROWS_LAYOUT}`;
+
 export interface HeroRoleRotatorProps {
   /** Every role, in the order they are shown. */
   roles: readonly string[];
@@ -75,8 +113,10 @@ export interface HeroRoleRotatorProps {
   reducedMotionRole: string;
   /** Accessible name of the row, announced before the role list (e.g. "Roles"). */
   label: string;
-  /** Row width in characters. Default: the narrowest row that fits every role. */
+  /** Row width in characters. Default: the narrowest single row that fits every role. */
   cols?: number;
+  /** Number of stacked rows a role may wrap over (default 1). */
+  rows?: number;
   /** Extra classes for the root, e.g. `[--dot-pitch:…]` to size the dots. */
   className?: string;
 }
@@ -87,6 +127,7 @@ export function HeroRoleRotator({
   reducedMotionRole,
   label,
   cols = rowColumns([...roles, reducedMotionRole], shortForms),
+  rows = 1,
   className,
 }: HeroRoleRotatorProps) {
   // `flips` counts changes since mount. It keys the row, so each change replays the
@@ -132,19 +173,26 @@ export function HeroRoleRotator({
         ))}
       </ul>
       {reducedMotion ? null : (
-        <span className="flex motion-reduce:hidden" data-role-row="rotating">
-          <DotMatrix
-            key={flips}
-            text={roleForRow(role, shortForms, cols)}
-            cols={cols}
-            animate={flips === 0 ? "flicker" : "flip"}
-            label={null}
-            className="align-top"
-          />
+        <span className={`${ROWS} motion-reduce:hidden`} data-role-row="rotating">
+          {roleLines(role, shortForms, cols, rows).map((line, row) => (
+            <DotMatrix
+              // `flips` in the key remounts every row on each change, which replays the flip.
+              key={`${flips}-${row}`}
+              text={line}
+              cols={cols}
+              animate={flips === 0 ? "flicker" : "flip"}
+              label={null}
+            />
+          ))}
         </span>
       )}
-      <span className={reducedMotion ? "flex" : "hidden motion-reduce:flex"} data-role-row="still">
-        <DotMatrix text={reducedMotionRole} cols={cols} label={null} className="align-top" />
+      <span
+        className={reducedMotion ? ROWS : `hidden motion-reduce:flex ${ROWS_LAYOUT}`}
+        data-role-row="still"
+      >
+        {roleLines(reducedMotionRole, shortForms, cols, rows).map((line, row) => (
+          <DotMatrix key={row} text={line} cols={cols} label={null} />
+        ))}
       </span>
     </div>
   );

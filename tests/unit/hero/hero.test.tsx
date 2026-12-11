@@ -44,19 +44,23 @@ describe("Hero", () => {
     expect(section).toHaveAttribute("aria-labelledby", heading.id);
   });
 
-  it("stacks the board rows: greeting, the two name rows, then the role row", () => {
+  it("stacks the board rows: greeting, the two name rows, then the two role rows", () => {
     const { board } = renderHero();
     const rows = Array.from(board.querySelectorAll("[data-dot-matrix]")).filter(
       (row) => !row.closest('[data-role-row="still"]'),
     );
     const sizes = rows.map((row) => row.getAttribute("data-dot-matrix"));
-    expect(sizes).toEqual(["sm", "lg", "lg", "sm"]);
+    expect(sizes).toEqual(["sm", "lg", "lg", "sm", "sm"]);
 
     expect(viewBoxOf(rows[0] ?? null)).toBe(`0 0 ${dotMatrixColumns(site.greeting.length)} 7`);
     expect(within(board).getByText(site.greeting)).toHaveClass("visually-hidden");
     expect(rows[1]?.closest("h1")).not.toBeNull();
     expect(rows[2]?.closest("h1")).not.toBeNull();
     expect(rows[3]?.closest("[data-role-rotator]")).not.toBeNull();
+    expect(rows[4]?.closest("[data-role-rotator]")).not.toBeNull();
+    // The role area: two rows of 16 characters, whatever the role.
+    expect(viewBoxOf(rows[3] ?? null)).toBe(`0 0 ${dotMatrixColumns(16)} 7`);
+    expect(viewBoxOf(rows[4] ?? null)).toBe(`0 0 ${dotMatrixColumns(16)} 7`);
     expect(site.hero.boardLines).toEqual(["FEEVOL", "INTO"]);
   });
 

@@ -12,18 +12,21 @@
 }
 
 /*
- * Dot sizes. `.rows` is a size container, and `--name-dots` (set inline by Hero) is
- * the number of dots across the widest name row. One pitch, a `--name-dots`th of the
- * container and at most 1rem, sizes both name rows, so they always match. The
- * greeting is 0.4 of it, and the role row is as wide as the name rows.
+ * Dot sizes. `.rows` is a size container. Hero sets three numbers inline:
+ * `--name-dots`, the dots across the widest name row; `--greeting-scale`, the
+ * greeting's pitch as a share of the name's; `--role-dots`, the dots across one role
+ * row. One pitch, a `--name-dots`th of the container and at most 1rem, sizes both
+ * name rows, so they always match. The greeting is sized from it, and the role rows
+ * are exactly as wide as the name rows.
  */
 .rows {
   container-type: inline-size;
   --name-pitch: min(1rem, calc(100cqw / var(--name-dots)));
+  --name-width: calc(var(--name-pitch) * var(--name-dots));
 }
 
 .greeting {
-  --dot-pitch: calc(var(--name-pitch) * 0.4);
+  --dot-pitch: calc(var(--name-pitch) * var(--greeting-scale));
 }
 
 .name {
@@ -32,6 +35,7 @@
 }
 
 .roles {
-  width: calc(var(--name-pitch) * var(--name-dots));
+  --dot-pitch: calc(var(--name-width) / var(--role-dots));
+  width: var(--name-width);
   max-width: 100%;
 }

@@ -5,7 +5,9 @@ import {
   HeroRoleRotator,
   ROLE_INTERVAL_MS,
   roleForRow,
+  roleLines,
   rowColumns,
+  wrapWords,
 } from "@/components/sections/HeroRoleRotator";
 import { DotMatrix, dotMatrixColumns } from "@/components/ui/DotMatrix";
 import { site } from "@/content/site";
@@ -99,6 +101,88 @@ describe("roleForRow and rowColumns", () => {
     expect(site.roleShortForms[LONG]).toBe(SHORT);
     expect(rowColumns([...site.roles, STILL], site.roleShortForms)).toBe(SHORT.length);
     expect(rowColumns(site.roles, {})).toBe(LONG.length);
+  });
+});
+
+describe("wrapWords and roleLines", () => {
+  it("wraps at word breaks, never inside a word", () => {
+    expect(wrapWords("Tech Community Builder", 16)).toEqual(["Tech Community", "Builder"]);
+    expect(wrapWords("Software Engineer", 16)).toEqual(["Software", "Engineer"]);
+    expect(wrapWords("Developer", 16)).toEqual(["Developer"]);
+    expect(wrapWords("Extraordinarily long", 8)).toEqual(["Extraordinarily", "long"]);
+  });
+
+  it("lays every role of the site out on two rows of 16 characters", () => {
+    const lines = site.roles.map((role) => roleLines(role, site.roleShortForms, 16, 2));
+    expect(lines).toEqual([
+      ["Developer", ""],
+      ["Builder", ""],
+      ["Software", "Engineer"],
+      ["Tech Community", "Builder"],
+      ["Community Lead,", "AWS SBG UPMin"],
+    ]);
+    expect(roleLines(STILL, site.roleShortForms, 16, 2)).toEqual(["Developer &", "Builder"]);
+    for (const line of lines.flat()) expect(line.length).toBeLessThanOrEqual(16);
+  });
+
+  it("uses the short form only when the full role does not fit the rows", () => {
+    expect(wrapWords(LONG, 16).length).toBeGreaterThan(2);
+    expect(roleLines(LONG, site.roleShortForms, 16, 2).join(" ")).toBe(SHORT);
+    expect(roleLines(LONG, site.roleShortForms, 16, 4).join(" ").trim()).toBe(LONG);
+  });
+
+  it("keeps text that cannot fit whole, on the last row, and always returns every row", () => {
+    expect(roleLines("One two three four", {}, 5, 2)).toEqual(["One", "two three four"]);
+    expect(roleLines("", {}, 16, 2)).toEqual(["", ""]);
+  });
+});
+
+describe("HeroRoleRotator on two rows", () => {
+  const rowsOf = (name: "rotating" | "still") =>
+    Array.from(row(name)?.querySelectorAll("[data-dot-matrix]") ?? []);
+  const glyphs = (element: Element | undefined) =>
+    Array.from(element?.querySelectorAll("g path") ?? [], (path) => path.getAttribute("d")).join(
+      "|",
+    );
+
+  it("always draws both rows at 16 characters, so the block never changes size", () => {
+    renderRotator({ cols: 16, rows: 2 });
+    const viewBox = `0 0 ${dotMatrixColumns(16)} 7`;
+    for (let step = 0; step <= site.roles.length; step += 1) {
+      const rows = rowsOf("rotating");
+      expect(rows).toHaveLength(2);
+      for (const one of rows) expect(one.querySelector("svg")).toHaveAttribute("viewBox", viewBox);
+      tick();
+    }
+    expect(rowsOf("still")).toHaveLength(2);
+  });
+
+  it("wraps each role over the rows and leaves the second unlit when it is not needed", () => {
+    renderRotator({ cols: 16, rows: 2 });
+    for (const role of site.roles) {
+      const [first, second] = roleLines(role, site.roleShortForms, 16, 2);
+      const rows = rowsOf("rotating");
+      expect(glyphs(rows[0])).toBe(fingerprint(first ?? "", 16));
+      expect(glyphs(rows[1])).toBe(fingerprint(second ?? "", 16));
+      tick();
+    }
+  });
+
+  it("flips both rows together", () => {
+    renderRotator({ cols: 16, rows: 2 });
+    tick(ROLE_INTERVAL_MS * 3); // "Tech Community" / "Builder"
+    for (const one of rowsOf("rotating")) {
+      expect(one.querySelector("g path")?.getAttribute("class")).toContain("flip");
+    }
+  });
+
+  it("shows the still role on two rows with reduced motion", () => {
+    stubReducedMotion(true);
+    renderRotator({ cols: 16, rows: 2 });
+    expect(row("rotating")).toBeNull();
+    const rows = rowsOf("still");
+    expect(glyphs(rows[0])).toBe(fingerprint("Developer &", 16));
+    expect(glyphs(rows[1])).toBe(fingerprint("Builder", 16));
   });
 });
 

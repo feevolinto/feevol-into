@@ -23,7 +23,8 @@ import { HeroRoleRotator } from "./HeroRoleRotator";
  * name rows share one `--dot-pitch`, sized so the widest row fills the wrapper and
  * capped at 1rem, and both are padded to the same number of characters. So "INTO" is
  * never drawn with bigger dots than "FEEVOL", at any width. The greeting's pitch is
- * a fixed share of it, and the role row is exactly as wide as the name rows.
+ * half of it. The role area is two rows of
+ * 16 characters, exactly as wide as the name rows; a role wraps at word breaks.
  *
  * Real text. The <h1> wraps the two name rows and holds the visually hidden name, so
  * a focus ring moved to the heading is visible around the name. The role row brings
@@ -33,21 +34,32 @@ import { HeroRoleRotator } from "./HeroRoleRotator";
  * there is no JavaScript for it. Hero.module.css holds it while the intro plays.
  */
 
+/** The greeting's dot pitch as a share of the name's. */
+const GREETING_SCALE = 0.5;
+/** The role area: two rows of 16 characters, as wide as the name rows. */
+const ROLE_COLS = 16;
+const ROLE_ROWS = 2;
+
 export function Hero() {
   const { boardLines, primaryCta, secondaryCta } = site.hero;
   const nameCols = Math.max(...boardLines.map((line) => line.length));
   // N characters are (6N - 1) dots wide.
-  const nameDots = { "--name-dots": nameCols * 6 - 1 } as CSSProperties;
+  const nameDots = nameCols * 6 - 1;
+  const dots = {
+    "--name-dots": nameDots,
+    "--greeting-scale": GREETING_SCALE,
+    "--role-dots": ROLE_COLS * 6 - 1,
+  } as CSSProperties;
 
   return (
     <Section sectionKey="home" background={<TerminalBackdropPlaceholder />}>
       <div className="grid items-center gap-y-12 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <div
-            className={`${styles.board} rounded-card bg-board p-5 shadow-hard sm:p-8 lg:py-10 lg:pr-[14%] lg:pl-10`}
+            className={`${styles.board} rounded-card bg-board p-4 shadow-hard sm:p-8 lg:py-10 lg:pr-[14%] lg:pl-10`}
             data-hero-board=""
           >
-            <div className={`${styles.rows} flex flex-col gap-4 sm:gap-6`} style={nameDots}>
+            <div className={`${styles.rows} flex flex-col gap-4 sm:gap-6`} style={dots}>
               <DotMatrix text={site.greeting} animate="flicker" className={styles.greeting} />
               <h1
                 {...sectionHeadingProps("home")}
@@ -70,6 +82,8 @@ export function Hero() {
                 shortForms={site.roleShortForms}
                 reducedMotionRole={site.hero.reducedMotionRole}
                 label={site.hero.rolesLabel}
+                cols={ROLE_COLS}
+                rows={ROLE_ROWS}
                 className={styles.roles}
               />
             </div>
@@ -88,7 +102,9 @@ export function Hero() {
               prerendered page (the portrait is in the HTML) and lets the section render
               in synchronous unit tests, which cannot wait for it. */}
           <Suspense>
-            <HeroDotPortrait className="rounded-card shadow-hard" />
+            {/* A surface ring under the hard shadow: with the photo in, the panel is the
+                board's own black, and the ring keeps the overlapping edge visible. */}
+            <HeroDotPortrait className="rounded-card shadow-[0_0_0_6px_var(--surface),8px_8px_0_6px_var(--shadow)]" />
           </Suspense>
         </div>
       </div>
