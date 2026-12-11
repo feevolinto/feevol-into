@@ -371,3 +371,10 @@ Feevol's decision, for cohesion with D-055. It amends D-055's fourth bullet and 
 - Layout follows the Design Engineer's recommendation: two rows of 16 tiles in the `light` colour, wrapping at word breaks, with blank tiles padding each row so the block never changes size between roles. Tiles stay legible at 320px.
 - The header's FVLNT badge stays DotMatrix.
 - FI-027 (#84) carries this change; its criteria are updated to match.
+
+### D-058: Change request CR-01 adopted
+Feevol's decision (2026-12-12). `docs/CR-01.md` holds the change request; where it conflicts with `docs/SPEC.md`, CR-01 wins, except where this entry says otherwise.
+- The hero board stays split-flap (D-055, D-057): greeting, name and role rows use `SplitFlap`. CR-01's "amber dot-matrix, flickering into place" for those rows does not apply. The FVLNT badge stays DotMatrix. CR-01's role order, hover/focus/hidden pauses, reduced-motion behaviour and button targets (`#work`, `#horizon`) do apply.
+- CR1-00 (finish the Hero, Feevol approves it on a preview) gates every other CR-01 ticket except CR1-01.
+- Closed without merging, because CR-01 removes the work: #90 (runway mobile bar and case study mode), #91 (Engine), #92 (Blueprint), #95 (case-section utilities). #87 (desktop runway) stays open and is reworked under CR1-05.
+- Open question carried into CR1-01: the Frizko description in CR-01 says "frozen seafood", which the Frizko repo does not support (see the earlier Frizko question). It is not shipped as written until Feevol confirms.
