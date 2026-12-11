@@ -66,7 +66,7 @@ export function SectionHeader({
       >
         {title}
       </Heading>
-      {intro ? <p className="max-w-[60ch] text-ink-muted">{intro}</p> : null}
+      {intro ? <p className="measure text-ink-muted">{intro}</p> : null}
     </header>
   );
 }
