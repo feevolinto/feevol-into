@@ -335,3 +335,15 @@ Extends D-039. For the three case studies drafted from public repos:
 - A link the public repo itself publishes (its homepage field) is a fact read from the repo and may be used as `demo`.
 - What teammates built is described only as far as the commit history shows, without names.
 
+## Feevol's decisions (2026-12-11, relayed by the team lead)
+
+### D-055: The hero's greeting and name rows are a split-flap display
+
+Feevol's decision. It amends the spec's "0. Hero" section, the "Board" line of Positioning's hero, and the DotMatrix scope for those rows.
+
+- "HI! I'M", "FEEVOL" and "INTO" are drawn as an airport split-flap display (flipping tiles), not as dot-matrix. Where the spec says these letters "flicker into place", they flip into place.
+- The Design Engineer builds an original `SplitFlap` component in `components/ui/`. It animates only `transform` and `opacity`. With reduced motion it shows the final text and does not move. The tiles are hidden from assistive technology and the same text sits beside them as visually hidden real text. Its animation is held while `<html>` carries `data-intro="playing"` (D-048) and runs when the attribute is removed.
+- Dev A switches the three hero rows to `SplitFlap`. The `<h1>` still wraps the two name rows and reads "Feevol Into" (D-048). The rows keep one tile size between them and the layout still holds from 320px to 2560px.
+- The role row (RoleRotator) and the header's FVLNT badge stay DotMatrix unless Feevol says otherwise. The Design Engineer recommends whether the role row should match.
+- Everything else in FI-020 is unchanged. The issue's criteria are updated to match.
+
