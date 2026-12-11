@@ -28,7 +28,7 @@ export function ProjectNav({ project, previous, next }: ProjectNavProps) {
   ];
 
   return (
-    <nav aria-label={copy.nav.label} className="border-t border-border py-12 lg:py-16">
+    <nav aria-label={copy.nav.label} className="case-section-y">
       {previous !== null || next !== null ? (
         <ul className="mb-10 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2">
           {neighbours.map(({ project: neighbour, label, rel, align }) => (

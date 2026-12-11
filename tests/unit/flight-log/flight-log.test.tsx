@@ -176,6 +176,14 @@ describe("FlightLog", () => {
     expect(root.querySelector("h2")?.textContent).toBe(site.flightLog.heading);
   });
 
+  it("passes the intro line through SectionHeader, on the shared measure (D-051)", async () => {
+    const { root } = await section(five);
+    const intro = root.querySelector("header > p.measure");
+    expect(intro?.textContent).toBe(site.flightLog.intro);
+    expect(root.innerHTML).not.toContain("max-w-[");
+    expect(root.innerHTML).not.toContain("max-w-prose");
+  });
+
   it("renders one card per project, in the order the loader gives, the first featured", async () => {
     const { root } = await section(five);
     const cards = [...root.querySelectorAll("li[data-project]")];

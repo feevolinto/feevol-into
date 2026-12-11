@@ -266,6 +266,22 @@ describe("body sections", () => {
   });
 });
 
+describe("section spacing (D-053)", () => {
+  it("comes from the case-section-y utility, with no literal padding", async () => {
+    const { body } = await page();
+    const blocks = [
+      ...body.querySelectorAll("section[data-runway-label]"),
+      body.querySelector('section[aria-labelledby="gallery-heading"]'),
+      body.querySelector("nav[aria-label]"),
+    ];
+    expect(blocks.length).toBeGreaterThan(2);
+    for (const block of blocks) {
+      expect(block?.className).toContain("case-section-y");
+      expect(block?.className).not.toMatch(/\bpy-\d|border-t\b/);
+    }
+  });
+});
+
 describe("gallery", () => {
   const heading = site.caseStudy.galleryHeading;
 

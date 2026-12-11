@@ -24,7 +24,7 @@ export function Gallery({ project }: { project: Project }) {
   const headingId = "gallery-heading";
 
   return (
-    <section aria-labelledby={headingId} className="border-t border-border py-12 lg:py-16">
+    <section aria-labelledby={headingId} className="case-section-y">
       {/* The same header as the five sections, without a number. */}
       <SectionHeader
         eyebrow={site.caseStudy.galleryLabel}

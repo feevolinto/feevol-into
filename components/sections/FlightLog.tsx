@@ -26,12 +26,9 @@ export function FlightLog() {
         eyebrow={section.aviation}
         label={section.plain}
         title={site.flightLog.heading}
+        intro={site.flightLog.intro}
         {...sectionHeadingProps("work")}
       />
-      {/* The intro line is rendered here, not through SectionHeader's `intro` prop: that
-          prop adds `max-w-[60ch]`, and the page shell's test rejects any `max-w-[` on the
-          home page. Move it back to the prop once the two owners agree. */}
-      <p className="mt-3 max-w-prose text-ink-muted">{site.flightLog.intro}</p>
       <ul className="mt-12 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-2 lg:gap-8">
         {projects.map((project, index) => (
           <FlightLogCard key={project.slug} project={project} featured={index === 0} />

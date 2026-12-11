@@ -33,7 +33,7 @@ export function CaseSection({ id, children }: { id: CaseStudySectionId; children
       id={id}
       data-runway-label={caseStudyRunwayLabel(id)}
       aria-labelledby={caseStudyHeadingId(id)}
-      className="scroll-mt-8 border-t border-border py-12 lg:py-16"
+      className="scroll-mt-8 case-section-y"
     >
       <SectionHeader
         eyebrow={String(number).padStart(2, "0")}
