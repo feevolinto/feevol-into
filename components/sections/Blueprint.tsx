@@ -60,7 +60,9 @@ export function Blueprint() {
                 <span aria-hidden="true" className="label-mono text-brand">
                   {blueprintNumber(index)}
                 </span>
-                <span className="text-h3 font-semibold text-ink">{principle.text}</span>
+                <span className="text-h3 font-semibold text-balance text-ink">
+                  {principle.text}
+                </span>
               </Card>
             ))}
           </ul>
