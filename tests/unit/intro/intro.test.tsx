@@ -3,11 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { introScriptSource } from "@/components/intro/intro-script";
 import { INTRO_ATTRIBUTE, INTRO_PLAYING } from "@/components/intro/intro-state";
-import {
-  INTRO_BEATS,
-  INTRO_SKIP_FADE_MS,
-  INTRO_ZOOM,
-} from "@/components/intro/intro-timing";
+import { INTRO_BEATS, INTRO_SKIP_FADE_MS, INTRO_ZOOM } from "@/components/intro/intro-timing";
 import { IntroSequence } from "@/components/intro/IntroSequence";
 
 // The movement (intro-timeline.ts, Web Animations) is replaced by a spy: these tests
@@ -90,7 +86,6 @@ describe("pre-paint script", () => {
     runScript();
     expect(root.hasAttribute(INTRO_ATTRIBUTE)).toBe(false);
   });
-
 
   it("is plain ES5 with no closing script tag", () => {
     expect(introScriptSource).not.toMatch(/=>|\bconst\b|\blet\b|`|<\/script/);
