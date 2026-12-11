@@ -179,6 +179,13 @@ describe("type, radius and motion tokens", () => {
     }
   });
 
+  it("names the reading measure and the case study rhythm once (D-051, D-053)", () => {
+    expect(css).toMatch(/@utility measure \{\s*max-width: 60ch;/);
+    expect(css).toMatch(
+      /@utility case-section-y \{\s*padding-block: 3rem;\s*border-top: 1px solid var\(--border\);[\s\S]*?min-width: 64rem[\s\S]*?padding-block: 4rem;/,
+    );
+  });
+
   it("turns motion off globally for prefers-reduced-motion", () => {
     expect(css).toMatch(
       /@media \(prefers-reduced-motion: reduce\)[\s\S]*transition-duration: 0\.01ms !important/,

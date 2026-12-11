@@ -14,11 +14,15 @@ import {
   PANE_WIDTH_CQH,
   PANE_WIDTH_CQW,
 } from "@/illustrations/cabin-window-geometry";
+import { BlueprintGrid } from "@/illustrations/BlueprintGrid";
 import { CabinWindow } from "@/illustrations/CabinWindow";
+import { HORIZON_LAYERS, HORIZON_LINE, HorizonScene } from "@/illustrations/HorizonScene";
+import { JetEngine } from "@/illustrations/JetEngine";
 import { PLANE_HERO_WINDOW, PlaneExterior } from "@/illustrations/PlaneExterior";
 import { RunwayPlane } from "@/illustrations/RunwayPlane";
 import { RUNWAY_DASH_UNIT, RunwayStrip } from "@/illustrations/RunwayStrip";
 import { Skyline, SKYLINE_LAYERS } from "@/illustrations/Skyline";
+import { TerminalBackdrop } from "@/illustrations/TerminalBackdrop";
 
 const dir = join(process.cwd(), "illustrations");
 const sources = readdirSync(dir)
@@ -31,6 +35,10 @@ const svgs = [
   ["PlaneExterior", PlaneExterior],
   ["RunwayPlane", RunwayPlane],
   ["RunwayStrip", RunwayStrip],
+  ["TerminalBackdrop", TerminalBackdrop],
+  ["JetEngine", JetEngine],
+  ["BlueprintGrid", BlueprintGrid],
+  ["HorizonScene", HorizonScene],
 ] as const;
 
 describe("illustrations", () => {
@@ -71,6 +79,10 @@ describe("illustrations", () => {
     expect(bytes(<CabinWindow />)).toBeLessThan(3_000);
     expect(bytes(<RunwayPlane />)).toBeLessThan(1_500);
     expect(bytes(<RunwayStrip />)).toBeLessThan(1_500);
+    expect(bytes(<TerminalBackdrop />)).toBeLessThan(4_000);
+    expect(bytes(<JetEngine />)).toBeLessThan(4_000);
+    expect(bytes(<BlueprintGrid />)).toBeLessThan(1_500);
+    expect(bytes(<HorizonScene />)).toBeLessThan(4_000);
   });
 });
 
@@ -212,5 +224,96 @@ describe("RunwayPlane and RunwayStrip", () => {
     const { container } = render(<RunwayStrip dashesClassName="dashes-test" />);
     expect(container.querySelector("pattern")).toHaveAttribute("height", String(RUNWAY_DASH_UNIT));
     expect(container.querySelector('[data-part="dashes"]')).toHaveClass("dashes-test");
+  });
+});
+
+describe("set 2", () => {
+  it("TerminalBackdrop keeps outside, floor and frames in separate layers", () => {
+    const { container } = render(<TerminalBackdrop />);
+    const layers = [...container.querySelectorAll("[data-layer]")].map((g) =>
+      g.getAttribute("data-layer"),
+    );
+    expect(layers).toEqual(["outside", "floor", "frames"]);
+  });
+
+  it("JetEngine names its stages in flow order and keeps amber to the combustor", () => {
+    const { container } = render(<JetEngine />);
+    const parts = [...container.querySelectorAll("[data-part]")].map((g) =>
+      g.getAttribute("data-part"),
+    );
+    expect(parts).toEqual([
+      "shadow",
+      "pylon",
+      "cowl",
+      "core",
+      "fan",
+      "compressor",
+      "combustor",
+      "turbine",
+    ]);
+    const amber = container.querySelectorAll('[fill="var(--accent)"]');
+    expect(amber).toHaveLength(1);
+    expect(amber[0]).toHaveAttribute("data-part", "combustor");
+  });
+
+  it("BlueprintGrid draws in px with a major line every few cells", () => {
+    const { container } = render(<BlueprintGrid cell={20} majorEvery={4} />);
+    expect(container.querySelector("svg")).not.toHaveAttribute("viewBox");
+    const sizes = [...container.querySelectorAll("pattern")].map((p) => p.getAttribute("width"));
+    expect(sizes).toEqual(["20", "80"]);
+  });
+
+  it("HorizonScene has its layers in order and nothing but sky in the upper part", () => {
+    const { container } = render(<HorizonScene layerClassName={{ runway: "runway-test" }} />);
+    const layers = [...container.querySelectorAll("[data-layer]")].map((g) =>
+      g.getAttribute("data-layer"),
+    );
+    expect(layers).toEqual([...HORIZON_LAYERS]);
+    expect(container.querySelector('[data-layer="runway"]')).toHaveClass("runway-test");
+    // Every y coordinate drawn outside the sky layer sits below the calm zone.
+    const calmLimit = 470;
+    for (const group of container.querySelectorAll('[data-layer]:not([data-layer="sky"])')) {
+      for (const path of group.querySelectorAll("path")) {
+        const numbers = (path.getAttribute("d") ?? "").match(/[MLHV]-?[\d.]+(?: -?[\d.]+)?/g) ?? [];
+        for (const token of numbers) {
+          const parts = token.slice(1).trim().split(" ").map(Number);
+          const y = token[0] === "V" ? parts[0] : token[0] === "H" ? undefined : parts[1];
+          if (y !== undefined)
+            expect(y, `${group.getAttribute("data-layer")} ${token}`).toBeGreaterThan(calmLimit);
+        }
+      }
+    }
+    expect(HORIZON_LINE).toBe(600);
+  });
+
+  it("HorizonScene keeps the tower and the sun whole in a phone-shaped box", () => {
+    // xMidYMax slice in a 320 x 900 box shows the middle 810 * 320 / 900 = 288 units.
+    const half = (810 * 320) / 900 / 2;
+    const [left, right] = [720 - half, 720 + half];
+    const { container } = render(<HorizonScene />);
+    const orb = container.querySelector('[data-layer="orb"] circle');
+    const cx = Number(orb?.getAttribute("cx"));
+    const r = Number(orb?.getAttribute("r"));
+    expect(cx - r).toBeGreaterThanOrEqual(left);
+    expect(cx + r).toBeLessThanOrEqual(right);
+    // The tower's own shapes (the second path on is the tower; the first is its shadow).
+    const tower = [...container.querySelectorAll('[data-layer="tower"] path')].slice(1);
+    for (const path of tower) {
+      const xs = [...(path.getAttribute("d") ?? "").matchAll(/[MH](-?[\d.]+)/g)].map((m) =>
+        Number(m[1]),
+      );
+      expect(Math.min(...xs)).toBeGreaterThanOrEqual(left);
+      expect(Math.max(...xs)).toBeLessThanOrEqual(right);
+    }
+  });
+
+  it("JetEngine's shadow ends inside the viewBox", () => {
+    const { container } = render(<JetEngine />);
+    const shadow = container.querySelector('[data-part="shadow"] path');
+    const numbers = (shadow?.getAttribute("d") ?? "").match(/-?[\d.]+/g)?.map(Number) ?? [];
+    const reach = Number(shadow?.getAttribute("stroke-width")) / 2;
+    // Pairs of x, y after M and L, plus the H values; the stroke adds `reach` all round.
+    expect(Math.max(...numbers) + reach).toBeLessThanOrEqual(960);
+    expect(310 + reach).toBeLessThanOrEqual(480);
   });
 });

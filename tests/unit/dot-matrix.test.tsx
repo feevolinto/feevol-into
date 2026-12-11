@@ -95,6 +95,21 @@ describe("DotMatrix", () => {
     expect(paths[0]?.getAttribute("d")?.match(/M/g)).toHaveLength(litCells("A").length);
   });
 
+  it("draws smaller unlit dots at sm, where full-size ones turn to haze", () => {
+    const off = (size: "sm" | "lg") => {
+      const { container } = render(<DotMatrix text="A" size={size} />);
+      return Number(container.querySelector("pattern path")?.getAttribute("stroke-width"));
+    };
+    const lit = Number(
+      render(<DotMatrix text="A" />)
+        .container.querySelector("svg")
+        ?.getAttribute("stroke-width"),
+    );
+    expect(off("lg")).toBe(lit);
+    expect(off("sm")).toBeLessThan(lit * 0.7);
+    expect(off("sm")).toBeGreaterThan(0);
+  });
+
   it("animates only when asked", () => {
     const { container, rerender } = render(<DotMatrix text="AB" />);
     const glyph = () => container.querySelector("svg g path");
