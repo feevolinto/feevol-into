@@ -359,3 +359,15 @@ Amends D-044. After the design review the diagram has 200 units between boxes an
 - 920px is chosen over 968px because it is the content width at a 1024px viewport, where the desktop layout and the runway begin. Half a pixel under the 12px floor is accepted there so that the smallest desktop screens still get the diagram.
 - The text version is unchanged and remains the screen reader fallback at every width.
 
+
+## Feevol's decisions (2026-12-12, relayed by the team lead)
+
+### D-057: The role row is split-flap too
+
+Feevol's decision, for cohesion with D-055. It amends D-055's fourth bullet and the spec's RoleRotator description.
+
+- The RoleRotator under the name rows is drawn with `SplitFlap`, not DotMatrix, so the whole board reads as one departure display. Each change of role flips the tiles to the next role.
+- The rotation rules are unchanged (D-045, D-012): next role every 3000ms in order, looping; pauses on hover, on focus and while the tab is hidden; the row is a tab stop; the long role uses its short form; with reduced motion it shows "DEVELOPER & BUILDER" and stays still; screen readers get the full role list once with no live announcements; held while `<html>` carries `data-intro="playing"` (D-048).
+- Layout follows the Design Engineer's recommendation: two rows of 16 tiles in the `light` colour, wrapping at word breaks, with blank tiles padding each row so the block never changes size between roles. Tiles stay legible at 320px.
+- The header's FVLNT badge stays DotMatrix.
+- FI-027 (#84) carries this change; its criteria are updated to match.
