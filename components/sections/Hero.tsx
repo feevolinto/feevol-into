@@ -1,37 +1,113 @@
-import { Suspense } from "react";
+import { type CSSProperties, Suspense } from "react";
 
-import { Section, SectionHeading } from "@/components/layout/Section";
+import { Section } from "@/components/layout/Section";
+import { sectionHeadingProps } from "@/components/layout/section-contract";
+import { Button } from "@/components/ui/Button";
+import { DotMatrix } from "@/components/ui/DotMatrix";
 import { site } from "@/content/site";
 
+import styles from "./Hero.module.css";
 import { HeroDotPortrait } from "./HeroDotPortrait";
 import { HeroRoleRotator } from "./HeroRoleRotator";
 
-// Stub (FI-018) with the RoleRotator and the DotPortrait mounted plainly so FI-021 and
-// FI-022 can be reviewed.
-// FI-020 replaces the layout. Keep the Section root and an <h1> that carries
-// sectionHeadingProps("home").
+/**
+ * Hero (FI-020): the departure board next to the portrait.
+ *
+ * Layout
+ * - From 1024px: 12 columns. The board takes 7, the portrait 5, and the portrait is
+ *   pulled left by 10% of its column so it overlaps the board's right edge. The board
+ *   keeps that strip free with extra padding on the right.
+ * - Below 1024px: the board, the buttons, then the portrait, stacked.
+ *
+ * Dot sizes (Hero.module.css). The board's rows wrapper is a size container. The two
+ * name rows share one `--dot-pitch`, sized so the widest row fills the wrapper and
+ * capped at 1rem, and both are padded to the same number of characters. So "INTO" is
+ * never drawn with bigger dots than "FEEVOL", at any width. The greeting's pitch is
+ * a fixed share of it, and the role row is exactly as wide as the name rows.
+ *
+ * Real text. The <h1> wraps the two name rows and holds the visually hidden name, so
+ * a focus ring moved to the heading is visible around the name. The role row brings
+ * its own visually hidden list of every role.
+ *
+ * Flicker. Every row uses DotMatrix's CSS-only `flicker`, about 0.9s in total, so
+ * there is no JavaScript for it. Hero.module.css holds it while the intro plays.
+ */
+
 export function Hero() {
+  const { boardLines, primaryCta, secondaryCta } = site.hero;
+  const nameCols = Math.max(...boardLines.map((line) => line.length));
+  // N characters are (6N - 1) dots wide.
+  const nameDots = { "--name-dots": nameCols * 6 - 1 } as CSSProperties;
+
   return (
-    <Section sectionKey="home" className="min-h-svh">
-      <SectionHeading sectionKey="home" as="h1">
-        {site.name}
-      </SectionHeading>
-      <div className="mt-8 max-w-2xl rounded-card bg-board p-4 sm:p-6">
-        <HeroRoleRotator
-          roles={site.roles}
-          shortForms={site.roleShortForms}
-          reducedMotionRole={site.hero.reducedMotionRole}
-          label={site.hero.rolesLabel}
-        />
-      </div>
-      <div className="mt-8 w-full max-w-sm">
-        {/* PhotoSlot is an async Server Component. The boundary costs nothing in the
-            prerendered page (the portrait is in the HTML) and lets the section render
-            in synchronous unit tests, which cannot wait for it. */}
-        <Suspense>
-          <HeroDotPortrait />
-        </Suspense>
+    <Section sectionKey="home" background={<TerminalBackdropPlaceholder />}>
+      <div className="grid items-center gap-y-12 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <div
+            className={`${styles.board} rounded-card bg-board p-5 shadow-hard sm:p-8 lg:py-10 lg:pr-[14%] lg:pl-10`}
+            data-hero-board=""
+          >
+            <div className={`${styles.rows} flex flex-col gap-4 sm:gap-6`} style={nameDots}>
+              <DotMatrix text={site.greeting} animate="flicker" className={styles.greeting} />
+              <h1
+                {...sectionHeadingProps("home")}
+                className={`${styles.name} flex w-fit max-w-full flex-col`}
+              >
+                <span className="visually-hidden">{site.name}</span>
+                {boardLines.map((line) => (
+                  <DotMatrix
+                    key={line}
+                    text={line}
+                    size="lg"
+                    cols={nameCols}
+                    animate="flicker"
+                    label={null}
+                  />
+                ))}
+              </h1>
+              <HeroRoleRotator
+                roles={site.roles}
+                shortForms={site.roleShortForms}
+                reducedMotionRole={site.hero.reducedMotionRole}
+                label={site.hero.rolesLabel}
+                className={styles.roles}
+              />
+            </div>
+          </div>
+          <div className="mt-8 flex flex-wrap gap-4">
+            <Button variant="primary" href={primaryCta.href}>
+              {primaryCta.label}
+            </Button>
+            <Button variant="secondary" href={secondaryCta.href}>
+              {secondaryCta.label}
+            </Button>
+          </div>
+        </div>
+        <div className="relative mx-auto w-full max-w-md lg:z-10 lg:col-span-5 lg:-ml-[10%] lg:w-[110%] lg:max-w-none">
+          {/* PhotoSlot is an async Server Component. The boundary costs nothing in the
+              prerendered page (the portrait is in the HTML) and lets the section render
+              in synchronous unit tests, which cannot wait for it. */}
+          <Suspense>
+            <HeroDotPortrait className="rounded-card shadow-hard" />
+          </Suspense>
+        </div>
       </div>
     </Section>
+  );
+}
+
+/**
+ * PLACEHOLDER for the terminal backdrop (FI-016, Design): "a soft, bright terminal
+ * illustration" behind the board and the portrait. Until the illustration exists this
+ * is a flat sky wash. To drop it in, replace this component's body with the
+ * illustration, filling the box (`h-full w-full`, cover); `Section` already places
+ * it full-bleed behind the content and hides it from assistive tech.
+ */
+function TerminalBackdropPlaceholder() {
+  return (
+    <div
+      className="h-full w-full bg-linear-to-b from-sky-top to-surface"
+      data-placeholder="terminal-backdrop"
+    />
   );
 }
