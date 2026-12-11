@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it } from "vitest";
+import type { ReactElement, ReactNode } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   CASE_STUDY_SECTIONS,
@@ -275,11 +276,26 @@ describe("content/projects", () => {
   });
 });
 
+async function html(source: string, components = {}): Promise<string | null> {
+  const element: ReactElement | null = await renderMdx(source, components);
+  return element === null ? null : renderToStaticMarkup(element);
+}
+
 describe("renderMdx", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  function productionBuild() {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_SHOW_TODOS", "");
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "");
+  }
+
   it("renders Markdown to HTML", async () => {
-    const html = renderToStaticMarkup(await renderMdx("Some **bold** text.\n\n- one\n- two"));
-    expect(html).toContain("<p>Some <strong>bold</strong> text.</p>");
-    expect(html).toContain("<li>one</li>");
+    const output = await html("Some **bold** text.\n\n- one\n- two");
+    expect(output).toContain("<p>Some <strong>bold</strong> text.</p>");
+    expect(output).toContain("<li>one</li>");
   });
 
   it("renders a component passed in by name, such as SystemsMap", async () => {
@@ -291,12 +307,76 @@ describe("renderMdx", () => {
     const project = parseProject(file({ slug: "alpha" }), "alpha.mdx");
     const source = project.sections[2]?.source ?? "";
 
-    const html = renderToStaticMarkup(await renderMdx(source, { SystemsMap }));
-    expect(html).toBe('<figure data-nodes="1">App</figure>');
+    expect(await html(source, { SystemsMap })).toBe('<figure data-nodes="1">App</figure>');
   });
 
   it("fails when the content uses a component that was not provided", async () => {
     const element = await renderMdx("<SystemsMap />");
-    expect(() => renderToStaticMarkup(element)).toThrow(/Expected component `SystemsMap`/);
+    expect(() => renderToStaticMarkup(element as ReactElement)).toThrow(
+      /Expected component `SystemsMap`/,
+    );
+  });
+
+  const MIXED = [
+    "I built the matching flow.",
+    "",
+    "TODO(feevol): how many suppliers use it",
+    "",
+    "TODO(feevol) draft: I chose a chat agent because **forms** were slow.",
+    "",
+    "- Four user roles",
+    "- TODO(feevol): the fifth role",
+    "",
+    "> TODO(feevol): a quote from a user",
+  ].join("\n");
+
+  it("marks gaps and drafts and strips the draft prefix where unconfirmed copy shows", async () => {
+    const output = await html(MIXED);
+    expect(output).toContain("<p>I built the matching flow.</p>");
+    expect(output).toContain('<p data-todo="gap">TODO(feevol): how many suppliers use it</p>');
+    expect(output).toContain(
+      '<p data-todo="draft">I chose a chat agent because <strong>forms</strong> were slow.</p>',
+    );
+    expect(output).toContain('<li data-todo="gap">TODO(feevol): the fifth role</li>');
+    expect(output).not.toContain("TODO(feevol) draft");
+  });
+
+  it("leaves unconfirmed blocks out of a production build and keeps the rest", async () => {
+    productionBuild();
+    const output = await html(MIXED);
+    expect(output).toContain("<p>I built the matching flow.</p>");
+    expect(output).toContain("<li>Four user roles</li>");
+    expect(output).not.toContain("TODO(feevol)");
+    expect(output).not.toContain("chat agent");
+    expect(output).not.toContain("<blockquote>");
+    expect(output).not.toContain("data-todo");
+  });
+
+  it("returns null in production when every block is unconfirmed", async () => {
+    productionBuild();
+    expect(await html("TODO(feevol): the whole section\n\n- TODO(feevol) draft: one")).toBeNull();
+  });
+
+  it("drops a component whose content is unconfirmed in production", async () => {
+    productionBuild();
+    function Note({ children }: { children: ReactNode }) {
+      return <aside>{children}</aside>;
+    }
+    const source = "Kept.\n\n<Note>TODO(feevol): the note</Note>";
+    expect(await html(source, { Note })).toBe("<p>Kept.</p>");
+  });
+
+  it("treats a component as unconfirmed when one of its props holds the marker", async () => {
+    function Map({ todo, items }: { todo?: string; items: string[] }) {
+      return <figure data-note={todo}>{items.join(", ")}</figure>;
+    }
+    const source = 'Kept.\n\n<Map todo="TODO(feevol): confirm" items={["a", "b"]} />';
+    expect(await html(source, { Map })).toBe(
+      '<p>Kept.</p>\n<figure data-note="TODO(feevol): confirm">a, b</figure>',
+    );
+
+    productionBuild();
+    expect(await html(source, { Map })).toBe("<p>Kept.</p>");
+    expect(await html('<Map items={["TODO(feevol): name"]} />', { Map })).toBeNull();
   });
 });

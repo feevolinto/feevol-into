@@ -88,6 +88,20 @@ describe("metadata builders", () => {
     });
   });
 
+  it("case study: lists its Open Graph image with alt text that names the project", () => {
+    const metadata = buildCaseStudyMetadata(project, production);
+    const image = {
+      url: "/work/sample-project/opengraph-image",
+      width: 1200,
+      height: 630,
+      type: "image/png",
+      alt: `Sample Project · ${site.name}`,
+    };
+
+    expect(metadata.openGraph?.images).toEqual([image]);
+    expect(metadata.twitter?.images).toEqual([image]);
+  });
+
   it("emits no canonical on a preview build", () => {
     expect(buildHomeMetadata(preview).alternates?.canonical).toBeUndefined();
     expect(buildCaseStudyMetadata(project, preview).alternates?.canonical).toBeUndefined();

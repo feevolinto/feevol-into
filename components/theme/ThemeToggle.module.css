@@ -1,0 +1,17 @@
+/*
+ * The icon is picked by CSS from `data-theme` on <html>, not by React state, so it
+ * is right on the first paint. It shows where the button takes you: a moon in
+ * dawn, a sun in night.
+ */
+
+.sun {
+  display: none;
+}
+
+:global([data-theme="night"]) .sun {
+  display: block;
+}
+
+:global([data-theme="night"]) .moon {
+  display: none;
+}

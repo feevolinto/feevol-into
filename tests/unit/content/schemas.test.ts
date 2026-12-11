@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { moreProjects } from "@/content/more-projects";
 import { ContentError, getMoreProjects, parseMoreProjects } from "@/lib/content";
-import { formatIssues, moreProjectsSchema, projectFrontmatterSchema } from "@/lib/content/schemas";
+import {
+  formatIssues,
+  isProjectStatus,
+  moreProjectsSchema,
+  projectFrontmatterSchema,
+} from "@/lib/content/schemas";
 
 const valid = {
   slug: "frizko",
@@ -67,6 +72,13 @@ describe("projectFrontmatterSchema", () => {
     expect(issuesFor({ status: "Shipped" })).toContain(
       "status: must be one of: Live | In flight | Archived",
     );
+  });
+
+  it("accepts a TODO(feevol) note as status while it is not confirmed", () => {
+    expect(issuesFor({ status: "TODO(feevol): is it live?" })).toBe("");
+    expect(isProjectStatus("In flight")).toBe(true);
+    expect(isProjectStatus("TODO(feevol): is it live?")).toBe(false);
+    expect(issuesFor({ status: 3 })).toContain("status: must be one of");
   });
 
   it("rejects an unknown section", () => {

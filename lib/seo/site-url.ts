@@ -5,13 +5,14 @@ import { site } from "@/content/site";
  * this module is the one place that reads it.
  *
  * A Vercel preview deploy is not the production site, so it must not claim production's
- * canonical URLs. On a preview build:
- * - `getSiteUrl()` returns the preview's own address when Vercel provides it, so Open
- *   Graph image and sitemap URLs point at the deploy being looked at;
- * - `canonicalPath()` returns `undefined`, so no `<link rel="canonical">` is emitted.
- * Indexing of previews is already blocked by Vercel (`X-Robots-Tag: noindex` on preview
- * URLs), so the pages carry no `noindex` of their own; that would also fail the
- * Lighthouse SEO budget, which runs against previews.
+ * canonical URLs. On a preview build `canonicalPath()` returns `undefined`, so no
+ * `<link rel="canonical">` is emitted.
+ *
+ * `og:url`, `og:image` and the sitemap still point at `site.url` on previews: the
+ * preview is built in GitHub Actions, where its own address (`VERCEL_URL`) is not known
+ * yet. `getSiteUrl()` uses that address only if a build does define it. This is
+ * accepted (ruling D-041): Vercel serves previews with `X-Robots-Tag: noindex`, so the
+ * pages carry no `noindex` of their own.
  */
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -44,4 +45,9 @@ export function canonicalPath(path: string, env: Env = process.env): string | un
 /** The path of a case study page. */
 export function caseStudyPath(slug: string): string {
   return `/work/${slug}`;
+}
+
+/** The path of a case study's Open Graph image (app/work/[slug]/opengraph-image/route.tsx). */
+export function caseStudyOgImagePath(slug: string): string {
+  return `${caseStudyPath(slug)}/opengraph-image`;
 }

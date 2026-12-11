@@ -1,7 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { site } from "@/content/site";
-import { copy, copyList, hasTodo, isTodo, showTodos } from "@/lib/content/todo";
+import {
+  copy,
+  copyList,
+  hasTodo,
+  isDraft,
+  isTodo,
+  showTodos,
+  stripDraftPrefix,
+  todoKind,
+} from "@/lib/content/todo";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -83,6 +92,60 @@ describe("copy and copyList", () => {
     productionBuild();
     expect(copy("TODO(feevol): duration")).toBeNull();
     expect(copyList(["a", "TODO(feevol): b", "c"])).toEqual(["a", "c"]);
+  });
+});
+
+describe("drafts", () => {
+  const draft = "TODO(feevol) draft: Typed end to end";
+  const gap = "TODO(feevol): three or four practices";
+
+  it("tells a draft from a gap and from confirmed copy", () => {
+    expect(isDraft(draft)).toBe(true);
+    expect(isDraft("  TODO(feevol) draft:no space")).toBe(true);
+    expect(isDraft(gap)).toBe(false);
+    expect(isDraft("Typed end to end")).toBe(false);
+    expect(isDraft("See TODO(feevol) draft: later in the line")).toBe(false);
+    expect(isDraft(null)).toBe(false);
+  });
+
+  it("counts a draft as unconfirmed copy", () => {
+    expect(isTodo(draft)).toBe(true);
+    expect(hasTodo({ practices: [draft] })).toBe(true);
+  });
+
+  it("names the kind for a data-todo attribute", () => {
+    expect(todoKind(draft)).toBe("draft");
+    expect(todoKind(gap)).toBe("gap");
+    expect(todoKind("Typed end to end")).toBeUndefined();
+    expect(todoKind(undefined)).toBeUndefined();
+  });
+
+  it("strips only the draft prefix", () => {
+    expect(stripDraftPrefix(draft)).toBe("Typed end to end");
+    expect(stripDraftPrefix(gap)).toBe(gap);
+    expect(stripDraftPrefix("Typed end to end")).toBe("Typed end to end");
+  });
+
+  it("renders the draft text without the prefix where unconfirmed copy shows", () => {
+    expect(copy(draft)).toBe("Typed end to end");
+    expect(copy(gap)).toBe(gap);
+    expect(copyList([draft, "Ship small", gap])).toEqual(["Typed end to end", "Ship small", gap]);
+  });
+
+  it("shows the draft on a production build that opts in", () => {
+    productionBuild();
+    vi.stubEnv("NEXT_PUBLIC_SHOW_TODOS", "1");
+    expect(copy(draft)).toBe("Typed end to end");
+  });
+
+  it("hides drafts and gaps in a production build", () => {
+    productionBuild();
+    expect(copy(draft)).toBeNull();
+    expect(copyList([draft, "Ship small", gap])).toEqual(["Ship small"]);
+  });
+
+  it("treats a draft with no text as missing", () => {
+    expect(copy("TODO(feevol) draft: ")).toBeNull();
   });
 });
 

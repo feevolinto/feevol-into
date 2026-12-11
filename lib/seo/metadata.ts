@@ -4,15 +4,17 @@ import { site } from "@/content/site";
 import type { Project } from "@/lib/content";
 import { isTodo } from "@/lib/content/todo";
 
-import { canonicalPath, caseStudyPath, getSiteUrl } from "./site-url";
+import { OG_CONTENT_TYPE, OG_SIZE } from "./og-size";
+import { canonicalPath, caseStudyOgImagePath, caseStudyPath, getSiteUrl } from "./site-url";
 
 /**
  * Metadata builders (FI-045). Every value comes from `content/`. A value that is still
  * `TODO(feevol)` is left out in every build, previews included: metadata is read by
  * crawlers and link previews, not by reviewers.
  *
- * Open Graph and Twitter images are not set here. They come from the `opengraph-image`
- * files next to each route, which Next.js adds to the tags by itself.
+ * The home page's Open Graph image comes from `app/opengraph-image.tsx`, which Next.js
+ * adds to the tags by itself. A case study lists its image here, so the alt text can
+ * name the project.
  */
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -71,6 +73,16 @@ export function buildCaseStudyMetadata(
   const path = caseStudyPath(project.slug);
   const description = caseStudyDescription(project);
   const socialTitle = `${project.title} · ${site.name}`;
+  // Drawn by the route handler app/work/[slug]/opengraph-image/route.tsx. Listed here so
+  // the alt text can name the project (ruling D-042).
+  const images = [
+    {
+      url: caseStudyOgImagePath(project.slug),
+      ...OG_SIZE,
+      type: OG_CONTENT_TYPE,
+      alt: socialTitle,
+    },
+  ];
 
   return {
     title: project.title,
@@ -84,11 +96,13 @@ export function buildCaseStudyMetadata(
       title: socialTitle,
       description,
       authors: [site.name],
+      images,
     },
     twitter: {
       card: "summary_large_image",
       title: socialTitle,
       description,
+      images,
     },
   };
 }

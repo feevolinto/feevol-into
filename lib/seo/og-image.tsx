@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 
 import { site } from "@/content/site";
 
+import { OG_CONTENT_TYPE, OG_SIZE } from "./og-size";
 import { getOgTokens } from "./og-tokens";
 
 /**
@@ -13,8 +14,7 @@ import { getOgTokens } from "./og-tokens";
  * This is a draft layout for the Design Engineer's review.
  */
 
-export const OG_SIZE = { width: 1200, height: 630 } as const;
-export const OG_CONTENT_TYPE = "image/png";
+export { OG_CONTENT_TYPE, OG_SIZE };
 
 export type OgImageContent = {
   /** Small line top right, e.g. "FLIGHT LOG / Work". */
