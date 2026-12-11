@@ -5,7 +5,7 @@ Tickets are GitHub Issues on the Project board **[Feevol Into — v1 build](http
 - Find a ticket: `gh issue list --search "FI-0xx in:title" --state all`
 - A ticket moves to Ready only when everything in "Depends on" is Done (see D-005 and D-006 in [DECISIONS.md](DECISIONS.md)).
 - "Needs Feevol" means the issue carries the `needs-feevol` label: part of it waits on an answer or action only Feevol can give. Unblocked parts of the ticket still go ahead.
-- "M2 done" means FI-020 to FI-045 are all Done and the M2 gate has passed.
+- "M2 done" means FI-020 to FI-045 (including FI-026 and FI-027) are all Done and the M2 gate has passed.
 
 | FI id | Issue | Ticket | Owner | Depends on | Milestone | Needs Feevol |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -31,6 +31,8 @@ Tickets are GitHub Issues on the Project board **[Feevol Into — v1 build](http
 | FI-023 | #20 | Intro sequence | Dev A | FI-011 (#9), FI-015 (#13) | M2 |  |
 | FI-024 | #21 | Scroll runway, desktop | Dev A | FI-015 (#13), FI-018 (#16) | M2 |  |
 | FI-025 | #22 | Runway mobile bar and case study mode | Dev A | FI-024 (#21) | M2 |  |
+| FI-026 | #83 | SplitFlap component: split-flap display for the hero board (D-055) | Design Engineer | FI-010 (#8) | M2 |  |
+| FI-027 | #84 | Hero board rows on SplitFlap (D-055) | Dev A | FI-026 (#83), FI-020 (#17) | M2 |  |
 | FI-030 | #23 | Flight Log section and project cards | Dev B | FI-014 (#12), FI-017 (#15) | M2 |  |
 | FI-031 | #24 | Case study page template and flight data strip | Dev B | FI-017 (#15) | M2 |  |
 | FI-032 | #25 | SystemsMap component | Dev B | FI-014 (#12) | M2 |  |
