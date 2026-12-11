@@ -389,3 +389,11 @@ Feevol's decisions (2026-12-12), relayed by the team lead. They answer the CR1-0
 - **Contact (Horizon):** only the "Build with me" path remains; "Hire me" and "Invite me to speak" are removed. The intro line must no longer say "pick the one that fits"; its wording stays a `TODO(feevol) draft` until Feevol approves one.
 - **JavaScript budget:** Feevol allows going beyond 120 KB. The home first-load budget becomes under 175 KB gzipped in total, with the project's own code under 40 KB, per the lead's earlier proposal. CR-01's "all budgets still pass" uses this number.
 - **Hero portrait (IMG-01):** not supplied yet; the hero preview Feevol approves uses the placeholder.
+
+## Feevol's decisions (2026-12-12, given directly)
+
+### D-060: The intro plays on every home page load
+Feevol's decision (2026-12-12): "when I refresh the main website, make the intro again." It replaces the spec's first-visit rule (Intro sequence).
+- The intro plays on every full load of `/`, a refresh included. The pre-paint script no longer reads or writes `localStorage["fi:intro-seen"]`; the key is retired, and a flag left in a visitor's browser is ignored.
+- Unchanged: it never plays on other pages, with `prefers-reduced-motion: reduce`, or without JavaScript. Skip and Esc still end it within 200ms and focus the hero heading. Client-side navigation back to `/` does not replay it.
+- The spec's Intro sequence bullet and acceptance criterion, the overview line and the end-to-end test row are updated to match. Code: #120.

@@ -10,7 +10,7 @@ We are building Feevol Into's portfolio as a static Next.js site: an aviation-th
 
 - A one-page site with six sections: Home, Work, How I build, How I design, About, What's next.
 - Six case study pages at `/work/[slug]`: five projects plus the AWS Student Builder Group - UPMin community case study.
-- A first-visit intro animation, dawn and night themes, and the scroll runway.
+- An intro animation on every load of the home page, dawn and night themes, and the scroll runway.
 - Photo slots with labelled placeholders, so the site can be built and deployed before every photo exists.
 
 **Definition of done for v1**
@@ -204,14 +204,14 @@ The intro is a fixed overlay above the hero. The hero is server-rendered underne
 | 3.0–4.6s | Takeoff | Camera pulls back to the plane's exterior and its row of windows; the plane lifts off and climbs out of frame |
 | 4.6–5.0s | Arrival | Overlay fades out; the hero board starts its flicker |
 
-- Plays only when `localStorage["fi:intro-seen"]` is absent. The flag is set when the intro starts. Storage access is wrapped in `try/catch`; if storage fails, the intro is skipped.
+- Plays on every full load of the home page (`/`), a refresh included (D-060). Nothing is stored: no `localStorage` flag is read or written. Client-side navigation back to `/` does not replay it, and it never plays on other pages.
 - A **Skip intro** button sits top right and is the first focusable element. Esc also skips.
 - With `prefers-reduced-motion: reduce`, the intro never plays.
 - Without JavaScript, the intro never renders.
 
 **Acceptance criteria**
 
-- [ ] First visit plays the full intro in 5.0s or less; a reload skips it.
+- [ ] Every load of the home page, a reload included, plays the full intro in 5.0s or less.
 - [ ] Skip button and Esc both end the intro within 200ms and move focus to the hero heading.
 - [ ] The skyline matches the active theme.
 - [ ] Lighthouse LCP is unaffected with the intro running (measured against the hero).
@@ -402,7 +402,7 @@ The Spec & QA lead owns the test plan and checks every ticket against its accept
 | Layer | Tool | What it covers |
 | --- | --- | --- |
 | Unit | Vitest, Testing Library | Glyph map coverage; RoleRotator timing, pausing and reduced motion; theme resolver (hour to theme); runway progress maths; Zod content schemas |
-| End to end | Playwright (Chromium and WebKit, desktop and mobile viewports) | Intro plays on the first visit only, and Skip works; theme persists; runway markers navigate; every case study renders; header and mobile menu |
+| End to end | Playwright (Chromium and WebKit, desktop and mobile viewports) | Intro plays on every home page load (reload included), and Skip works; theme persists; runway markers navigate; every case study renders; header and mobile menu |
 | Accessibility | `@axe-core/playwright` | Every route, in both themes, with zero violations |
 | Visual regression | Playwright screenshots | Each section in dawn and night, desktop and mobile, intro off; fails on a diff over 0.1% |
 | Performance | Lighthouse CI | The budgets in Quality budgets, run against the pull request's preview URL |
