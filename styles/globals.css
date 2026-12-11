@@ -66,6 +66,25 @@
   --border: #d3dbe6;
   --focus-backing: #0e1b33;
   --shadow-soft: rgb(18 48 92 / 0.16);
+
+  /* Illustration-only colours (illustrations/). Not Tailwind colours. */
+  --illo-building-far: #86b8f5;
+  --illo-building-mid: #5a94e6;
+  --illo-building-near: #2c6bd3;
+  --illo-window: #cfe4ff;
+  --illo-window-lit: #ffffff;
+  --illo-cloud: #ffffff;
+  --illo-orb: var(--accent);
+  --illo-star: transparent;
+  --illo-plane: #ffffff;
+  --illo-plane-shade: #c8d8ee;
+  --illo-glass: #12305c;
+  --illo-cabin-wall: #eef3fa;
+  --illo-cabin-wall-shade: #dde6f2;
+  --illo-cabin-frame: #ffffff;
+  --illo-runway: #465f80;
+  --illo-runway-mark: #ffffff;
+  --illo-shadow-opacity: 0.16;
 }
 
 [data-theme="night"] {
@@ -88,6 +107,25 @@
   --border: #2a3860;
   --focus-backing: #050a17;
   --shadow-soft: rgb(5 10 23 / 0.6);
+
+  /* Illustration-only colours (illustrations/). Not Tailwind colours. */
+  --illo-building-far: #2a3f78;
+  --illo-building-mid: #1f3162;
+  --illo-building-near: #101a3a;
+  --illo-window: #2f4379;
+  --illo-window-lit: var(--accent);
+  --illo-cloud: #223463;
+  --illo-orb: #eaf0fa;
+  --illo-star: #c5d2ea;
+  --illo-plane: #e3ebf8;
+  --illo-plane-shade: #93a6c8;
+  --illo-glass: #0b1530;
+  --illo-cabin-wall: #18233f;
+  --illo-cabin-wall-shade: #111a31;
+  --illo-cabin-frame: #26355e;
+  --illo-runway: #0c1428;
+  --illo-runway-mark: #c5d2ea;
+  --illo-shadow-opacity: 0.5;
 }
 
 /* Layout tokens that change with the viewport, not the theme. */
