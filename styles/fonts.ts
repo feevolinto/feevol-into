@@ -22,8 +22,8 @@ export const fontMono = JetBrains_Mono({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-jetbrains-mono",
-  // Mono is never the first text painted, so it is fetched when first used.
-  preload: false,
+  // Preloaded since FI split-flap: the hero board's tiles are set in it, above the fold.
+  preload: true,
 });
 
 /** Class names that define `--font-figtree` and `--font-jetbrains-mono`. */

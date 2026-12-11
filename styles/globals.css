@@ -17,6 +17,8 @@
  * - --border: decorative hairlines. Never the only cue for a control's edge.
  * - --focus-backing: dark ring drawn under the amber focus ring (see below).
  * - --shadow-soft: colour of the one soft card shadow.
+ * - --flap-bg / --flap-ink: split-flap tile face and its light lettering (SplitFlap).
+ *   On the tile: --accent 8.89:1 (dawn) and 9.39:1 (night), --flap-ink 14.79:1.
  *
  * Contrast rules (WCAG 2.2 AA; ratios measured with the WCAG formula)
  *
@@ -60,6 +62,8 @@
   --accent: #ffb000;
   --board-bg: #0a0a0a;
   --board-dot-off: #262626;
+  --flap-bg: #202020;
+  --flap-ink: #f2f4f7;
 
   --on-brand: #ffffff;
   --on-accent: #0a0a0a;
@@ -106,6 +110,8 @@
   --accent: #ffb800;
   --board-bg: #0a0a0a;
   --board-dot-off: #222222;
+  --flap-bg: #202020;
+  --flap-ink: #f2f4f7;
 
   --on-brand: #0b1530;
   --on-accent: #0a0a0a;
@@ -180,6 +186,8 @@
   --color-accent: var(--accent);
   --color-board: var(--board-bg);
   --color-board-dot-off: var(--board-dot-off);
+  --color-flap: var(--flap-bg);
+  --color-flap-ink: var(--flap-ink);
   --color-on-brand: var(--on-brand);
   --color-on-accent: var(--on-accent);
   --color-border: var(--border);
