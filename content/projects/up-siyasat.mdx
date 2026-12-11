@@ -24,9 +24,9 @@ TODO(feevol): who asked for it and who runs it (which UP Mindanao office), and t
 
 ## Blueprint
 
-- **Browse by kind of thesis first.** The site has one list each for undergraduate, postgraduate and faculty work. Every list filters by college and year and has its own search box. The three lists share one page component, which replaced an earlier page that only handled undergraduate theses.
+- **Browse by kind of thesis first.** The site has one list each for undergraduate, postgraduate and faculty work. Every list filters by college and year. Search is one box in the sidebar that covers all three. The three lists share one page component, which replaced an earlier page that only handled undergraduate theses.
 - **The catalogue holds the record, not the file.** A thesis record stores its title, abstract, authors, keywords, degree, department and year. The full text stays on Google Drive and the record links to it.
-- **Records are added by staff only.** Visitors browse without an account. Adding and editing records happens in a separate admin panel that only a College Secretary account can open, and sign-in is limited to UP email addresses.
+- **Records are added by staff only.** Visitors browse without an account. Adding and editing records happens in a separate admin panel that only a College Secretary account can open. The API's sign-in accepts only UP email addresses.
 - **A look that belongs to the university.** The site uses a maroon, green and gold palette with the UP Mindanao logo and a campus photo.
 
 TODO(feevol): the reason for each decision and the alternative you rejected. For example: why full texts stay on Google Drive and are not uploaded, and why visitors do not need an account.
@@ -58,7 +58,7 @@ TODO(feevol): sketches, wireframes or before-and-after screens to show here.
 
 ## Engine
 
-UP Siyasat was built by a team of three. My commits cover the Laravel backend, the database integration and the API endpoints, the admin panel, the connection between the React app and the API with filtering and search, and the About page. My teammates built the landing page, the footer, the mobile layout and the deployment fixes.
+UP Siyasat was built by a team of three. My commits cover the Laravel backend, the database integration and the API endpoints, the admin panel, the connection between the React app and the API with filtering and search, and the About page. A teammate's commits cover the landing page, the footer, the mobile layout and the deployment fixes.
 
 - **Front end.** React with TypeScript on Vite, styled with Tailwind CSS, with React Router for the pages: home, the three lists, a detail page for each thesis, search and About.
 - **API.** A Laravel application that serves documents, browse lists and statistics as JSON. Search matches the title, the abstract and the authors' names, and combines with filters for type, college and year.

@@ -28,9 +28,9 @@ I made five decisions that shaped the product. Each one is written down in the r
 
 - **An installable mobile app, not a responsive website.** The contract records the choice of React Native with Expo over a web app or PWA, because the people who use Frizko work in the field and on their phones.
 - **One set of design tokens.** The first mockups came out in two competing palettes. Three of the four screens already used one of them, so I standardised on it and rebuilt the fourth screen on the same tokens. Colour, type, spacing, radius and shadow now live in one file, `theme/tokens.ts`.
-- **Status and grade are different badges.** The mockups mixed them. A status badge has four states with fixed colours (available, pending, matched, closed) and is the single source of truth for a request's state. A fish grade gets its own badge.
+- **Status and grade are different badges.** The mockups mixed them. A status badge has six states in four fixed colours (available, pending, matched, reserved, stored, full) and is the single source of truth for a request's state. A fish grade gets its own badge.
 - **Three roles instead of four.** The plan had a fourth role, an operations person who matched requests to storage by hand. Once a booking made in the supplier's chat reached the operator directly, that screen had no job left, so I removed the role.
-- **Chat in the supplier's language.** The supplier picks Bisaya, Tagalog or English before the chat starts, and every message in the flow exists in all three.
+- **Chat in the supplier's language.** The supplier picks Bisaya, Tagalog or English before the chat starts, and the chat's messages exist in all three.
 
 TODO(feevol): sketches, wireframes or before-and-after screens to show here (the two palettes side by side would work well).
 
@@ -65,7 +65,7 @@ I built Frizko as one Expo and React Native codebase in strict TypeScript, with 
 - **Three role flows.** A supplier has a home screen with the chat, a request history, the market and a profile. A storage operator has a dashboard with a capacity gauge, active consignments and a queue of incoming requests. A buyer has the marketplace, an orders list and a detail page for each item.
 - **Shared components.** The top bar, the bottom navigation, cards, the two badges and the capacity gauge are shared. The marketplace and profile screens are the same components in all three roles.
 - **The supplier chat.** The supplier types or says the catch, for example "Yellowfin Tuna 500kg". The app reads the species and the weight from the message, lists storage facilities, and on booking creates a reference number and a consignment ticket. In this version the chat is scripted: it does not call a language model or a backend.
-- **Booking reaches the operator.** A booking appears in the operator's incoming queue straight away. With no backend, I did this with a small in-memory store that both screens subscribe to.
+- **Booking reaches the operator.** A booking appears in the operator's incoming queue straight away. With no backend, I did this with a small in-memory store: the chat publishes the booking and the operator's screen subscribes to it.
 - **Voice input.** On the web, the microphone uses the browser's speech recognition. Browsers have no speech locale for Bisaya, so Bisaya uses the Filipino one, and platforms without speech recognition fall back to a sample message.
 
 Two problems are recorded in the commit history. The first web deploy returned 404 on every route, because no build step was configured. I added a static web export and a rewrite so that a direct link to a screen resolves. The second was getting a booking from one role's screen to another's without a server, which the in-memory store solves for a single session.

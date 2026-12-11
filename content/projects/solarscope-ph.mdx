@@ -27,7 +27,7 @@ TODO(feevol): the problem in your own words. What made you build it, and what do
 ## Blueprint
 
 - **One question, two screens.** The landing page has one card for the address and the monthly bill, and a map. The results page has four cards: the score, the savings, the system size and the cost.
-- **The verdict comes before the number.** The results page leads with a plain verdict such as "Strong candidate" or "Poor fit". The score from 1 to 10 sits second, on a half-circle gauge.
+- **The verdict comes before the number.** The results page shows a half-circle gauge, then a plain verdict such as "Strong candidate" or "Poor fit", and only then the score out of 10.
 - **Every assumption is visible.** A section called "How was this calculated?" lists each assumption and its source. When no local electricity rate matches and the national average is used, a banner says so and warns that the result is approximate.
 - **The AI explains and never calculates.** The explanation sits in its own section with the label "AI-generated · not a number source". The numbers on the page come from the calculator only.
 - **Type with a job.** One typeface is for headlines, one for body text, and a monospace one for every measured value, so data always looks like data.
@@ -39,7 +39,7 @@ TODO(feevol): sketches, wireframes or before-and-after screens to show here.
 ## Systems map
 
 <SystemsMap
-  caption="The Next.js server fetches the solar, tariff and price data in parallel, calculates the result, then asks the local model to explain it."
+  caption="The Next.js server fetches the solar, tariff and price data in parallel and calculates the result. The results page then asks for an explanation, which the server gets from the local model."
   nodes={[
     { id: "user", label: "Homeowner or business", kind: "person", x: 0, y: 0 },
     { id: "pages", label: "Landing and results pages", kind: "app", x: 1, y: 0 },
@@ -63,7 +63,7 @@ TODO(feevol): sketches, wireframes or before-and-after screens to show here.
 
 ## Engine
 
-I built SolarScope PH with Next.js and TypeScript, styled with Tailwind CSS, with a Leaflet map for the pin. Requests to the server are validated with Zod.
+I built SolarScope PH with Next.js and TypeScript, styled with Tailwind CSS, with a Leaflet map for the pin. The estimate request is validated with Zod.
 
 - **The calculator is one pure function.** It turns the bill into monthly energy use with the electricity rate, sizes a system from the sunlight at that location (capped at 50 kW), estimates yearly generation with a standard 20% system loss, and assumes 70% of that energy is used on site and 30% is exported. Savings and cost give a payback period, and the payback period sets the score in six bands.
 - **Real data sources.** Sunlight comes from the NASA POWER climatology API for the exact coordinates. Electricity rates come from a table in the repo that holds Meralco, VECO, Davao Light and a national average as the fallback. The module price comes from a public Our World in Data series, with a ten-second timeout and a stored fallback value. Addresses are resolved with OpenStreetMap's geocoder, limited to the Philippines.
