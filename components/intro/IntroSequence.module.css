@@ -1,0 +1,88 @@
+/*
+ * The intro overlay (FI-023). The element is in the server HTML but shows only while
+ * <html> carries data-intro="playing", which only the pre-paint script sets. So with
+ * no JavaScript, or on a return visit, it is never displayed. Until the intro's code
+ * arrives the overlay is a plain sky, which covers the hero from the first frame.
+ */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  overflow: hidden;
+  background-image: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom));
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+:global(html[data-intro="playing"]) .overlay {
+  display: block;
+}
+
+/* Ending: the attribute is gone (the board flickers in) and the overlay fades out. */
+.leaving {
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--intro-fade, 400ms) linear;
+}
+
+.skip {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+}
+
+/* The scene: every layer fills the overlay and scales about its centre. */
+.scene,
+.cabin,
+.exterior {
+  position: absolute;
+  inset: 0;
+}
+
+.cabin,
+.exterior {
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.motto {
+  position: absolute;
+  inset-inline: 1.5rem;
+  top: 14%;
+  z-index: 1;
+  display: block;
+  width: calc(100% - 3rem);
+  margin-inline: auto;
+  overflow: visible;
+}
+
+/*
+ * The exterior view. The aircraft is placed so its amber window is at the centre of
+ * the screen, the point the pull-back scales about: 58.25% across and 49.7% down the
+ * drawing (PLANE_HERO_WINDOW). The drawing is 1200 x 360, so its height is 0.3 of
+ * its width.
+ */
+.exterior {
+  --plane-w: max(92vw, 40rem);
+  --plane-h: calc(var(--plane-w) * 0.3);
+}
+
+.plane {
+  position: absolute;
+  width: var(--plane-w);
+  left: calc(50% - var(--plane-w) * 0.5825);
+  top: calc(50% - var(--plane-h) * 0.497);
+  will-change: transform;
+}
+
+/* The apron under the wheels (y = 308 of 360 in the drawing), down to the bottom edge. */
+.ground {
+  position: absolute;
+  inset-inline: -50%;
+  top: calc(50% + var(--plane-h) * 0.3586);
+  bottom: -50%;
+  background-color: var(--illo-runway);
+}
