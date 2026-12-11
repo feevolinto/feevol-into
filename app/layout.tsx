@@ -6,17 +6,14 @@ import { Header } from "@/components/layout/Header";
 import { MAIN_ID } from "@/components/layout/section-contract";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { ThemeScript } from "@/components/theme/theme-script";
-import { site } from "@/content/site";
+import { buildRootMetadata } from "@/lib/seo/metadata";
 import { fontVariables } from "@/styles/fonts";
 
 import "@/styles/globals.css";
 
-// Basic metadata so every page has a <title>. Full SEO (canonical URLs, Open Graph,
-// JSON-LD) is FI-045.
-export const metadata: Metadata = {
-  title: { default: site.name, template: `%s · ${site.name}` },
-  description: site.identityLine,
-};
+// Defaults for every route (FI-045). Each page adds its own title, description and
+// canonical URL; Open Graph images come from the `opengraph-image` files.
+export const metadata: Metadata = buildRootMetadata();
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

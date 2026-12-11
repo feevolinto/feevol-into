@@ -73,10 +73,12 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // Only features Chromium recognizes: an unknown name logs a console warning on
+  // every page, which costs Lighthouse Best Practices points.
   {
     key: "Permissions-Policy",
     value:
-      "accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+      "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
   },
 ];
 
@@ -87,6 +89,9 @@ const nextConfig: NextConfig = {
   // agent rules live in CLAUDE.md, so Next.js must not generate its own.
   agentRules: false,
   experimental: { agentUpgrade: false },
+  // The spec asks for AVIF and WebP. Next.js serves WebP only unless told otherwise.
+  // AVIF comes first, so browsers that accept it get it.
+  images: { formats: ["image/avif", "image/webp"] },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

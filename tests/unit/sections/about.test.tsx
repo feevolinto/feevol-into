@@ -1,7 +1,7 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { About } from "@/components/sections/About";
+import { About, splitRecognition } from "@/components/sections/About";
 import { AboutStatValue, countAt, parseStat } from "@/components/sections/AboutStatValue";
 import { site } from "@/content/site";
 
@@ -70,9 +70,15 @@ describe("About section", () => {
 
   it("lists the recognition and ends on the closing line", () => {
     const { container, getByText } = render(<About />);
-    const items = [...container.querySelectorAll("li")].map((item) => item.textContent);
+    const items = [...container.querySelectorAll('[data-about="recognition"] li')].map((item) =>
+      [...item.querySelectorAll("span")].map((span) => span.textContent),
+    );
 
-    expect(items).toEqual([...site.recognition]);
+    expect(items).toEqual([
+      ["Nominee, Community Builder", "Davao Startup Week"],
+      ["Speaker", "AWS Community Day Davao"],
+    ]);
+    expect(splitRecognition("No dash here")).toEqual({ title: "No dash here", detail: null });
     expect(getByText("Built from Mindanao, for the world.")).toBeInTheDocument();
   });
 
@@ -149,15 +155,24 @@ describe("AboutStatValue", () => {
     expect(container.textContent).toBe("900+");
   });
 
-  it("counts up once when it scrolls into view and ends on the exact value", () => {
+  it("keeps the final value in the page until the count starts", () => {
     const { container } = render(<AboutStatValue value="900+" />);
 
     act(() => report?.([{ isIntersecting: false }]));
+    // Not scrolled to yet: print and full-page captures must show the real number.
+    expect(container.textContent).toBe("900+");
+    expect(container.querySelector('[aria-hidden="true"]')).toBeNull();
+  });
+
+  it("counts up from zero once it scrolls into view and ends on the exact value", () => {
+    const { container } = render(<AboutStatValue value="900+" />);
+
+    act(() => report?.([{ isIntersecting: false }]));
+    act(() => report?.([{ isIntersecting: true }]));
     expect(container.querySelector('[aria-hidden="true"]')?.textContent).toBe("0+");
     // Screen readers still get the final value.
     expect(container.querySelector(".visually-hidden")?.textContent).toBe("900+");
 
-    act(() => report?.([{ isIntersecting: true }]));
     runFrame(450);
     const midway = container.querySelector('[aria-hidden="true"]')?.textContent ?? "";
     expect(midway).toMatch(/^\d+\+$/);

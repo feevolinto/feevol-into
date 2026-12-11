@@ -4,15 +4,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Footer, getFooterLinks } from "@/components/layout/Footer";
 import { getNavLinks, Header } from "@/components/layout/Header";
 import { HEADER_ALWAYS_VISIBLE_BELOW, nextHeaderHidden } from "@/components/layout/header-scroll";
-import { MobileMenu } from "@/components/layout/MobileMenu";
+import { DESKTOP_QUERY, MobileMenu } from "@/components/layout/MobileMenu";
 import { site } from "@/content/site";
 
 const NAV = [
-  { href: "/#work", label: "Work" },
-  { href: "/#engine", label: "How I build" },
-  { href: "/#blueprint", label: "How I design" },
-  { href: "/#about", label: "About" },
-  { href: "/#horizon", label: "Contact" },
+  { href: "/#work", label: "Work", eyebrow: "FLIGHT LOG" },
+  { href: "/#engine", label: "How I build", eyebrow: "ENGINE" },
+  { href: "/#blueprint", label: "How I design", eyebrow: "BLUEPRINT" },
+  { href: "/#about", label: "About", eyebrow: "FLIGHT DECK" },
+  { href: "/#horizon", label: "Contact", eyebrow: "HORIZON" },
+];
+const PLAIN_NAV = NAV.map(({ href, label }) => ({ href, label }));
+const FOOTER_LINKS = [
+  { key: "github", href: "https://example.com/profile", label: "GitHub" },
+  { key: "email", href: "mailto:someone@example.com", label: "Email" },
 ];
 
 // jsdom does not implement modal dialogs; these stand in for showModal() and close().
@@ -37,6 +42,12 @@ describe("Header", () => {
   it("has the FVLNT badge linking to the top, with a real accessible name", () => {
     const { container } = render(<Header />);
     const logo = container.querySelector("header a");
+    // The sheet keeps the header row: the badge and the theme toggle appear in it too.
+    const dialog = container.querySelector("dialog") as HTMLElement;
+    expect(dialog.querySelector('a[href="/"]')).toHaveAccessibleName(site.a11y.homeLink);
+    expect(
+      within(dialog).getByRole("button", { name: site.theme.switchToNight, hidden: true }),
+    ).toBeInTheDocument();
 
     expect(logo).toHaveAttribute("href", "/");
     expect(logo).toHaveAccessibleName(site.a11y.homeLink);
@@ -50,7 +61,7 @@ describe("Header", () => {
       .getAllByRole("link")
       .map((link) => ({ href: link.getAttribute("href"), label: link.textContent }));
 
-    expect(links).toEqual(NAV);
+    expect(links).toEqual(PLAIN_NAV);
     expect(site.a11y.mainNav).not.toBe(site.a11y.runwayNav);
     expect(site.a11y.menuNav).not.toBe(site.a11y.runwayNav);
   });
@@ -102,7 +113,14 @@ describe("nextHeaderHidden", () => {
 describe("MobileMenu", () => {
   function setup() {
     const view = render(
-      <MobileMenu links={NAV} openLabel="Open menu" closeLabel="Close menu" navLabel="Menu" />,
+      <MobileMenu
+        links={NAV}
+        footerLinks={FOOTER_LINKS}
+        openLabel="Open menu"
+        closeLabel="Close menu"
+        navLabel="Menu"
+        footerNavLabel="Elsewhere"
+      />,
     );
     const button = view.getByRole("button", { name: "Open menu" });
     const dialog = view.container.querySelector("dialog") as HTMLDialogElement;
@@ -122,12 +140,18 @@ describe("MobileMenu", () => {
   it("holds the same links as the header", () => {
     const { button, dialog } = setup();
     fireEvent.click(button);
-    const links = [...dialog.querySelectorAll("a")].map((link) => ({
+    const links = [...dialog.querySelectorAll('nav[aria-label="Menu"] a')].map((link) => ({
       href: link.getAttribute("href"),
-      label: link.textContent,
+      label: link.querySelector("span:last-child")?.textContent,
+      eyebrow: link.querySelector("span:first-child")?.textContent,
     }));
+    const footer = [...dialog.querySelectorAll('nav[aria-label="Elsewhere"] a')].map((link) =>
+      link.getAttribute("href"),
+    );
 
+    // Each link carries its aviation label above the plain one.
     expect(links).toEqual(NAV);
+    expect(footer).toEqual(FOOTER_LINKS.map((link) => link.href));
   });
 
   it("closes from the close button and from a link, and releases the page", () => {
@@ -155,6 +179,37 @@ describe("MobileMenu", () => {
     });
     expect(button).toHaveAttribute("aria-expanded", "false");
     expect(document.documentElement.style.overflow).toBe("");
+  });
+
+  it("closes when the viewport grows to the desktop layout, so the page is never left inert", () => {
+    let onChange: ((event: { matches: boolean }) => void) | null = null;
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: (_type: string, listener: (event: { matches: boolean }) => void) => {
+        onChange = listener;
+      },
+      removeEventListener: () => {},
+    }));
+    const { button, dialog } = setup();
+    fireEvent.click(button);
+    Object.defineProperty(dialog, "open", {
+      get: () => dialog.hasAttribute("open"),
+      configurable: true,
+    });
+
+    // Shrinking further does nothing.
+    act(() => onChange?.({ matches: false }));
+    expect(dialog).toHaveAttribute("open");
+
+    // Rotating a tablet or widening the window past 1024px closes the sheet.
+    act(() => onChange?.({ matches: true }));
+    expect(dialog).not.toHaveAttribute("open");
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(document.documentElement.style.overflow).toBe("");
+    expect(DESKTOP_QUERY).toBe("(min-width: 64rem)");
+
+    vi.unstubAllGlobals();
   });
 
   it("wraps Tab at both ends so focus stays in the sheet", () => {

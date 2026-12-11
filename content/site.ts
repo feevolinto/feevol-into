@@ -106,6 +106,9 @@ export const site = {
     linkedin: "https://www.linkedin.com/in/feevolinto",
     email: "intofeevol@gmail.com",
   },
+  // The production address (ruling D-022). The one place it is written: canonical URLs,
+  // the sitemap, robots.txt, Open Graph and JSON-LD all read it through `lib/seo/site-url`.
+  url: "https://fvlnt.tech",
 
   // ── Sections and header navigation ───────────────────────────────────────────────────
   // `Object.values(site.sections)` gives the six sections in page order.
@@ -141,6 +144,8 @@ export const site = {
     boardLines: ["FEEVOL", "INTO"],
     // The role row shows this, and stays still, when reduced motion is on.
     reducedMotionRole: "Developer & Builder",
+    // Accessible name of the role row; screen readers hear it before the role list.
+    rolesLabel: "Roles",
     primaryCta: { label: "View my work", href: "#work" },
     secondaryCta: { label: "Get in touch", href: "#horizon" },
   },

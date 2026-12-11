@@ -27,24 +27,25 @@ export function Footer() {
 
   return (
     <footer className="border-t border-border py-12">
-      <Container className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <div className="flex flex-col gap-2">
+      <Container className="flex flex-col gap-2">
+        {/* The links sit on the motto's baseline; the copyright line goes under both. */}
+        <div className="flex flex-col gap-4 md:flex-row md:items-baseline md:justify-between">
           <p className="text-h3 font-semibold text-brand">{site.motto}</p>
-          <p className="text-mono text-ink-muted">{site.footer.copyright}</p>
+          {links.length === 0 ? null : (
+            <nav aria-label={site.footer.linksNav}>
+              <ul className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
+                {links.map((link) => (
+                  <li key={link.key}>
+                    <a href={link.href} className="inline-block py-2">
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </div>
-        {links.length === 0 ? null : (
-          <nav aria-label={site.footer.linksNav}>
-            <ul className="flex flex-wrap gap-x-6 gap-y-2">
-              {links.map((link) => (
-                <li key={link.key}>
-                  <a href={link.href} className="inline-flex min-h-11 items-center">
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+        <p className="text-mono text-ink-muted">{site.footer.copyright}</p>
       </Container>
     </footer>
   );
