@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import { IntroScript } from "@/components/intro/intro-script";
+import { IntroSequence } from "@/components/intro/IntroSequence";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MAIN_ID } from "@/components/layout/section-contract";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { ThemeScript } from "@/components/theme/theme-script";
+import { site } from "@/content/site";
 import { buildRootMetadata } from "@/lib/seo/metadata";
 import { fontVariables } from "@/styles/fonts";
 
@@ -23,11 +26,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={fontVariables} suppressHydrationWarning>
       <head>
         <ThemeScript />
+        <IntroScript />
       </head>
       <body>
         {/* MOUNT: intro (Dev A, FI-023) — <IntroSequence />. A fixed overlay; while it is
             open its Skip intro button is the first focusable element, so it mounts
             before the skip link. */}
+        <IntroSequence motto={site.motto} skipLabel={site.intro.skip} />
         <SkipLink />
         <Header />
         {/* MOUNT: runway (Dev A, FI-024) — <ScrollRunway />. Fixed; uses the 72px left
