@@ -144,6 +144,8 @@ export const site = {
     boardLines: ["FEEVOL", "INTO"],
     // The role row shows this, and stays still, when reduced motion is on.
     reducedMotionRole: "Developer & Builder",
+    // Accessible name of the role row; screen readers hear it before the role list.
+    rolesLabel: "Roles",
     primaryCta: { label: "View my work", href: "#work" },
     secondaryCta: { label: "Get in touch", href: "#horizon" },
   },
