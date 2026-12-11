@@ -1,0 +1,87 @@
+---
+slug: solarscope-ph
+title: SolarScope PH
+order: 2
+section: flight-log
+mission: A solar feasibility tool for Philippine homes, SMEs and institutions that answers one question, should I put solar on this building?
+role: Project Manager, Developer, Designer
+duration: "TODO(feevol): how long the SolarScope PH build took. Every commit on GitHub is dated 11 August 2026, so the history does not show it."
+stack: [Next.js, TypeScript, Tailwind CSS, Leaflet, Ollama, Jest]
+status: "TODO(feevol): is SolarScope PH Live, In flight or Archived?"
+repo: https://github.com/feevolinto/solarscope-ph
+demo: "TODO(feevol): is SolarScope PH deployed anywhere? The repo has no deployment config and no URL."
+cover: IMG-03
+gallery: [IMG-10, IMG-11, IMG-12]
+---
+
+## Mission
+
+SolarScope PH is a solar feasibility tool for Philippine homeowners, SMEs and institutions. It answers one question: should I put solar panels on this building, here, right now?
+
+You enter an address or drop a pin on a map, add your average monthly electricity bill, and get a feasibility score from 1 to 10, the estimated yearly savings, a recommended system size and an estimated cost.
+
+I set three limits. It covers the Philippines only. It is informational, not a quote or engineering advice. It has no installer connection and collects no leads.
+
+TODO(feevol): the problem in your own words. What made you build it, and what do people use today to decide on solar?
+
+## Blueprint
+
+- **One question, two screens.** The landing page has one card for the address and the monthly bill, and a map. The results page has four cards: the score, the savings, the system size and the cost.
+- **The verdict comes before the number.** The results page shows a half-circle gauge, then a plain verdict such as "Strong candidate" or "Poor fit", and only then the score out of 10.
+- **Every assumption is visible.** A section called "How was this calculated?" lists each assumption and its source. When no local electricity rate matches and the national average is used, a banner says so and warns that the result is approximate.
+- **The AI explains and never calculates.** The explanation sits in its own section with the label "AI-generated · not a number source". The numbers on the page come from the calculator only.
+- **Type with a job.** One typeface is for headlines, one for body text, and a monospace one for every measured value, so data always looks like data.
+
+TODO(feevol): the alternatives you rejected. For example: asking for roof size or panel count, showing only the score, or sending people to installers.
+
+TODO(feevol): sketches, wireframes or before-and-after screens to show here.
+
+## Systems map
+
+<SystemsMap
+  caption="The Next.js server fetches the solar, tariff and price data in parallel and calculates the result. The results page then asks for an explanation, which the server gets from the local model."
+  nodes={[
+    { id: "user", label: "Homeowner or business", kind: "person", x: 0, y: 0 },
+    { id: "pages", label: "Landing and results pages", kind: "app", x: 1, y: 0 },
+    { id: "geocoder", label: "OpenStreetMap geocoder", kind: "service", x: 0, y: 1 },
+    { id: "api", label: "API routes and calculator", kind: "service", x: 1, y: 1 },
+    { id: "nasa", label: "NASA POWER solar data", kind: "service", x: 2, y: 1 },
+    { id: "ollama", label: "Local AI model (Ollama)", kind: "service", x: 0, y: 2 },
+    { id: "tariffs", label: "Electricity tariff table", kind: "data", x: 1, y: 2 },
+    { id: "prices", label: "Solar module prices", kind: "data", x: 2, y: 2 },
+  ]}
+  edges={[
+    { from: "user", to: "pages", label: "address and bill" },
+    { from: "pages", to: "api", label: "requests" },
+    { from: "api", to: "geocoder", label: "finds address" },
+    { from: "api", to: "nasa", label: "sunlight" },
+    { from: "api", to: "tariffs", label: "rate" },
+    { from: "api", to: "prices", label: "price per watt" },
+    { from: "api", to: "ollama", label: "asks to explain" },
+  ]}
+/>
+
+## Engine
+
+I built SolarScope PH with Next.js and TypeScript, styled with Tailwind CSS, with a Leaflet map for the pin. The estimate request is validated with Zod.
+
+- **The calculator is one pure function.** It turns the bill into monthly energy use with the electricity rate, sizes a system from the sunlight at that location (capped at 50 kW), estimates yearly generation with a standard 20% system loss, and assumes 70% of that energy is used on site and 30% is exported. Savings and cost give a payback period, and the payback period sets the score in six bands.
+- **Real data sources.** Sunlight comes from the NASA POWER climatology API for the exact coordinates. Electricity rates come from a table in the repo that holds Meralco, VECO, Davao Light and a national average as the fallback. The module price comes from a public Our World in Data series, with a ten-second timeout and a stored fallback value. Addresses are resolved with OpenStreetMap's geocoder, limited to the Philippines.
+- **An AI layer that can fail safely.** The explanation is written by a small language model running locally through Ollama. The prompt passes the calculated numbers and tells the model not to change them. If the model is not running, times out after 30 seconds or returns something unusable, the page shows "AI explanation unavailable — here are the numbers." The results render first and the explanation loads after, so it never blocks them.
+- **Tests.** The repo has 83 test cases in 10 files, written with Jest, Testing Library and fast-check. They cover the calculator, tariff matching, the Philippine bounds check, the API's error paths and the gauge. Five files are property-based tests.
+
+Two problems show in the code. Typing an address and dragging the pin both set the location, and each could trigger the other. I separated the two inputs, delayed the address lookup until typing pauses, and cancel a lookup that is no longer needed. The second problem is that a small local model does not always return clean output. I ask it for JSON, strip any extra formatting, check the result, and fall back to the plain message when the check fails.
+
+TODO(feevol): which problem was the hardest for you, in your own words.
+
+TODO(feevol): do all 83 tests pass today? Some look older than the code they test.
+
+## Landing
+
+SolarScope PH answers its one question end to end on a local machine: an address and a bill go in, and a score, savings, system size and cost come out, with the reasoning shown.
+
+The limits are stated in the repo. Results use long-term climate averages, so real output depends on the roof. The tariff table covers three utilities and a national average. The exchange rate used for cost is a stored value, not a live one. The AI explanation needs a model running on the same machine.
+
+TODO(feevol): the outcome, with numbers only where you have them. Who has used it, was it built for a competition or a class, and what happened next?
+
+TODO(feevol): what you would change next time.
