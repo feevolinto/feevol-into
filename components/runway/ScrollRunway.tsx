@@ -8,6 +8,7 @@ import { RUNWAY_DASH_UNIT, RunwayStrip } from "@/illustrations/RunwayStrip";
 
 import {
   activeSectionIndex,
+  barPose,
   dashOffset,
   markerProgress,
   planePose,
@@ -17,9 +18,11 @@ import {
 import { useReducedMotion } from "./useReducedMotion";
 
 /**
- * ScrollRunway (FI-024): the fixed runway in the left gutter, from 1024px up. One of
- * the spec's five client islands.
+ * ScrollRunway (FI-024, FI-025): the fixed runway in the left gutter from 1024px up,
+ * and a 3px progress bar along the top edge below that. One of the spec's five client
+ * islands.
  *
+ * Desktop
  * - The plane's place on the track is the page's scroll progress, and the centre-line
  *   dashes pass under it. Past 92% it tilts -12 degrees and climbs out of view;
  *   scrolling back reverses it, because the pose is a function of scroll alone.
@@ -37,6 +40,12 @@ import { useReducedMotion } from "./useReducedMotion";
  *   the take-off is a fade, and scrolling to a section is instant (the site's CSS
  *   turns smooth scrolling off).
  *
+ * Mobile and tablet (below 1024px): a 3px bar fixed to the top edge fills with scroll
+ * progress, with a small plane at its leading end. No markers, nothing focusable,
+ * and it takes no pointer events, so it never gets in the way of the header or the
+ * skip link under it. Past 92% the plane lifts its nose and leaves; with reduced
+ * motion it stays level and fades.
+ *
  * Motion is written straight to `transform` and `opacity` from one
  * requestAnimationFrame per scroll event: no animation library, and no React render
  * while scrolling unless the active section changes.
@@ -48,6 +57,9 @@ const TRACK_BOTTOM = 40;
 const PLANE_SIZE = 32;
 /** How far past the end of the track the take-off carries the plane: out of view. */
 const EXIT_DISTANCE = TRACK_BOTTOM + PLANE_SIZE * 2;
+
+/** The small plane on the mobile bar (px). */
+const BAR_PLANE_SIZE = 16;
 
 interface Marker {
   id: string;
@@ -101,6 +113,7 @@ export function ScrollRunway({
 
   const root = useRef<HTMLDivElement>(null);
   const plane = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const strip = root.current;
@@ -134,6 +147,22 @@ export function ScrollRunway({
         dashes.style.transform = `translateY(${dashOffset(window.scrollY, RUNWAY_DASH_UNIT)}px)`;
       }
       strip.dataset.progress = progress.toFixed(4);
+
+      const barElement = bar.current;
+      const fill = barElement?.querySelector<HTMLElement>("[data-runway-fill]");
+      const barPlane = barElement?.querySelector<HTMLElement>("[data-runway-bar-plane]");
+      if (barElement && fill && barPlane) {
+        const mobile = barPose({
+          progress,
+          trackLength: Math.max(0, barElement.clientWidth - BAR_PLANE_SIZE),
+          exitDistance: BAR_PLANE_SIZE * 2,
+          reducedMotion,
+        });
+        fill.style.transform = `scaleX(${mobile.fill})`;
+        barPlane.style.transform = `translateX(${mobile.offset}px) rotate(${mobile.tilt}deg)`;
+        barPlane.style.opacity = String(mobile.opacity);
+        barElement.dataset.progress = progress.toFixed(4);
+      }
     };
 
     const schedule = () => {
@@ -167,58 +196,80 @@ export function ScrollRunway({
   };
 
   return (
-    <div
-      ref={root}
-      className="fixed inset-y-0 left-2 z-10 hidden w-14 lg:block"
-      data-runway="desktop"
-    >
-      <RunwayStrip />
+    <>
       <div
-        ref={plane}
-        className="pointer-events-none absolute left-1/2 z-10 -ml-4 size-8 will-change-transform"
-        style={{ top: TRACK_TOP - PLANE_SIZE / 2 }}
-        data-runway-plane=""
+        ref={bar}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] bg-border lg:hidden"
+        data-runway="mobile"
       >
-        <RunwayPlane heading="down" className="size-8" />
-      </div>
-      {markers.length > 0 ? (
-        <nav
-          aria-label={label}
-          className="absolute inset-x-0"
-          style={{ top: TRACK_TOP, bottom: TRACK_BOTTOM }}
+        <div
+          className="h-full origin-left bg-brand will-change-transform"
+          // Inline, not a Tailwind scale class: Tailwind's `scale` property would
+          // multiply with the `transform` written on scroll and pin the bar at zero.
+          style={{ transform: "scaleX(0)" }}
+          data-runway-fill=""
+        />
+        <div
+          className="absolute top-0 left-0 size-4 will-change-transform"
+          data-runway-bar-plane=""
         >
-          <ul>
-            {markers.map((marker, index) => {
-              const current = index === active;
-              return (
-                <li
-                  key={marker.id}
-                  className="absolute left-1/2"
-                  style={{ top: `${marker.progress * 100}%` }}
-                >
-                  <button
-                    type="button"
-                    className="group absolute grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-pill"
-                    aria-current={current ? "true" : undefined}
-                    onClick={() => goTo(marker)}
-                    data-runway-marker={marker.id}
+          <RunwayPlane heading="right" tone="brand" shadow={false} className="size-4" />
+        </div>
+      </div>
+      <div
+        ref={root}
+        className="fixed inset-y-0 left-2 z-10 hidden w-14 lg:block"
+        data-runway="desktop"
+      >
+        <RunwayStrip />
+        <div
+          ref={plane}
+          className="pointer-events-none absolute left-1/2 z-10 -ml-4 size-8 will-change-transform"
+          style={{ top: TRACK_TOP - PLANE_SIZE / 2 }}
+          data-runway-plane=""
+        >
+          <RunwayPlane heading="down" className="size-8" />
+        </div>
+        {markers.length > 0 ? (
+          <nav
+            aria-label={label}
+            className="absolute inset-x-0"
+            style={{ top: TRACK_TOP, bottom: TRACK_BOTTOM }}
+          >
+            <ul>
+              {markers.map((marker, index) => {
+                const current = index === active;
+                return (
+                  <li
+                    key={marker.id}
+                    className="absolute left-1/2"
+                    style={{ top: `${marker.progress * 100}%` }}
                   >
-                    <span
-                      aria-hidden="true"
-                      className={`block size-2.5 rounded-pill transition-[scale,opacity] duration-fast ease-standard ${
-                        current ? "scale-150 bg-accent" : "bg-(--illo-runway-mark) opacity-70"
-                      }`}
-                    />
-                    <span className="pointer-events-none absolute left-full ml-5 rounded-control bg-surface px-2 py-1 label-mono whitespace-nowrap text-ink opacity-0 shadow-card transition-opacity duration-fast ease-standard group-hover:opacity-100 group-focus-visible:opacity-100">
-                      {marker.label}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      ) : null}
-    </div>
+                    <button
+                      type="button"
+                      className="group absolute grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-pill"
+                      aria-current={current ? "true" : undefined}
+                      onClick={() => goTo(marker)}
+                      data-runway-marker={marker.id}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`block size-2.5 rounded-pill transition-[scale,opacity] duration-fast ease-standard ${
+                          current ? "scale-150 bg-accent" : "bg-(--illo-runway-mark) opacity-70"
+                        }`}
+                      />
+                      <span className="pointer-events-none absolute left-full ml-5 rounded-control bg-surface px-2 py-1 label-mono whitespace-nowrap text-ink opacity-0 shadow-card transition-opacity duration-fast ease-standard group-hover:opacity-100 group-focus-visible:opacity-100">
+                        {marker.label}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        ) : null}
+      </div>
+    </>
   );
 }

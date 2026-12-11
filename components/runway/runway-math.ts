@@ -128,3 +128,36 @@ export function dashOffset(scrollY: number, dashUnit: number): number {
   const within = ((scrollY % dashUnit) + dashUnit) % dashUnit;
   return within === 0 ? 0 : -within;
 }
+
+export interface BarPose {
+  /** The bar's filled share, 0 to 1 (a `scaleX`). */
+  fill: number;
+  /** The plane's offset along the bar, in pixels. */
+  offset: number;
+  tilt: number;
+  opacity: number;
+}
+
+/**
+ * The mobile progress bar (FI-025). The bar's fill and the plane at its leading end
+ * both follow scroll progress. Past 92% the plane lifts its nose -12 degrees and
+ * runs `exitDistance` off the end; with reduced motion it stays level and fades.
+ */
+export function barPose({
+  progress,
+  trackLength,
+  exitDistance,
+  reducedMotion,
+}: Omit<PlaneInput, "restProgress">): BarPose {
+  const takeoff = takeoffProgress(progress);
+  const fill = clamp01(progress);
+  if (reducedMotion) {
+    return { fill, offset: fill * trackLength, tilt: 0, opacity: 1 - takeoff };
+  }
+  return {
+    fill,
+    offset: fill * trackLength + takeoff * exitDistance,
+    tilt: takeoff === 0 ? 0 : TAKEOFF_TILT * clamp01(takeoff * 4),
+    opacity: 1,
+  };
+}

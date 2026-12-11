@@ -223,4 +223,71 @@ describe("ScrollRunway", () => {
     scrollTo(5100);
     expect(Number(plane.style.opacity)).toBe(0);
   });
+
+  describe("mobile bar", () => {
+    const BAR_WIDTH = 375;
+    function renderBar() {
+      const view = renderRunway();
+      const bar = view.container.querySelector<HTMLElement>('[data-runway="mobile"]');
+      const fill = bar?.querySelector<HTMLElement>("[data-runway-fill]");
+      const barPlane = bar?.querySelector<HTMLElement>("[data-runway-bar-plane]");
+      if (!bar || !fill || !barPlane) throw new Error("bar not rendered");
+      Object.defineProperty(bar, "clientWidth", { configurable: true, value: BAR_WIDTH });
+      return { ...view, bar, fill, barPlane };
+    }
+    const xOf = (element: HTMLElement) =>
+      Number(/translateX\(([-\d.]+)px\)/.exec(element.style.transform)?.[1]);
+
+    it("is a 3px bar on the top edge below 1024px, and the strip takes over from there", () => {
+      const { bar, root } = renderBar();
+      expect(bar).toHaveClass("fixed", "top-0", "inset-x-0", "h-[3px]", "lg:hidden");
+      expect(root).toHaveClass("hidden", "lg:block");
+    });
+
+    it("has no markers and nothing focusable, and never takes a click", () => {
+      const { bar } = renderBar();
+      expect(bar).toHaveAttribute("aria-hidden", "true");
+      expect(bar).toHaveClass("pointer-events-none");
+      expect(bar.querySelector("button, a, [tabindex]")).toBeNull();
+    });
+
+    it("fills with scroll progress and keeps the plane at the leading end, within 1%", () => {
+      const { bar, fill, barPlane } = renderBar();
+      for (const y of [0, 510, 1275, 2550, 4590]) {
+        scrollTo(y);
+        const progress = y / 5100;
+        expect(fill.style.transform).toBe(`scaleX(${progress})`);
+        expect(Math.abs(xOf(barPlane) / (BAR_WIDTH - 16) - progress)).toBeLessThan(0.01);
+        expect(barPlane.style.transform).toContain("rotate(0deg)");
+        expect(Number(bar.dataset.progress)).toBeCloseTo(progress, 3);
+      }
+    });
+
+    it("lifts the nose and leaves past 92%, and comes back when scrolling up", () => {
+      const { barPlane } = renderBar();
+      scrollTo(5100);
+      expect(barPlane.style.transform).toContain("rotate(-12deg)");
+      expect(xOf(barPlane)).toBeGreaterThanOrEqual(BAR_WIDTH); // past the right edge
+      scrollTo(2550);
+      expect(barPlane.style.transform).toBe(`translateX(${(BAR_WIDTH - 16) / 2}px) rotate(0deg)`);
+    });
+
+    it("with reduced motion stays level and fades instead", () => {
+      stubReducedMotion(true);
+      const { barPlane } = renderBar();
+      scrollTo(5100 * 0.96);
+      expect(barPlane.style.transform).toContain("rotate(0deg)");
+      expect(Number(barPlane.style.opacity)).toBeCloseTo(0.5);
+      scrollTo(5100);
+      expect(xOf(barPlane)).toBe(BAR_WIDTH - 16);
+      expect(Number(barPlane.style.opacity)).toBe(0);
+    });
+
+    it("only ever writes transform and opacity", () => {
+      const { fill, barPlane } = renderBar();
+      scrollTo(5000);
+      expect(Array.from(fill.style)).toEqual(["transform"]);
+      expect(Array.from(barPlane.style).sort()).toEqual(["opacity", "transform"]);
+    });
+  });
 });
