@@ -70,7 +70,7 @@ export function FlightLogCard({ project, featured = false }: FlightLogCardProps)
       </Suspense>
       <div className="flex flex-1 flex-col gap-4 p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h3 id={titleId} className={featured ? "text-h2" : undefined}>
+          <h3 id={titleId} className="text-h3">
             {project.title}
           </h3>
           {status === null ? null : <Badge status={status} />}

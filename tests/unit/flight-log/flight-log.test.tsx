@@ -5,7 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { FlightLog } from "@/components/sections/FlightLog";
 import { FlightLogCard } from "@/components/sections/FlightLogCard";
 import { site } from "@/content/site";
-import { getFlightLogProjects, parseProject, type Project } from "@/lib/content";
+import { FlightLogMoreProjects } from "@/components/sections/FlightLogMoreProjects";
+import { getFlightLogProjects, getMoreProjects, parseProject, type Project } from "@/lib/content";
 
 import { renderServer } from "../helpers/render-server";
 
@@ -14,10 +15,14 @@ vi.mock("@/lib/photo-files", () => ({
   photoBlurDataURL: vi.fn(async () => undefined),
 }));
 
-vi.mock("@/lib/content", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/content")>()),
-  getFlightLogProjects: vi.fn(),
-}));
+vi.mock("@/lib/content", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/lib/content")>();
+  return {
+    ...original,
+    getFlightLogProjects: vi.fn(),
+    getMoreProjects: vi.fn(original.getMoreProjects),
+  };
+});
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -136,6 +141,13 @@ describe("FlightLogCard", () => {
     expect(featured.item.className).toContain("md:col-span-2");
     expect(plain.item.className).not.toContain("md:col-span-2");
   });
+
+  it("sets every card title at the h3 size, the featured one too", async () => {
+    for (const featured of [true, false]) {
+      const { item } = await card({}, featured);
+      expect(item.querySelector("h3")?.className).toBe("text-h3");
+    }
+  });
 });
 
 describe("FlightLog", () => {
@@ -181,7 +193,9 @@ describe("FlightLog", () => {
       false,
       false,
     ]);
-    const links = [...root.querySelectorAll("a")].map((link) => link.getAttribute("href"));
+    const links = [...root.querySelectorAll("li[data-project] a")].map((link) =>
+      link.getAttribute("href"),
+    );
     expect(links).toEqual(["/work/p1", "/work/p2", "/work/p3", "/work/p4", "/work/p5"]);
   });
 
@@ -201,5 +215,77 @@ describe("FlightLog", () => {
     const { root } = await section(five);
     expect(root.innerHTML).not.toMatch(/#[0-9a-f]{6}\b/i);
     expect(root.innerHTML).not.toContain("dark:");
+  });
+});
+
+describe("FlightLogMoreProjects", () => {
+  const list = [
+    { name: "Quack", description: "A task board.", repo: "https://github.com/feevolinto/Quack" },
+    {
+      name: "DevMerge",
+      description: "TODO(feevol) draft: A community project.",
+      repo: "https://github.com/feevolinto/DevMerge",
+    },
+  ];
+
+  async function more(projects = list) {
+    vi.mocked(getMoreProjects).mockReturnValue(projects);
+    return renderServer(<FlightLogMoreProjects />);
+  }
+
+  it("lists each project on one line, its name linking to the repo", async () => {
+    const body = await more();
+    expect(within(body).getByRole("heading", { level: 3 }).textContent).toBe(
+      site.flightLog.moreProjectsHeading,
+    );
+    const links = [...body.querySelectorAll("li a")];
+    expect(links.map((link) => link.textContent)).toEqual(["Quack", "DevMerge"]);
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "https://github.com/feevolinto/Quack",
+      "https://github.com/feevolinto/DevMerge",
+    ]);
+    expect(body.querySelector('[data-more-project="Quack"]')?.textContent).toBe(
+      "QuackA task board.",
+    );
+  });
+
+  it("shows a drafted description without its prefix where gaps show", async () => {
+    const body = await more();
+    const draft = body.querySelector('[data-more-project="DevMerge"] [data-todo="draft"]');
+    expect(draft?.textContent).toBe("A community project.");
+  });
+
+  it("keeps the project and its link but drops an unconfirmed description in production", async () => {
+    productionBuild();
+    const body = await more();
+    const item = body.querySelector('[data-more-project="DevMerge"]');
+    expect(item?.textContent).toBe("DevMerge");
+    expect(item?.querySelector("a")).not.toBeNull();
+    expect(body.innerHTML).not.toContain("TODO(feevol)");
+    expect(body.innerHTML).not.toContain("community project");
+  });
+
+  it("renders nothing when the list is empty", async () => {
+    const body = await more([]);
+    expect(body.innerHTML).toBe("");
+  });
+
+  it("sits under the grid inside the Flight Log section", async () => {
+    vi.mocked(getFlightLogProjects).mockReturnValue([project("p1", 1)]);
+    vi.mocked(getMoreProjects).mockReturnValue(list);
+    const body = await renderServer(<FlightLog />);
+    const section = body.querySelector("section#work")!;
+    const grid = section.querySelector("li[data-project]")!;
+    const moreItem = section.querySelector("[data-more-project]")!;
+    expect(grid.compareDocumentPosition(moreItem) & 4).toBe(4);
+  });
+
+  it("holds Quack and DevMerge in content/more-projects.ts", async () => {
+    vi.mocked(getMoreProjects).mockRestore();
+    const { moreProjects } = await import("@/content/more-projects");
+    expect(moreProjects.map((entry) => entry.name)).toEqual(["Quack", "DevMerge"]);
+    expect(
+      moreProjects.every((entry) => entry.repo.startsWith("https://github.com/feevolinto/")),
+    ).toBe(true);
   });
 });
