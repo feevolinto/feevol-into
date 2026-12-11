@@ -5,7 +5,9 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MAIN_ID } from "@/components/layout/section-contract";
 import { SkipLink } from "@/components/layout/SkipLink";
+import { ScrollRunway } from "@/components/runway/ScrollRunway";
 import { ThemeScript } from "@/components/theme/theme-script";
+import { site } from "@/content/site";
 import { buildRootMetadata } from "@/lib/seo/metadata";
 import { fontVariables } from "@/styles/fonts";
 
@@ -32,6 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Header />
         {/* MOUNT: runway (Dev A, FI-024) — <ScrollRunway />. Fixed; uses the 72px left
             gutter that `page-container` keeps free from 1024px up. */}
+        <ScrollRunway label={site.a11y.runwayNav} />
         <main id={MAIN_ID} tabIndex={-1}>
           {children}
         </main>
