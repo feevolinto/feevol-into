@@ -3,12 +3,12 @@
 import { type PointerEvent, useEffect, useState, useSyncExternalStore } from "react";
 
 import { INTRO_ATTRIBUTE, INTRO_PLAYING } from "@/components/intro/intro-state";
-import { DotMatrix } from "@/components/ui/DotMatrix";
+import { SplitFlap } from "@/components/ui/SplitFlap";
 
 /**
- * RoleRotator (FI-021): a DotMatrix row (or `rows` stacked rows) that shows one role
- * at a time and flips to the next every 3 seconds, in order, looping. One of the
- * spec's five client islands.
+ * RoleRotator (FI-021, FI-027): a split-flap row (or `rows` stacked rows, D-057) that
+ * shows one role at a time and flips to the next every 3 seconds, in order, looping.
+ * One of the spec's five client islands.
  *
  * - Pauses while the pointer is over it, while it has keyboard focus, while the tab
  *   is hidden, and while the intro overlay is playing in front of it. It is a labelled group and a tab stop for that reason: focus is
@@ -19,12 +19,12 @@ import { DotMatrix } from "@/components/ui/DotMatrix";
  *   One that still does not fit is replaced by its entry in `shortForms`, wrapped the
  *   same way. Every row is always drawn, lit or not, `cols` characters wide, so the
  *   block never changes size. All rows flip together.
- * - Screen readers: the dots are hidden from them. They get every role once, in
+ * - Screen readers: the tiles are hidden from them. They get every role once, in
  *   full, as a visually hidden list, and no live region.
  *
  * Copy comes in as props (the server-rendered Hero passes it from `content/site.ts`),
  * so the island does not pull the whole content file into the client bundle. Like
- * every DotMatrix, it draws dots only: the parent supplies the dark board.
+ * every SplitFlap, it draws tiles only: the parent supplies the dark board.
  */
 
 export const ROLE_INTERVAL_MS = 3000;
@@ -70,7 +70,7 @@ export function roleForRow(role: string, shortForms: ShortForms, cols: number): 
 
 /**
  * The narrowest row, in characters, that fits every text in `texts` once each has
- * been replaced by its short form where one exists. A narrower row means bigger dots.
+ * been replaced by its short form where one exists. A narrower row means bigger tiles.
  */
 export function rowColumns(texts: readonly string[], shortForms: ShortForms): number {
   return Math.max(
@@ -113,8 +113,8 @@ const introPlaying = () => document.documentElement.getAttribute(INTRO_ATTRIBUTE
 
 const never = () => false;
 
-/** Rows stacked two dots apart, whatever `--dot-pitch` the parent sets. */
-const ROWS_LAYOUT = "flex-col gap-[calc(var(--dot-pitch,0.25rem)*2)]";
+/** Rows stacked `--flap-row-gap` apart (the parent sets it to suit its tile size). */
+const ROWS_LAYOUT = "flex-col gap-[var(--flap-row-gap,0.25rem)]";
 const ROWS = `flex ${ROWS_LAYOUT}`;
 
 export interface HeroRoleRotatorProps {
@@ -130,7 +130,7 @@ export interface HeroRoleRotatorProps {
   cols?: number;
   /** Number of stacked rows a role may wrap over (default 1). */
   rows?: number;
-  /** Extra classes for the root, e.g. `[--dot-pitch:…]` to size the dots. */
+  /** Extra classes for the root, e.g. to set `--flap-size` and `--flap-row-gap`. */
   className?: string;
 }
 
@@ -143,8 +143,8 @@ export function HeroRoleRotator({
   rows = 1,
   className,
 }: HeroRoleRotatorProps) {
-  // `flips` counts changes since mount. It keys the row, so each change replays the
-  // flip animation, and tells the first role (which flickers in with the board) apart.
+  // `flips` counts changes since mount. It keys the rows, so each change replays the
+  // flip animation, and tells the first role (which flips in with the board) apart.
   const [{ index, flips }, setRow] = useState({ index: 0, flips: 0 });
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -192,12 +192,14 @@ export function HeroRoleRotator({
       {reducedMotion ? null : (
         <span className={`${ROWS} motion-reduce:hidden`} data-role-row="rotating">
           {roleLines(role, shortForms, cols, rows).map((line, row) => (
-            <DotMatrix
+            <SplitFlap
               // `flips` in the key remounts every row on each change, which replays the flip.
               key={`${flips}-${row}`}
               text={line}
               cols={cols}
-              animate={flips === 0 ? "flicker" : "flip"}
+              color="light"
+              // The first role arrives with the board; later changes flip once a tile.
+              flips={flips === 0 ? 2 : 1}
               label={null}
             />
           ))}
@@ -208,7 +210,7 @@ export function HeroRoleRotator({
         data-role-row="still"
       >
         {roleLines(reducedMotionRole, shortForms, cols, rows).map((line, row) => (
-          <DotMatrix key={row} text={line} cols={cols} label={null} />
+          <SplitFlap key={row} text={line} cols={cols} color="light" animate="none" label={null} />
         ))}
       </span>
     </div>

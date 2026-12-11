@@ -3,7 +3,7 @@ import { type CSSProperties, Suspense } from "react";
 import { Section } from "@/components/layout/Section";
 import { sectionHeadingProps } from "@/components/layout/section-contract";
 import { Button } from "@/components/ui/Button";
-import { DotMatrix } from "@/components/ui/DotMatrix";
+import { SplitFlap } from "@/components/ui/SplitFlap";
 import { site } from "@/content/site";
 import { TerminalBackdrop } from "@/illustrations/TerminalBackdrop";
 
@@ -20,36 +20,35 @@ import { HeroRoleRotator } from "./HeroRoleRotator";
  *   keeps that strip free with extra padding on the right.
  * - Below 1024px: the board, the buttons, then the portrait, stacked.
  *
- * Dot sizes (Hero.module.css). The board's rows wrapper is a size container. The two
- * name rows share one `--dot-pitch`, sized so the widest row fills the wrapper and
- * capped at 1rem, and both are padded to the same number of characters. So "INTO" is
- * never drawn with bigger dots than "FEEVOL", at any width. The greeting's pitch is
- * half of it. The role area is two rows of
- * 16 characters, exactly as wide as the name rows; a role wraps at word breaks.
+ * Tile sizes (Hero.module.css). The board is one split-flap display (D-055, D-057,
+ * D-058). Every row is exactly as wide as the board's rows wrapper, up to a cap, so the
+ * rows line up on both edges, and the tile pitch follows from each row's tile count:
+ * - greeting: 12 tiles ("HI! I'M" and blank tiles), half the name's pitch;
+ * - name: 6 tiles, the widest name row. "INTO" is padded to 6, so both name rows
+ *   always share one tile size;
+ * - role: two rows of 16 tiles in `light`, wrapping at word breaks.
  *
  * Real text. The <h1> wraps the two name rows and holds the visually hidden name, so
  * a focus ring moved to the heading is visible around the name. The role row brings
  * its own visually hidden list of every role.
  *
- * Flicker. Every row uses DotMatrix's CSS-only `flicker`, about 0.9s in total, so
- * there is no JavaScript for it. Hero.module.css holds it while the intro plays.
+ * Flip. SplitFlap flips every row into place with CSS only, so there is no JavaScript
+ * for it, and holds it while <html> has `data-intro="playing"` (D-048).
  */
 
-/** The greeting's dot pitch as a share of the name's. */
-const GREETING_SCALE = 0.5;
-/** The role area: two rows of 16 characters, as wide as the name rows. */
+/** Tiles across the greeting row: twice the name's, so its tiles are half the size. */
+const GREETING_COLS = 12;
+/** The role area: two rows of 16 tiles, as wide as the name rows. */
 const ROLE_COLS = 16;
 const ROLE_ROWS = 2;
 
 export function Hero() {
   const { boardLines, primaryCta, secondaryCta } = site.hero;
   const nameCols = Math.max(...boardLines.map((line) => line.length));
-  // N characters are (6N - 1) dots wide.
-  const nameDots = nameCols * 6 - 1;
-  const dots = {
-    "--name-dots": nameDots,
-    "--greeting-scale": GREETING_SCALE,
-    "--role-dots": ROLE_COLS * 6 - 1,
+  const tiles = {
+    "--greeting-cols": GREETING_COLS,
+    "--name-cols": nameCols,
+    "--role-cols": ROLE_COLS,
   } as CSSProperties;
 
   return (
@@ -60,22 +59,12 @@ export function Hero() {
             className={`${styles.board} rounded-card bg-board p-4 shadow-hard sm:p-8 lg:py-10 lg:pr-[14%] lg:pl-10`}
             data-hero-board=""
           >
-            <div className={`${styles.rows} flex flex-col gap-4 sm:gap-6`} style={dots}>
-              <DotMatrix text={site.greeting} animate="flicker" className={styles.greeting} />
-              <h1
-                {...sectionHeadingProps("home")}
-                className={`${styles.name} flex w-fit max-w-full flex-col`}
-              >
+            <div className={`${styles.rows} flex flex-col`} style={tiles}>
+              <SplitFlap text={site.greeting} cols={GREETING_COLS} className={styles.greeting} />
+              <h1 {...sectionHeadingProps("home")} className={`${styles.name} flex flex-col`}>
                 <span className="visually-hidden">{site.name}</span>
                 {boardLines.map((line) => (
-                  <DotMatrix
-                    key={line}
-                    text={line}
-                    size="lg"
-                    cols={nameCols}
-                    animate="flicker"
-                    label={null}
-                  />
+                  <SplitFlap key={line} text={line} cols={nameCols} label={null} />
                 ))}
               </h1>
               <HeroRoleRotator
