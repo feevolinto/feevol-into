@@ -5,6 +5,7 @@ import { sectionHeadingProps } from "@/components/layout/section-contract";
 import { Button } from "@/components/ui/Button";
 import { DotMatrix } from "@/components/ui/DotMatrix";
 import { site } from "@/content/site";
+import { TerminalBackdrop } from "@/illustrations/TerminalBackdrop";
 
 import styles from "./Hero.module.css";
 import { HeroDotPortrait } from "./HeroDotPortrait";
@@ -52,7 +53,7 @@ export function Hero() {
   } as CSSProperties;
 
   return (
-    <Section sectionKey="home" background={<TerminalBackdropPlaceholder />}>
+    <Section sectionKey="home" background={<TerminalBackdrop className="h-full w-full" />}>
       <div className="grid items-center gap-y-12 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <div
@@ -109,21 +110,5 @@ export function Hero() {
         </div>
       </div>
     </Section>
-  );
-}
-
-/**
- * PLACEHOLDER for the terminal backdrop (FI-016, Design): "a soft, bright terminal
- * illustration" behind the board and the portrait. Until the illustration exists this
- * is a flat sky wash. To drop it in, replace this component's body with the
- * illustration, filling the box (`h-full w-full`, cover); `Section` already places
- * it full-bleed behind the content and hides it from assistive tech.
- */
-function TerminalBackdropPlaceholder() {
-  return (
-    <div
-      className="h-full w-full bg-linear-to-b from-sky-top to-surface"
-      data-placeholder="terminal-backdrop"
-    />
   );
 }

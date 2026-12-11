@@ -117,9 +117,11 @@ describe("Hero", () => {
     ]);
   });
 
-  it("passes a marked placeholder as the section background", () => {
+  it("puts the terminal backdrop behind the content, hidden from assistive tech", () => {
     const { section } = renderHero();
-    const backdrop = section.querySelector('[data-placeholder="terminal-backdrop"]');
-    expect(backdrop?.parentElement).toHaveAttribute("aria-hidden", "true");
+    const backdrop = section.querySelector('[data-illustration="terminal-backdrop"]');
+    expect(backdrop).not.toBeNull();
+    expect(backdrop?.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(backdrop?.closest("[data-hero-board]")).toBeNull();
   });
 });
