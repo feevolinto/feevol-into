@@ -22,9 +22,15 @@ export const INTRO_ZOOM = 3.2;
 export const INTRO_SKIP_FADE_MS = 150;
 
 /**
- * The intro's clock starts when the page does, not when its code arrives, so the whole
- * thing is over 5.0s after the visitor first sees it. The first beat is a still view,
- * so joining it late costs nothing; but at most this much of it is given up, so a slow
- * connection still gets to see the skyline before the zoom.
+ * The intro's clock starts at the first contentful paint, when its first frame (in the
+ * server HTML) appeared, so the whole thing is over 5.0s after the visitor first sees
+ * it. Where paint timing is missing, the clock starts this much before the code ran
+ * at most.
  */
 export const INTRO_MAX_HEAD_START_MS = 1000;
+
+/**
+ * The clock runs this far ahead of the first contentful paint, so timer and frame
+ * jitter cannot push the end of the fade past 5.0s after the visitor first saw it.
+ */
+export const INTRO_CLOCK_LEAD_MS = 150;

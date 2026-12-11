@@ -1,10 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-// IntroPlayer imports the Motion library and the illustrations; only its pure helper
-// is under test here.
-vi.mock("motion", () => ({ animate: vi.fn() }));
-
-import { mottoLines } from "@/components/intro/IntroPlayer";
+import { mottoLines } from "@/components/intro/IntroScene";
 import { site } from "@/content/site";
 
 describe("mottoLines", () => {

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { introScriptSource } from "@/components/intro/intro-script";
@@ -11,10 +11,11 @@ import {
 } from "@/components/intro/intro-timing";
 import { IntroSequence } from "@/components/intro/IntroSequence";
 
-// The animation chunk (Motion and the illustrations) is replaced by a marker: these
-// tests are about when the intro plays and how it ends.
-vi.mock("@/components/intro/IntroPlayer", () => ({
-  default: ({ motto }: { motto: string }) => <div data-testid="player">{motto}</div>,
+// The movement (intro-timeline.ts, Web Animations) is replaced by a spy: these tests
+// are about when the intro plays and how it ends. intro-scene.test.tsx covers the rest.
+const timeline = vi.hoisted(() => ({ pause: vi.fn(), playIntro: vi.fn() }));
+vi.mock("@/components/intro/intro-timeline", () => ({
+  playIntro: timeline.playIntro.mockImplementation(() => ({ pause: timeline.pause })),
 }));
 
 const root = document.documentElement;
@@ -40,6 +41,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  timeline.playIntro.mockClear();
+  timeline.pause.mockClear();
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -102,7 +105,11 @@ describe("IntroSequence", () => {
   function renderIntro() {
     const view = render(
       <>
-        <IntroSequence motto={MOTTO} skipLabel="Skip intro" />
+        <IntroSequence
+          motto={MOTTO}
+          skipLabel="Skip intro"
+          scene={<div data-intro-scene="" data-testid="scene" />}
+        />
         <a href="#main" id="skip">
           Skip to content
         </a>
@@ -118,13 +125,15 @@ describe("IntroSequence", () => {
   const skipLink = () => document.getElementById("skip") as HTMLElement;
   const main = () => document.getElementById("main") as HTMLElement;
 
-  it("renders an empty overlay and nothing to focus when the intro is not playing", () => {
+  it("holds the scene's first frame in the page but nothing to focus when not playing", () => {
     const { overlay } = renderIntro();
     expect(overlay).toHaveAttribute("data-intro-overlay", "idle");
-    expect(overlay).toBeEmptyDOMElement();
+    // In the HTML for every visitor (CSS hides the overlay), so it paints with the page.
+    expect(within(overlay).getByTestId("scene")).toBeInTheDocument();
     expect(overlay).not.toHaveAttribute("role");
     expect(screen.queryByRole("button")).toBeNull();
     expect(main().inert).toBeFalsy();
+    expect(timeline.playIntro).not.toHaveBeenCalled();
   });
 
   it("while playing shows Skip intro first and makes the rest of the page inert", async () => {
@@ -137,7 +146,24 @@ describe("IntroSequence", () => {
     expect(document.querySelector("a[href], button, [tabindex='0']")).toBe(skip);
     expect(skipLink().inert).toBe(true);
     expect(main().inert).toBe(true);
-    expect(await screen.findByTestId("player")).toHaveTextContent(MOTTO);
+    // The movement is loaded and started on the server-rendered scene.
+    await vi.waitFor(() => expect(timeline.playIntro).toHaveBeenCalledTimes(1));
+    expect(timeline.playIntro.mock.calls[0]?.[0]).toBe(screen.getByTestId("scene"));
+  });
+
+  it("starts the clock just ahead of the first contentful paint, when the first frame appeared", () => {
+    vi.useFakeTimers();
+    root.setAttribute(INTRO_ATTRIBUTE, INTRO_PLAYING);
+    vi.spyOn(performance, "now").mockReturnValue(2000);
+    vi.spyOn(performance, "getEntriesByName").mockReturnValue([
+      { startTime: 800 } as PerformanceEntry,
+    ]);
+    renderIntro();
+    // 800 - 150 + 4600 = 5250: 3250ms after this code ran.
+    act(() => vi.advanceTimersByTime(3249));
+    expect(root.getAttribute(INTRO_ATTRIBUTE)).toBe(INTRO_PLAYING);
+    act(() => vi.advanceTimersByTime(1));
+    expect(root.hasAttribute(INTRO_ATTRIBUTE)).toBe(false);
   });
 
   describe("ending", () => {
@@ -162,7 +188,14 @@ describe("IntroSequence", () => {
 
       act(() => vi.advanceTimersByTime(200));
       expect(overlay).toHaveAttribute("data-intro-overlay", "idle");
-      expect(overlay).toBeEmptyDOMElement();
+      expect(screen.queryByRole("button")).toBeNull();
+    });
+
+    it("holds the picture still once it ends", async () => {
+      renderIntro();
+      await vi.waitFor(() => expect(timeline.playIntro).toHaveBeenCalled());
+      fireEvent.keyDown(window, { key: "Escape" });
+      expect(timeline.pause).toHaveBeenCalled();
     });
 
     it("Esc does the same", () => {
@@ -171,7 +204,7 @@ describe("IntroSequence", () => {
       expectEnded(overlay);
       expect(document.activeElement).toBe(document.getElementById("home-heading"));
       act(() => vi.advanceTimersByTime(200));
-      expect(overlay).toBeEmptyDOMElement();
+      expect(overlay).toHaveAttribute("data-intro-overlay", "idle");
     });
 
     it("ignores other keys", () => {
@@ -193,7 +226,7 @@ describe("IntroSequence", () => {
       expect(document.activeElement).toBe(document.body);
 
       act(() => vi.advanceTimersByTime(400));
-      expect(overlay).toBeEmptyDOMElement();
+      expect(overlay).toHaveAttribute("data-intro-overlay", "idle");
     });
 
     it("counts from the page's start, giving up at most one second of the still view", () => {
@@ -231,7 +264,7 @@ describe("IntroSequence", () => {
       main().focus();
       act(() => vi.advanceTimersByTime(5000));
       expect(document.activeElement).toBe(main());
-      expect(overlay).toBeEmptyDOMElement();
+      expect(overlay).toHaveAttribute("data-intro-overlay", "idle");
     });
   });
 });

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import { IntroScript } from "@/components/intro/intro-script";
+import { IntroScene } from "@/components/intro/IntroScene";
 import { IntroSequence } from "@/components/intro/IntroSequence";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
@@ -32,7 +33,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* MOUNT: intro (Dev A, FI-023) — <IntroSequence />. A fixed overlay; while it is
             open its Skip intro button is the first focusable element, so it mounts
             before the skip link. */}
-        <IntroSequence motto={site.motto} skipLabel={site.intro.skip} />
+        <IntroSequence
+          motto={site.motto}
+          skipLabel={site.intro.skip}
+          scene={<IntroScene motto={site.motto} />}
+        />
         <SkipLink />
         <Header />
         {/* MOUNT: runway (Dev A, FI-024) — <ScrollRunway />. Fixed; uses the 72px left

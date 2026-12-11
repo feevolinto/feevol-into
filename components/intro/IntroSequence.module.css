@@ -1,8 +1,8 @@
 /*
  * The intro overlay (FI-023). The element is in the server HTML but shows only while
  * <html> carries data-intro="playing", which only the pre-paint script sets. So with
- * no JavaScript, or on a return visit, it is never displayed. Until the intro's code
- * arrives the overlay is a plain sky, which covers the hero from the first frame.
+ * no JavaScript, or on a return visit, it is never displayed. It holds the scene's
+ * first frame (IntroScene), so the skyline and the motto paint with the page.
  */
 .overlay {
   position: fixed;
@@ -34,18 +34,66 @@
   z-index: 2;
 }
 
-/* The scene: every layer fills the overlay and scales about its centre. */
+/*
+ * The scene: every layer fills the overlay. The anchor is the point on screen where
+ * the aircraft's amber window sits. The exterior scales about it; the cabin scales
+ * about its own centre during the zoom (D-046's 3.2x cover holds about the centre),
+ * and the pull-back adds a translation so that it, too, shrinks onto the anchor
+ * (intro-timeline.ts).
+ *
+ * The aircraft is 1200 x 360 in its drawing (height 0.3 of width), and the amber
+ * window is 58.25% across and 49.7% down it (PLANE_HERO_WINDOW).
+ * - From 768px the drawing is 92vw wide (40rem at least) with the amber window at
+ *   the screen's centre.
+ * - Below 768px it is 97vw wide and centred, so the whole aircraft (about 92% of the
+ *   drawing) is about 90% of the screen; the anchor moves to where the window is.
+ */
+.scene {
+  --plane-w: max(92vw, 40rem);
+  --plane-left: calc(50% - var(--plane-w) * 0.5825);
+  --anchor-x: 50%;
+  --plane-h: calc(var(--plane-w) * 0.3);
+}
+
+@media (width < 768px) {
+  .scene {
+    --plane-w: 97vw;
+    --plane-left: calc(50% - var(--plane-w) * 0.5);
+    --anchor-x: calc(50% + var(--plane-w) * 0.0825);
+  }
+}
+
 .scene,
 .cabin,
-.exterior {
+.exterior,
+.wall {
   position: absolute;
   inset: 0;
 }
 
 .cabin,
 .exterior {
-  transform-origin: center;
   will-change: transform, opacity;
+}
+
+.cabin {
+  transform-origin: center;
+}
+
+.exterior {
+  transform-origin: var(--anchor-x) 50%;
+}
+
+/*
+ * The cabin wall, drawn here rather than by CabinWindow, so it can fade on its own at
+ * the start of the pull-back and leave only the window to shrink onto the aircraft.
+ */
+.wall {
+  background-color: var(--illo-cabin-wall);
+}
+
+.cabin :global([data-illustration="cabin-window"]) {
+  background-color: transparent !important;
 }
 
 .motto {
@@ -59,30 +107,37 @@
   overflow: visible;
 }
 
-/*
- * The exterior view. The aircraft is placed so its amber window is at the centre of
- * the screen, the point the pull-back scales about: 58.25% across and 49.7% down the
- * drawing (PLANE_HERO_WINDOW). The drawing is 1200 x 360, so its height is 0.3 of
- * its width.
- */
-.exterior {
-  --plane-w: max(92vw, 40rem);
-  --plane-h: calc(var(--plane-w) * 0.3);
+/* One motto per width: short lines on a narrow screen (IntroScene). */
+.narrow {
+  display: none;
+}
+
+@media (width < 640px) {
+  .wide {
+    display: none;
+  }
+
+  .narrow {
+    display: block;
+  }
 }
 
 .plane {
   position: absolute;
   width: var(--plane-w);
-  left: calc(50% - var(--plane-w) * 0.5825);
+  left: var(--plane-left);
   top: calc(50% - var(--plane-h) * 0.497);
   will-change: transform;
 }
 
-/* The apron under the wheels (y = 308 of 360 in the drawing), down to the bottom edge. */
+/*
+ * The apron under the wheels (y = 308 of 360 in the drawing), down to the bottom edge.
+ * The hero backdrop's floor colour, so the overlay's fade dissolves floor into floor.
+ */
 .ground {
   position: absolute;
   inset-inline: -50%;
   top: calc(50% + var(--plane-h) * 0.3586);
   bottom: -50%;
-  background-color: var(--illo-runway);
+  background-color: var(--illo-terminal-floor);
 }
