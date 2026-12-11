@@ -33,8 +33,10 @@
   position: relative;
   aspect-ratio: 5 / 7;
   border-radius: calc(var(--pitch) * 0.09);
-  /* The hard shadow, down and to the right, scaled to the tile. */
-  box-shadow: calc(var(--pitch) * 0.045) calc(var(--pitch) * 0.045) 0 0 var(--shadow);
+  /* The hard shadow, down and to the right, scaled to the tile. Its own token, darker
+     than the board it always sits on: the page's --shadow is lighter than the board at
+     dawn and drew a navy rim round each tile. */
+  box-shadow: calc(var(--pitch) * 0.045) calc(var(--pitch) * 0.045) 0 0 var(--flap-shadow);
   perspective: calc(var(--pitch) * 5);
   /* When each flip of this tile starts: its place in the row, then its place in the sequence. */
   --start: calc(var(--i) * var(--stagger));
