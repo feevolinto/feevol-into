@@ -3,12 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { introScriptSource } from "@/components/intro/intro-script";
 import { INTRO_ATTRIBUTE, INTRO_PLAYING } from "@/components/intro/intro-state";
-import {
-  INTRO_BEATS,
-  INTRO_SKIP_FADE_MS,
-  INTRO_STORAGE_KEY,
-  INTRO_ZOOM,
-} from "@/components/intro/intro-timing";
+import { INTRO_BEATS, INTRO_SKIP_FADE_MS, INTRO_ZOOM } from "@/components/intro/intro-timing";
 import { IntroSequence } from "@/components/intro/IntroSequence";
 
 // The movement (intro-timeline.ts, Web Animations) is replaced by a spy: these tests
@@ -54,44 +49,41 @@ describe("timings", () => {
   it("are the spec's beats", () => {
     expect(INTRO_BEATS).toEqual({ zoomOut: 1.6, takeoff: 3.0, arrival: 4.6, end: 5.0 });
     expect(INTRO_ZOOM).toBe(3.2);
-    expect(INTRO_STORAGE_KEY).toBe("fi:intro-seen");
     expect(INTRO_SKIP_FADE_MS).toBeLessThanOrEqual(200);
   });
 });
 
 describe("pre-paint script", () => {
-  it("on a first visit sets the flag and marks <html>", () => {
+  it("marks <html> on the home page and stores nothing", () => {
     runScript();
     expect(root.getAttribute(INTRO_ATTRIBUTE)).toBe(INTRO_PLAYING);
-    expect(localStorage.getItem(INTRO_STORAGE_KEY)).not.toBeNull();
+    expect(localStorage.length).toBe(0);
   });
 
-  it("does nothing once the flag exists, so a reload skips the intro", () => {
+  it("plays again on every reload", () => {
     runScript();
     root.removeAttribute(INTRO_ATTRIBUTE);
     runScript();
-    expect(root.hasAttribute(INTRO_ATTRIBUTE)).toBe(false);
+    expect(root.getAttribute(INTRO_ATTRIBUTE)).toBe(INTRO_PLAYING);
   });
 
-  it("never plays with reduced motion, and leaves the flag unset", () => {
+  it("does not depend on storage", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("denied");
+    });
+    runScript();
+    expect(root.getAttribute(INTRO_ATTRIBUTE)).toBe(INTRO_PLAYING);
+  });
+
+  it("never plays with reduced motion", () => {
     stubReducedMotion(true);
     runScript();
     expect(root.hasAttribute(INTRO_ATTRIBUTE)).toBe(false);
-    expect(localStorage.getItem(INTRO_STORAGE_KEY)).toBeNull();
   });
 
   it("plays on the home page only", () => {
     window.history.replaceState(null, "", "/work/frizko");
     runScript();
-    expect(root.hasAttribute(INTRO_ATTRIBUTE)).toBe(false);
-    expect(localStorage.getItem(INTRO_STORAGE_KEY)).toBeNull();
-  });
-
-  it.each(["getItem", "setItem"] as const)("skips the intro when storage %s throws", (method) => {
-    vi.spyOn(Storage.prototype, method).mockImplementation(() => {
-      throw new Error("denied");
-    });
-    expect(runScript).not.toThrow();
     expect(root.hasAttribute(INTRO_ATTRIBUTE)).toBe(false);
   });
 

@@ -1,10 +1,7 @@
 /**
- * The intro's storage key and timings (FI-023). The attribute other components wait on
+ * The intro's timings (FI-023). The attribute other components wait on
  * is in intro-state.ts.
  */
-
-/** `localStorage` key: present once the intro has started on this browser. */
-export const INTRO_STORAGE_KEY = "fi:intro-seen";
 
 /**
  * The spec's beats, in seconds from the start of the intro.
