@@ -84,6 +84,11 @@
   --illo-cabin-frame: #ffffff;
   --illo-runway: #465f80;
   --illo-runway-mark: #ffffff;
+  --illo-terminal-wall: #f6f9fe;
+  --illo-terminal-floor: #e6edf7;
+  --illo-terminal-frame: #ffffff;
+  --illo-engine-inside: #12305c;
+  --illo-ground: #9dbfe9;
   --illo-shadow-opacity: 0.16;
 }
 
@@ -125,6 +130,11 @@
   --illo-cabin-frame: #26355e;
   --illo-runway: #0c1428;
   --illo-runway-mark: #c5d2ea;
+  --illo-terminal-wall: #131d3a;
+  --illo-terminal-floor: #0f1830;
+  --illo-terminal-frame: #1d2b52;
+  --illo-engine-inside: #070d1c;
+  --illo-ground: #16224a;
   --illo-shadow-opacity: 0.5;
 }
 
