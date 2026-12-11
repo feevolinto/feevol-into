@@ -273,6 +273,25 @@
   box-shadow: 0 0 0 2px var(--focus-backing);
 }
 
+/* The reading measure: the widest a line of running text gets (D-051). */
+@utility measure {
+  max-width: 60ch;
+}
+
+/*
+ * Case study sections (D-053): a tighter rhythm than the home page's `section-y`,
+ * 48px above and below (64px from 1024px), with a hairline on top to separate one
+ * section from the next. Add `first:border-t-0` where the first one should have none.
+ */
+@utility case-section-y {
+  padding-block: 3rem;
+  border-top: 1px solid var(--border);
+
+  @media (min-width: 64rem) {
+    padding-block: 4rem;
+  }
+}
+
 /* Section vertical rhythm: 80px mobile, 128px desktop. */
 @utility section-y {
   padding-block: var(--space-section);

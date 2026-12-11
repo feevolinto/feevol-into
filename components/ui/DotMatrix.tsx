@@ -54,6 +54,12 @@ export interface DotMatrixProps {
 
 /** Dot radius as a share of one grid cell. */
 const DOT_RADIUS = 0.36;
+/**
+ * Unlit dots. At `lg` they are the same size as lit ones. At `sm` the dots are only a
+ * few pixels apart, where full-size unlit dots merge into a grey haze behind the text,
+ * so they are drawn at 60% of the size: the grid still shows, the text stays crisp.
+ */
+const OFF_DOT_RADIUS: Record<DotMatrixSize, number> = { sm: 0.22, lg: DOT_RADIUS };
 /** Columns per character: the glyph plus a one-dot gap. */
 const CHAR_PITCH = GLYPH_COLS + 1;
 
@@ -123,7 +129,11 @@ export function DotMatrix({
           <>
             <defs>
               <pattern id={patternId} width="1" height="1" patternUnits="userSpaceOnUse">
-                <path d="M0.5 0.5h0" className="stroke-board-dot-off" />
+                <path
+                  d="M0.5 0.5h0"
+                  className="stroke-board-dot-off"
+                  strokeWidth={OFF_DOT_RADIUS[size] * 2}
+                />
               </pattern>
             </defs>
             <rect width={columns} height={GLYPH_ROWS} fill={`url(#${patternId})`} stroke="none" />

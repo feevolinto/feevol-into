@@ -112,6 +112,13 @@ describe("SectionHeader", () => {
     expect(screen.getByRole("heading", { level: 3 })).toHaveClass("text-h2");
   });
 
+  it("sets the intro at the named reading measure, with no literal width (D-051)", () => {
+    render(<SectionHeader eyebrow="A" title="T" intro="Intro line" />);
+    const intro = screen.getByText("Intro line");
+    expect(intro).toHaveClass("measure");
+    expect(intro.className).not.toContain("max-w-[");
+  });
+
   it("renders the intro only when given", () => {
     const { rerender } = render(<SectionHeader eyebrow="A" title="T" />);
     expect(screen.queryByText("Intro line")).toBeNull();
