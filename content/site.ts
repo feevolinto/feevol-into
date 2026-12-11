@@ -242,6 +242,12 @@ export const site = {
     ],
     processHeading: "Process",
     processSteps: ["Understand", "Map", "Sketch", "Prototype", "Refine"],
+    exampleHeading: "Before and after",
+    // Label and alt text of the IMG-26 slot (subject from the spec's photo table).
+    examplePhoto: {
+      label: "Before and after",
+      alt: "Before-and-after screens from one project",
+    },
     exampleCaption: "TODO(feevol): caption for the before-and-after example (IMG-26)",
   },
 
