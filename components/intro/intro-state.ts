@@ -6,10 +6,14 @@
  * and removes it when it ends or is skipped. No attribute means no intro: a return
  * visit, reduced motion, or no JavaScript.
  *
- * Who reads it today: the hero board (components/sections/Hero.module.css) pauses
- * its flicker under `html[data-intro="playing"]`, so the letters stay dark behind
- * the overlay and flicker in the moment the attribute goes away. That is CSS only;
- * a test keeps the selector in step with these constants.
+ * Who reads it today:
+ * - the hero board's split-flap rows (components/ui/SplitFlap.module.css) pause
+ *   their flaps under `html[data-intro="playing"]`, so the tiles stay on their
+ *   scrambled start behind the overlay and flip into place the moment the attribute
+ *   goes away. That is CSS only; a hero test keeps the selector in step with these
+ *   constants.
+ * - the hero's role row (components/sections/HeroRoleRotator.tsx) does not start its
+ *   timer until the attribute goes, so the board arrives on the first role.
  */
 export const INTRO_ATTRIBUTE = "data-intro";
 export const INTRO_PLAYING = "playing";

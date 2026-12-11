@@ -1,41 +1,34 @@
 /*
- * The board flicker's hold (FI-020). DotMatrix plays its flicker and flip once, by
- * CSS, as soon as it is on the page. While the intro overlay is playing
- * (`data-intro="playing"` on <html>, see components/intro/intro-state.ts) every
- * glyph animation on the board is paused at its first frame, which is unlit. When
- * the intro ends and the attribute is removed, the animations run: the board
- * flickers into place exactly then. With no intro there is nothing to wait for and
- * the board flickers on load. Nothing here animates; it only pauses.
- */
-:global(html[data-intro="playing"]) .board path {
-  animation-play-state: paused;
-}
-
-/*
- * Dot sizes. `.rows` is a size container. Hero sets three numbers inline:
- * `--name-dots`, the dots across the widest name row; `--greeting-scale`, the
- * greeting's pitch as a share of the name's; `--role-dots`, the dots across one role
- * row. One pitch, a `--name-dots`th of the container and at most 1rem, sizes both
- * name rows, so they always match. The greeting is sized from it, and the role rows
- * are exactly as wide as the name rows.
+ * Tile sizes (FI-027). `.rows` is a size container. Hero sets three numbers inline:
+ * `--greeting-cols`, `--name-cols` and `--role-cols`, the tiles across each kind of
+ * row. Every row is as wide as the container, up to `--board-max`, so the rows line
+ * up on both edges and each row's tile pitch is that width over its tile count.
+ * SplitFlap caps a row at `cols x --flap-size`, so `--flap-size` is set per row to
+ * `--board-max` over its count: all rows stop growing at the same width.
+ *
+ * Nothing here animates. SplitFlap holds its own flip while the intro plays.
  */
 .rows {
   container-type: inline-size;
-  --name-pitch: min(1rem, calc(100cqw / var(--name-dots)));
-  --name-width: calc(var(--name-pitch) * var(--name-dots));
+  --board-max: 34rem;
+  /* Resolved by each child against this container. */
+  --board-width: min(100cqw, var(--board-max));
+  --name-pitch: calc(var(--board-width) / var(--name-cols));
+  gap: calc(var(--name-pitch) * 0.3);
 }
 
 .greeting {
-  --dot-pitch: calc(var(--name-pitch) * var(--greeting-scale));
+  --flap-size: calc(var(--board-max) / var(--greeting-cols));
 }
 
 .name {
-  --dot-pitch: var(--name-pitch);
-  gap: calc(var(--name-pitch) * 2);
+  --flap-size: calc(var(--board-max) / var(--name-cols));
+  gap: calc(var(--name-pitch) * 0.12);
 }
 
 .roles {
-  --dot-pitch: calc(var(--name-width) / var(--role-dots));
-  width: var(--name-width);
-  max-width: 100%;
+  --flap-size: calc(var(--board-max) / var(--role-cols));
+  /* The gap between the two role rows, read by HeroRoleRotator. */
+  --flap-row-gap: calc(var(--board-width) / var(--role-cols) * 0.16);
+  width: 100%;
 }
