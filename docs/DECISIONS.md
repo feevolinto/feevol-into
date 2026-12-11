@@ -378,3 +378,14 @@ Feevol's decision (2026-12-12). `docs/CR-01.md` holds the change request; where 
 - CR1-00 (finish the Hero, Feevol approves it on a preview) gates every other CR-01 ticket except CR1-01.
 - Closed without merging, because CR-01 removes the work: #90 (runway mobile bar and case study mode), #91 (Engine), #92 (Blueprint), #95 (case-section utilities). #87 (desktop runway) stays open and is reworked under CR1-05.
 - Open question carried into CR1-01: the Frizko description in CR-01 says "frozen seafood", which the Frizko repo does not support (see the earlier Frizko question). It is not shipped as written until Feevol confirms.
+
+### D-059: Feevol's answers to the CR-01 questions
+Feevol's decisions (2026-12-12), relayed by the team lead. They answer the CR1-01 questions.
+- **Gallery events and photos:** ship with labelled placeholders for now (`TODO(feevol)` in `content/events.ts`, EVT PhotoSlots). The two existing community photo slots are not reused in the gallery.
+- **AWS Community Day Davao:** removed everywhere, including as a gallery caption.
+- **Certification:** show the official AWS Certified Cloud Practitioner badge image. Until Feevol supplies the badge file and the verification URL, the row keeps a `TODO(feevol)` placeholder; no badge artwork is drawn or downloaded by the team.
+- **Frizko:** the CR-01 description ("…how Philippine frozen seafood is stored, matched and brought to market.") is confirmed. This closes the open Frizko question in D-058.
+- **About:** keep the heading "A developer with a designer's eye and a systems mind." Remove the closing line "Built from Mindanao, for the world." and its field.
+- **Contact (Horizon):** only the "Build with me" path remains; "Hire me" and "Invite me to speak" are removed. The intro line must no longer say "pick the one that fits"; its wording stays a `TODO(feevol) draft` until Feevol approves one.
+- **JavaScript budget:** Feevol allows going beyond 120 KB. The home first-load budget becomes under 175 KB gzipped in total, with the project's own code under 40 KB, per the lead's earlier proposal. CR-01's "all budgets still pass" uses this number.
+- **Hero portrait (IMG-01):** not supplied yet; the hero preview Feevol approves uses the placeholder.
