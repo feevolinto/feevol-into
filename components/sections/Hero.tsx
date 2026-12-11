@@ -61,7 +61,12 @@ export function Hero() {
           >
             <div className={`${styles.rows} flex flex-col`} style={tiles}>
               <SplitFlap text={site.greeting} cols={GREETING_COLS} className={styles.greeting} />
-              <h1 {...sectionHeadingProps("home")} className={`${styles.name} flex flex-col`}>
+              {/* The tiles' hard shadows would cover a ring at the usual 2px offset, so
+                  the heading's ring sits 8px out, its backing filling the gap. */}
+              <h1
+                {...sectionHeadingProps("home")}
+                className={`${styles.name} flex flex-col focus-visible:shadow-[0_0_0_8px_var(--focus-backing)] focus-visible:outline-offset-8`}
+              >
                 <span className="visually-hidden">{site.name}</span>
                 {boardLines.map((line) => (
                   <SplitFlap key={line} text={line} cols={nameCols} label={null} />
