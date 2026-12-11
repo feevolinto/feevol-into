@@ -86,15 +86,11 @@ export function Engine() {
             label={section.plain}
             // The title is a draft until Feevol approves it; production falls back to the plain label.
             title={copy(engine.title) ?? section.plain}
+            intro={
+              intro === null ? undefined : <span data-todo={todoKind(engine.intro)}>{intro}</span>
+            }
             {...sectionHeadingProps("engine")}
           />
-          {/* Rendered here, not through SectionHeader's `intro` prop, until the measure
-              utility from D-051 lands (the prop still writes `max-w-[60ch]`). */}
-          {intro === null ? null : (
-            <p className="mt-3 max-w-prose text-ink-muted" data-todo={todoKind(engine.intro)}>
-              {intro}
-            </p>
-          )}
         </div>
         <JetEngine className="mx-auto w-full max-w-xl" />
       </div>
