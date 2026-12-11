@@ -24,7 +24,7 @@ import {
 import styles from "./IntroSequence.module.css";
 
 /**
- * IntroSequence (FI-023): the first-visit intro, a fixed overlay above the hero. One of
+ * IntroSequence (FI-023): the intro on every home page load, a fixed overlay above the hero. One of
  * the spec's five client islands. It mounts first in <body>, before the skip link.
  *
  * The overlay and the scene's first frame (IntroScene, a Server Component passed in
@@ -32,7 +32,7 @@ import styles from "./IntroSequence.module.css";
  * (intro-script.tsx) decides whether the intro plays; if it does, the overlay shows
  * the first frame from the first paint, the skyline and the motto included. When this
  * component hydrates it loads the movement (intro-timeline.ts, on the Web Animations
- * API) as a small separate chunk. A returning visitor never downloads it.
+ * API) as a small separate chunk. A visitor who doesn't get the intro never downloads it.
  *
  * While it plays
  * - "Skip intro" is the first focusable element (D-011) and the rest of the page is

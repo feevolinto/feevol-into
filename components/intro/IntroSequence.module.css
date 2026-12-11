@@ -1,7 +1,7 @@
 /*
  * The intro overlay (FI-023). The element is in the server HTML but shows only while
  * <html> carries data-intro="playing", which only the pre-paint script sets. So with
- * no JavaScript, or on a return visit, it is never displayed. It holds the scene's
+ * no JavaScript, with reduced motion, or off the home page, it is never displayed. It holds the scene's
  * first frame (IntroScene), so the skyline and the motto paint with the page.
  */
 .overlay {
