@@ -1,0 +1,79 @@
+---
+slug: provision
+title: ProVision
+order: 5
+section: flight-log
+mission: AI software for MSMEs that forecasts sales and inventory, maps their supply network, and includes a B2B marketplace for raw materials.
+role: Project Manager, Developer, Designer
+duration: "TODO(feevol): how long the ProVision build took, and when"
+stack:
+  [
+    "TODO(feevol): the ProVision stack (frontend, backend, database, forecasting model or AI service, hosting)",
+  ]
+status: "TODO(feevol): is ProVision Live, In flight or Archived?"
+repo: null
+demo: null
+cover: IMG-06
+gallery: [IMG-19, IMG-20, IMG-21]
+---
+
+## Mission
+
+ProVision is AI software for micro, small and medium enterprises. It forecasts sales and inventory, maps the business's supply network, and includes a B2B marketplace for raw materials.
+
+TODO(feevol): the problem in one or two lines. What goes wrong for an MSME that plans stock and sales without a forecast?
+
+TODO(feevol): who it is for. Which kind of MSME (food, retail, manufacturing?), and who in the business uses it day to day.
+
+TODO(feevol): the constraints (the data an MSME actually has, budget, time, team size).
+
+## Blueprint
+
+TODO(feevol): the two or three design decisions that mattered most, each with its reason. For example: how a forecast is shown to an owner who does not read charts, how the supply network is drawn, and how the marketplace fits beside the forecasting tools.
+
+TODO(feevol): for each decision, the alternative you rejected and why.
+
+TODO(feevol): any sketches, wireframes or before-and-after screens to show here.
+
+## Systems map
+
+<SystemsMap
+  todo="TODO(feevol): this map is drawn only from the one-line description of ProVision. Confirm or correct every part and arrow: what data the business enters or imports, what produces the forecast, how the supply network is built, and who sells on the marketplace."
+  nodes={[
+    { id: "owner", label: "MSME owner", kind: "person", x: 0, y: 0 },
+    { id: "app", label: "ProVision", kind: "app", x: 1, y: 0 },
+    { id: "records", label: "Sales and inventory records", kind: "data", x: 2, y: 0 },
+    { id: "forecast", label: "Forecasting", kind: "service", x: 2, y: 1 },
+    { id: "network", label: "Supply network map", kind: "data", x: 1, y: 1 },
+    { id: "market", label: "Raw-material marketplace", kind: "app", x: 1, y: 2 },
+    { id: "supplier", label: "Raw-material supplier", kind: "person", x: 0, y: 2 },
+  ]}
+  edges={[
+    { from: "owner", to: "app", label: "plans stock" },
+    { from: "app", to: "records", label: "keeps" },
+    { from: "records", to: "forecast", label: "feed" },
+    { from: "app", to: "network", label: "draws" },
+    { from: "supplier", to: "market", label: "lists materials" },
+    { from: "network", to: "market", label: "links to" },
+  ]}
+/>
+
+## Engine
+
+TODO(feevol): what you built. The main screens or modules, in the order a business would use them.
+
+TODO(feevol): the stack. Frontend, backend, database and hosting.
+
+TODO(feevol): how the forecasting works. Which model or AI service, what data it needs, and how far ahead it forecasts.
+
+TODO(feevol): the hardest technical problem and how you solved it.
+
+TODO(feevol): which parts you built yourself and which parts teammates built, if it was a team project.
+
+## Landing
+
+TODO(feevol): the outcome, with numbers only where you have them. Businesses that tried it, forecasts made, listings on the marketplace.
+
+TODO(feevol): any recognition, competition result or pilot.
+
+TODO(feevol): what you would change next time.

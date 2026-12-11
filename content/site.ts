@@ -152,8 +152,12 @@ export const site = {
 
   // ── Flight Log (Dev B) ──────────────────────────────────────────────────────────────
   flightLog: {
+    // The section's <h2>. The spec gives the labels and the intro line but no heading text.
+    heading: "Selected work",
     intro: "From blueprint to airborne.",
     cardLink: "Read case study",
+    // Placeholder label and fallback alt text of a card's cover: "Frizko cover".
+    coverLabel: "cover",
     moreProjectsHeading: "More projects",
   },
 
@@ -167,10 +171,38 @@ export const site = {
       engine: "Engine",
       landing: "Landing",
     },
+    // The plain word shown beside each section's number, and in its runway label
+    // ("BLUEPRINT / Design"). From the case study template in docs/POSITIONING.md.
+    sectionPlain: {
+      mission: "The problem",
+      blueprint: "Design",
+      "systems-map": "Systems",
+      engine: "Build",
+      landing: "Outcome",
+    },
     dataStrip: { role: "ROLE", duration: "DURATION", stack: "STACK", status: "STATUS" },
+    // `aria-label` of the flight data strip.
+    dataStripLabel: "Flight data",
+    // Buttons at the top of the page. Each shows only when the project has that link.
+    links: { repo: "View the code", demo: "Open the live demo" },
+    // Placeholder labels and fallback alt text: "Frizko cover", "Frizko gallery 2".
+    photos: { cover: "cover", gallery: "gallery" },
+    // The gallery's header: a mono label over the heading, like the five sections.
+    galleryLabel: "Photos",
+    galleryHeading: "Gallery",
+    // The links at the bottom of the page. `label` is the `aria-label` of their <nav>.
+    nav: { label: "More case studies", previous: "Previous project", next: "Next project" },
     backToFlightLog: "Back to Flight Log",
     // The community case study is listed under About, so its back link goes there (D-018).
     backToAbout: "Back to About",
+    // The systems map: kind names shown on each box, and the labels of its text version.
+    systemsMap: {
+      kinds: { person: "Person", app: "App", service: "Service", data: "Data" },
+      partsLabel: "Parts",
+      connectionsLabel: "Connections",
+      // Read between the two ends of a connection by screen readers: "Buyer app to API".
+      to: "to",
+    },
   },
 
   // ── Engine: How I build (Dev C) ─────────────────────────────────────────────────────

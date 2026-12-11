@@ -265,6 +265,8 @@ Vercel adds `X-Robots-Tag: noindex` to every preview, so Lighthouse's "page is b
 
 ### D-044: The systems map shows as text on narrow screens
 
+> Amended by D-056: the switch is at a 920px container, not 672px.
+
 The spec asks for a flat SVG diagram with a text list fallback for screen readers, and for every page to work at 320px. A three-column diagram scaled to a phone would put its text at about 5px. FI-032 therefore shows one of two views of the same content, chosen by the width of the map's own container: the diagram at 672px and wider, and below that the text version (a list of the parts with their kinds, then a list of the connections). The text version is always in the page and is the screen reader fallback. Accepted: nothing is lost on a phone and nothing scrolls sideways.
 
 - Three columns is the limit, and a fourth fails the build. Accepted for the same reason.
@@ -319,7 +321,7 @@ Code that a page imports must not make Turbopack trace the whole project: file-s
 Accepted. None of it states anything about Feevol.
 
 - Flight Log `<h2>`: "Selected work".
-- Case study buttons: "Open the live demo", "View the code". Bottom links: "Previous project", "Next project", in a `<nav>` named "More case studies". "Gallery". The flight data strip's accessible name: "Flight data".
+- Case study buttons: "Open the live demo", "View the code". Bottom links: "Previous project", "Next project", in a `<nav>` named "More case studies". "Gallery", under the mono label "Photos". The flight data strip's accessible name: "Flight data".
 - The plain word beside each case study section: Mission "The problem", Blueprint "Design", Systems map "Systems", Engine "Build", Landing "Outcome". They also form the runway labels (`BLUEPRINT / Design`).
 
 ### D-053: Spacing inside a case study page
@@ -334,4 +336,26 @@ Extends D-039. For the three case studies drafted from public repos:
 - A frontmatter value the spec gives (Frizko's `mission`, `stack`, `status`) stays as the spec has it, even where the repo differs, and the difference goes to Feevol.
 - A link the public repo itself publishes (its homepage field) is a fact read from the repo and may be used as `demo`.
 - What teammates built is described only as far as the commit history shows, without names.
+
+## Feevol's decisions (2026-12-11, relayed by the team lead)
+
+### D-055: The hero's greeting and name rows are a split-flap display
+
+Feevol's decision. It amends the spec's "0. Hero" section, the "Board" line of Positioning's hero, and the DotMatrix scope for those rows.
+
+- "HI! I'M", "FEEVOL" and "INTO" are drawn as an airport split-flap display (flipping tiles), not as dot-matrix. Where the spec says these letters "flicker into place", they flip into place.
+- The Design Engineer builds an original `SplitFlap` component in `components/ui/`. It animates only `transform` and `opacity`. With reduced motion it shows the final text and does not move. The tiles are hidden from assistive technology and the same text sits beside them as visually hidden real text. Its animation is held while `<html>` carries `data-intro="playing"` (D-048) and runs when the attribute is removed.
+- Dev A switches the three hero rows to `SplitFlap`. The `<h1>` still wraps the two name rows and reads "Feevol Into" (D-048). The rows keep one tile size between them and the layout still holds from 320px to 2560px.
+- The role row (RoleRotator) and the header's FVLNT badge stay DotMatrix unless Feevol says otherwise. The Design Engineer recommends whether the role row should match.
+- Everything else in FI-020 is unchanged. The issue's criteria are updated to match.
+
+## Seventh review round (2026-12-11)
+
+### D-056: The systems map switches to its diagram at a 920px container
+
+Amends D-044. After the design review the diagram has 200 units between boxes and 12-unit mono text, so a three-column map is 920 units wide, and all six real maps are three-column. At the old 672px switch that text would be drawn at about 8.6px.
+
+- The diagram shows when the map's container is 920px (57.5rem) or wider; below that the text version shows. At 920px a three-column map is drawn at 0.95, so its smallest text is 11.4px; from about 970px it is drawn 1:1.
+- 920px is chosen over 968px because it is the content width at a 1024px viewport, where the desktop layout and the runway begin. Half a pixel under the 12px floor is accepted there so that the smallest desktop screens still get the diagram.
+- The text version is unchanged and remains the screen reader fallback at every width.
 
