@@ -1,9 +1,13 @@
+import { Suspense } from "react";
+
 import { Section, SectionHeading } from "@/components/layout/Section";
 import { site } from "@/content/site";
 
+import { HeroDotPortrait } from "./HeroDotPortrait";
 import { HeroRoleRotator } from "./HeroRoleRotator";
 
-// Stub (FI-018) with the RoleRotator mounted on a plain board so FI-021 can be reviewed.
+// Stub (FI-018) with the RoleRotator and the DotPortrait mounted plainly so FI-021 and
+// FI-022 can be reviewed.
 // FI-020 replaces the layout. Keep the Section root and an <h1> that carries
 // sectionHeadingProps("home").
 export function Hero() {
@@ -19,6 +23,14 @@ export function Hero() {
           reducedMotionRole={site.hero.reducedMotionRole}
           label={site.hero.rolesLabel}
         />
+      </div>
+      <div className="mt-8 w-full max-w-sm">
+        {/* PhotoSlot is an async Server Component. The boundary costs nothing in the
+            prerendered page (the portrait is in the HTML) and lets the section render
+            in synchronous unit tests, which cannot wait for it. */}
+        <Suspense>
+          <HeroDotPortrait />
+        </Suspense>
       </div>
     </Section>
   );
