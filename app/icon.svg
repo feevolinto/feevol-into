@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Site icon (FI-019): the runway plane, taking off, in amber on a board tile.
+       A static SVG cannot read CSS variables, so the two colours are written out:
+       #0a0a0a is the board background token and #ffb000 the dawn accent token in
+       styles/globals.css. tests/unit/site-icon.test.ts fails if they drift apart. -->
+  <rect width="64" height="64" rx="14" fill="#0a0a0a"/>
+  <path fill="#ffb000" transform="rotate(45 32 32) translate(6.4 6.4) scale(0.8)" d="M32 3C35 3 37 9 37 16V25L61 39V45L37 40V51L45 57V61L32 58L19 61V57L27 51V40L3 45V39L27 25V16C27 9 29 3 32 3Z"/>
+</svg>

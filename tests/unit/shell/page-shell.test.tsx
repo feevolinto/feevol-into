@@ -157,7 +157,7 @@ describe("root layout", () => {
   });
 
   it("gives the page a title and description", () => {
-    expect(metadata.title).toMatchObject({ default: site.name });
+    expect(metadata.title).toMatchObject({ template: `%s · ${site.name}` });
     expect(metadata.description).toBe(site.identityLine);
   });
 });

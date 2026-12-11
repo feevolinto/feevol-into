@@ -24,6 +24,7 @@ Tickets are GitHub Issues on the Project board **[Feevol Into — v1 build](http
 | FI-016 | #14 | Illustrations set 2: terminal backdrop, jet engine, blueprint grid, horizon | Design Engineer | FI-010 (#8) | M1 |  |
 | FI-017 | #15 | Content layer: `site.ts`, Zod schemas, MDX pipeline, project loader | Dev B | FI-001 (#2) | M1 |  |
 | FI-018 | #16 | Page shell: section stubs with anchors and runway labels, skip link | Dev C | FI-001 (#2) | M1 |  |
+| FI-019 | #70 | Site icon: an original SVG favicon (D-043) | Design Engineer | FI-010 (#8) | M1 |  |
 | FI-020 | #17 | Hero layout, board and buttons | Dev A | FI-012 (#10), FI-014 (#12), FI-018 (#16) | M2 |  |
 | FI-021 | #18 | RoleRotator | Dev A | FI-012 (#10) | M2 |  |
 | FI-022 | #19 | DotPortrait and `dotify-portrait` script | Dev A | FI-013 (#11) | M2 |  |
