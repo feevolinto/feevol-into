@@ -1,13 +1,15 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { caseStudyComponents } from "@/components/case-study/mdx-components";
-import { site } from "@/content/site";
-import { getProjectBySlug, getProjectSlugs, renderMdx } from "@/lib/content";
+import { CaseStudy } from "@/components/case-study/CaseStudy";
+import { getAdjacentProjects, getProjectBySlug, getProjectSlugs } from "@/lib/content";
+import { copy } from "@/lib/content/todo";
 
-// Minimal route that proves the content pipeline on a production build (FI-017): every
-// project file is validated and its five sections are compiled from MDX at build time.
-// FI-031 replaces this file with the real case study template. The layout owns `<main>`
-// (ruling D-031), so this page renders none.
+// Case study pages (FI-031). Every page is prerendered from `content/projects/*.mdx`;
+// a slug with no file gives the not-found page. The template is
+// `components/case-study/CaseStudy.tsx`.
+
+type Props = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
 
@@ -15,32 +17,20 @@ export function generateStaticParams() {
   return getProjectSlugs().map((slug) => ({ slug }));
 }
 
-export default async function CaseStudyPage({ params }: { params: Promise<{ slug: string }> }) {
+// Each page's own title and description (ruling D-016). Canonical URL, Open Graph and
+// JSON-LD belong to FI-045 and live in this route's layout.
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const project = getProjectBySlug(slug);
+  if (project === null) return {};
+  return { title: project.title, description: copy(project.mission) ?? undefined };
+}
+
+export default async function CaseStudyPage({ params }: Props) {
   const { slug } = await params;
   const project = getProjectBySlug(slug);
   if (project === null) notFound();
 
-  // Blocks that are still `TODO(feevol)` are left out of production builds; a section
-  // with nothing left renders as `null` and is skipped, heading included.
-  const sections = await Promise.all(
-    project.sections.map(async (section) => ({
-      ...section,
-      body: await renderMdx(section.source, caseStudyComponents),
-    })),
-  );
-
-  return (
-    <>
-      <h1>{project.title}</h1>
-      <p>{project.mission}</p>
-      {sections.map((section) =>
-        section.body === null ? null : (
-          <section key={section.id} id={section.id}>
-            <h2>{site.caseStudy.sectionLabels[section.id]}</h2>
-            {section.body}
-          </section>
-        ),
-      )}
-    </>
-  );
+  const { previous, next } = getAdjacentProjects(slug);
+  return <CaseStudy project={project} previous={previous} next={next} />;
 }

@@ -1,11 +1,16 @@
 import { z } from "zod";
 
+import { isPhotoId, type PhotoId } from "@/lib/photos";
+
 import { TODO_MARKER } from "./todo";
 
-/** Photo placeholder ids from the spec's "Photo placeholders" table: IMG-01 … IMG-99. */
-export const imageIdSchema = z
-  .string()
-  .regex(/^IMG-\d{2}$/, 'must be a photo id such as "IMG-02" (see the spec\'s photo table)');
+/**
+ * A photo id from the spec's "Photo placeholders" table (`lib/photos.ts`): IMG-01 … IMG-29.
+ * An id that is not in the table fails the build, because no PhotoSlot could show it.
+ */
+export const imageIdSchema = z.string().refine((value): value is PhotoId => isPhotoId(value), {
+  error: 'must be a photo id from the spec\'s photo table, such as "IMG-02"',
+});
 
 export const PROJECT_STATUSES = ["Live", "In flight", "Archived"] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];

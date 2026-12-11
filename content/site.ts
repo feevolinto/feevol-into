@@ -171,7 +171,25 @@ export const site = {
       engine: "Engine",
       landing: "Landing",
     },
+    // The plain word shown beside each section's number, and in its runway label
+    // ("BLUEPRINT / Design"). From the case study template in docs/POSITIONING.md.
+    sectionPlain: {
+      mission: "The problem",
+      blueprint: "Design",
+      "systems-map": "Systems",
+      engine: "Build",
+      landing: "Outcome",
+    },
     dataStrip: { role: "ROLE", duration: "DURATION", stack: "STACK", status: "STATUS" },
+    // `aria-label` of the flight data strip.
+    dataStripLabel: "Flight data",
+    // Buttons at the top of the page. Each shows only when the project has that link.
+    links: { repo: "View the code", demo: "Open the live demo" },
+    // Placeholder labels and fallback alt text: "Frizko cover", "Frizko gallery 2".
+    photos: { cover: "cover", gallery: "gallery" },
+    galleryHeading: "Gallery",
+    // The links at the bottom of the page. `label` is the `aria-label` of their <nav>.
+    nav: { label: "More case studies", previous: "Previous project", next: "Next project" },
     backToFlightLog: "Back to Flight Log",
     // The community case study is listed under About, so its back link goes there (D-018).
     backToAbout: "Back to About",
