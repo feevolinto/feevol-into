@@ -288,3 +288,50 @@ Also accepted in FI-015: the illustration-only color variables (`--illo-*`) in `
 
 Extends D-033. A draft (`TODO(feevol) draft: …`) may word a headline, a principle, a practice or a working habit in the first person, because that is the copy the spec asks agents to draft and it stays hidden in production until Feevol approves it. A draft may not introduce a fact that is not already in the spec, Positioning or this file: no project, number, employer, date, link or quote. When a draft leans on something unconfirmed, the Spec & QA lead sends it to Feevol with the question attached.
 
+## Sixth review round (2026-12-11)
+
+### D-048: Hero details
+
+- **The board flicker is CSS only.** The spec names the board flicker as one of five client islands. FI-020 does it with DotMatrix's CSS animation and ships no JavaScript for it. Accepted, as with D-038: the behaviour is met with less client code.
+- **The intro seam.** While the intro plays, `<html>` carries `data-intro="playing"` (`components/intro/intro-state.ts`). The board's animations are paused under that attribute and run when it is removed. FI-023 sets and removes it.
+- **The `<h1>` wraps the two name rows.** It still reads "Feevol Into" as visually hidden text and nothing else. Wrapping the rows gives the heading a visible box, so the focus ring shows when the runway or the Skip intro button moves focus to it.
+
+### D-049: The dotted portrait is committed, and the build checks it
+
+The spec says `scripts/dotify-portrait.ts` creates the dotted image "at build time". FI-022 generates `public/dots/IMG-01.svg` with a one-off command and commits it next to the photo. The SVG records the hash of its source photo, and the build fails, naming the command, when IMG-01 exists without its SVG or with the SVG of an older photo. Accepted: the spec's purpose (no runtime canvas, no client JavaScript) is met, and a photo can never ship un-dotted or stale. IMG-01 is therefore the one photo that is not "drop the file in": the FI-060 steps include `node scripts/dotify-portrait.ts`.
+
+Code that a page imports must not make Turbopack trace the whole project: file-system paths are built from literals it can scope.
+
+### D-050: Trees with async Server Components are tested with `renderServer`
+
+`PhotoSlot` is an async Server Component, and synchronous test renderers cannot render it. One approach for everyone:
+
+- `tests/unit/helpers/render-server.ts` (Dev B) renders a tree the way the build prerenders it. It is the shared helper for any test whose tree contains a `PhotoSlot`. It lands with the first of Dev B's pull requests to merge.
+- Dev C moves `tests/unit/shell/page-shell.test.tsx` to it.
+- A `<Suspense>` boundary added only so a synchronous test can render (Hero, Flight Log, About) is accepted until then. After the shell test moves, each section's owner removes it. Sections do not add new ones for this reason.
+
+### D-051: One text measure, as a named utility
+
+`SectionHeader`'s `intro` prop sets `max-w-[60ch]`, and the shell test rejects any `max-w-[` on the home page (the guard for D-026). The guard stays as it is. The Design Engineer adds a named utility for the reading measure to `styles/globals.css` and uses it in `SectionHeader`. Sections then pass their intro line through the `intro` prop; a section that rendered the line itself to get past the test (Flight Log) moves back to the prop. Nobody writes a literal measure.
+
+### D-052: Interface wording in the Flight Log and the case study pages
+
+Accepted. None of it states anything about Feevol.
+
+- Flight Log `<h2>`: "Selected work".
+- Case study buttons: "Open the live demo", "View the code". Bottom links: "Previous project", "Next project", in a `<nav>` named "More case studies". "Gallery". The flight data strip's accessible name: "Flight data".
+- The plain word beside each case study section: Mission "The problem", Blueprint "Design", Systems map "Systems", Engine "Build", Landing "Outcome". They also form the runway labels (`BLUEPRINT / Design`).
+
+### D-053: Spacing inside a case study page
+
+Extends D-026. `section-y` is the rhythm of the home page's six sections. The sections inside a case study page may use a tighter rhythm with a hairline between them, because five sections at full spacing leave the page mostly empty. That rhythm is also defined once: the Design Engineer adds a named utility to `styles/globals.css` with the values they choose, and the case study components use it in place of literal padding classes.
+
+### D-054: Case study facts are checked against the code
+
+Extends D-039. For the three case studies drafted from public repos:
+
+- A sentence that renders in production must hold against the code at the commit that was read, not only against a README, a planning document or Positioning. Where they differ, the page says what the code does, or the sentence is marked `TODO(feevol)`.
+- A frontmatter value the spec gives (Frizko's `mission`, `stack`, `status`) stays as the spec has it, even where the repo differs, and the difference goes to Feevol.
+- A link the public repo itself publishes (its homepage field) is a fact read from the repo and may be used as `demo`.
+- What teammates built is described only as far as the commit history shows, without names.
+
