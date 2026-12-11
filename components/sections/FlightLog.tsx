@@ -5,6 +5,7 @@ import { site } from "@/content/site";
 import { getFlightLogProjects } from "@/lib/content";
 
 import { FlightLogCard } from "./FlightLogCard";
+import { FlightLogMoreProjects } from "./FlightLogMoreProjects";
 
 /**
  * Flight Log / Work (FI-030): the project cards, one per file in `content/projects/` with
@@ -13,6 +14,7 @@ import { FlightLogCard } from "./FlightLogCard";
  *
  * The first card is featured at full width. The rest sit two to a row from `md` up and
  * in one column below. The community case study (`section: about`) is not listed here.
+ * The short "More projects" list sits under the grid.
  */
 export function FlightLog() {
   const section = site.sections.work;
@@ -35,6 +37,7 @@ export function FlightLog() {
           <FlightLogCard key={project.slug} project={project} featured={index === 0} />
         ))}
       </ul>
+      <FlightLogMoreProjects />
     </Section>
   );
 }
