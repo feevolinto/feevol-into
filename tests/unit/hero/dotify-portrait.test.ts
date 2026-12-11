@@ -47,7 +47,7 @@ describe("dotGrid", () => {
   });
 
   it("maps white to the brightest level, black to unlit and grey in between", async () => {
-    const grid = await dotGrid(await syntheticPhoto(), { cols: 40 });
+    const grid = await dotGrid(await syntheticPhoto(), { cols: 40, knockout: false });
     expect(cell(grid, 5, 10)).toBe(grid.levels);
     expect(cell(grid, 35, 10)).toBe(0);
     const grey = cell(grid, 20, 47) ?? -1;
@@ -56,15 +56,15 @@ describe("dotGrid", () => {
   });
 
   it("inverts on request", async () => {
-    const grid = await dotGrid(await syntheticPhoto(), { cols: 40, invert: true });
+    const grid = await dotGrid(await syntheticPhoto(), { cols: 40, invert: true, knockout: false });
     expect(cell(grid, 5, 10)).toBe(0);
     expect(cell(grid, 35, 10)).toBe(grid.levels);
   });
 
   it("darkens the mid-tones with a gamma above 1", async () => {
     const photo = await syntheticPhoto();
-    const plain = await dotGrid(photo, { cols: 40 });
-    const dark = await dotGrid(photo, { cols: 40, gamma: 2.2 });
+    const plain = await dotGrid(photo, { cols: 40, gamma: 1, knockout: false });
+    const dark = await dotGrid(photo, { cols: 40, gamma: 2.2, knockout: false });
     expect(cell(dark, 20, 47)).toBeLessThan(cell(plain, 20, 47) ?? 0);
   });
 
@@ -78,10 +78,77 @@ describe("dotGrid", () => {
   });
 });
 
+/**
+ * A drawn stand-in for a portrait on a plain light backdrop: a light ground (with a
+ * little unevenness), a mid-grey block in the middle, a dark cap on top of it, and
+ * inside the block a patch exactly as light as the backdrop. Shapes only.
+ */
+function standIn(width = 400, height = 500): Promise<Buffer> {
+  const pixels = Buffer.alloc(width * height * 3);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      let value = 232 + Math.round(8 * (x / width)); // backdrop, slightly uneven
+      const inBlock = x >= 100 && x < 300 && y >= 150 && y < 500;
+      if (inBlock) value = y < 220 ? 30 : 150;
+      if (x >= 180 && x < 220 && y >= 300 && y < 340) value = 236; // enclosed light patch
+      pixels.fill(value, (y * width + x) * 3, (y * width + x) * 3 + 3);
+    }
+  }
+  return sharp(pixels, { raw: { width, height, channels: 3 } })
+    .png()
+    .toBuffer();
+}
+
+describe("background knock-out", () => {
+  it("is on by default and unlights the plain backdrop, edge to subject", async () => {
+    const grid = await dotGrid(await standIn(), { cols: 40 });
+    for (const [x, y] of [
+      [0, 0],
+      [39, 0],
+      [2, 25],
+      [37, 40],
+      [20, 5],
+    ] as const) {
+      expect(cell(grid, x, y), `backdrop cell ${x},${y}`).toBe(0);
+    }
+  });
+
+  it("keeps the subject and stretches its contrast: mid-grey becomes bright, dark stays dark", async () => {
+    const grid = await dotGrid(await standIn(), { cols: 40 });
+    expect(cell(grid, 20, 40)).toBeGreaterThanOrEqual(grid.levels - 3);
+    expect(cell(grid, 20, 40)).toBeGreaterThan(cell(grid, 20, 18) ?? 99);
+    expect(cell(grid, 20, 18)).toBe(0);
+  });
+
+  it("keeps a backdrop-coloured patch that the backdrop cannot reach", async () => {
+    const grid = await dotGrid(await standIn(), { cols: 40 });
+    expect(cell(grid, 20, 32)).toBe(grid.levels);
+  });
+
+  it("lights the whole backdrop when it is turned off", async () => {
+    const grid = await dotGrid(await standIn(), { cols: 40, knockout: false });
+    expect(cell(grid, 0, 0)).toBeGreaterThanOrEqual(grid.levels - 1);
+    expect(cell(grid, 37, 40)).toBeGreaterThanOrEqual(grid.levels - 1);
+  });
+
+  it("draws far fewer dots than the full field", async () => {
+    const photo = await standIn();
+    const knocked = countDots(await dotifyPortrait(photo));
+    const full = countDots(await dotifyPortrait(photo, { knockout: false }));
+    expect(knocked).toBeLessThan(full / 2);
+  });
+
+  it("uses a gamma of 1.2 by default", async () => {
+    const photo = await standIn();
+    expect(await dotifyPortrait(photo)).toBe(await dotifyPortrait(photo, { gamma: 1.2 }));
+    expect(await dotifyPortrait(photo)).not.toBe(await dotifyPortrait(photo, { gamma: 2.4 }));
+  });
+});
+
 describe("gridToSvg and dotifyPortrait", () => {
   it("draws one dot per lit cell and none for unlit cells", async () => {
     const photo = await syntheticPhoto();
-    const grid = await dotGrid(photo, { cols: 40 });
+    const grid = await dotGrid(photo, { cols: 40, knockout: false });
     const lit = grid.cells.filter((level) => level > 0).length;
     expect(lit).toBeGreaterThan(0);
     expect(lit).toBeLessThan(grid.cells.length);
@@ -89,7 +156,7 @@ describe("gridToSvg and dotifyPortrait", () => {
   });
 
   it("draws brighter levels as larger, more opaque dots, white only", async () => {
-    const svg = await dotifyPortrait(await syntheticPhoto(), { cols: 40 });
+    const svg = await dotifyPortrait(await syntheticPhoto(), { cols: 40, knockout: false });
     const levels = Array.from(
       svg.matchAll(/<path stroke-width="([\d.]+)" stroke-opacity="([\d.]+)"/g),
       (match) => [Number(match[1]), Number(match[2])] as const,
@@ -125,7 +192,7 @@ describe("gridToSvg and dotifyPortrait", () => {
     const photo = await sharp(noise, { raw: { width: 400, height: 500, channels: 3 } })
       .png()
       .toBuffer();
-    expect((await dotifyPortrait(photo)).length).toBeLessThan(150 * 1024);
+    expect((await dotifyPortrait(photo, { knockout: false })).length).toBeLessThan(150 * 1024);
   });
 });
 

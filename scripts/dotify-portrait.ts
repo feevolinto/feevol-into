@@ -1,5 +1,5 @@
 /**
- * node scripts/dotify-portrait.ts [--check]
+ * node scripts/dotify-portrait.ts [--check] [--cols 96] [--gamma 1.2] [--invert] [--no-knockout]
  *
  * Turns the hero portrait (public/images/IMG-01.*) into a field of fine white dots,
  * the way a monochrome departure board would show a photo, and writes it to
@@ -19,17 +19,24 @@
  *   The hero then shows the PhotoSlot placeholder in a box of the same size.
  *
  * How the dots are made
- * - The photo is cropped to 4:5, reduced to one grey value per dot (96 x 120 dots by
- *   default) and its contrast is stretched to the full range.
- * - Each value becomes one of `LEVELS` dot sizes: brighter means a larger and more
- *   opaque dot, and the darkest level draws nothing. The dots are white on a
- *   transparent ground; the component puts the dark board behind them.
+ * - The photo is cropped to 4:5 and reduced to one grey value per dot (96 x 120 dots
+ *   by default).
+ * - Background knock-out (on by default). IMG-01 is asked for on a plain light
+ *   background, which would light every dot around the person. The backdrop's
+ *   brightness is read from the cells on the border; every cell that is within
+ *   `KNOCKOUT_TOLERANCE` of it and connected to the border through such cells goes
+ *   unlit. A patch of the same brightness inside the subject is not connected, so it
+ *   stays. One more ring of cells, the blended outline of the subject, goes with it.
+ * - The contrast of what is left is stretched to the full range, so skin becomes the
+ *   bright dots and hair stays dark. Each value then becomes one of `LEVELS` dot
+ *   sizes: brighter means a larger and more opaque dot, and the darkest level draws
+ *   nothing. The dots are white on a transparent ground; the component puts the dark
+ *   board behind them.
  * - Each level is a single <path> of zero-length round-capped lines (the DotMatrix
- *   trick), so 11,520 dots are a handful of elements.
+ *   trick), so thousands of dots are a handful of elements.
  *
- * Looks are the Design Engineer's to tune (D-017): `cols`, `gamma`, `invert` and the
- * constants below. `invert` is there because IMG-01 is asked for on a plain light
- * background, which lights up every background dot; inverted, the background goes dark.
+ * Looks are the Design Engineer's to tune (D-017). Options: `--cols 96`,
+ * `--gamma 1.2`, `--invert`, `--no-knockout`, and the constants below.
  *
  * Node runs this file directly, so it uses only erasable TypeScript and no path alias.
  * It is also imported by components/sections/HeroDotPortrait.tsx; the command-line
@@ -63,15 +70,21 @@ const DOT_COLOR = "white";
 /** Pixels per dot cell in the SVG's own size (it scales to any size on the page). */
 const CELL_SIZE = 10;
 
+/** How close to the border's brightness a cell must be to count as backdrop (0 to 1). */
+const KNOCKOUT_TOLERANCE = 0.08;
+const DEFAULT_GAMMA = 1.2;
+
 const HASH_ATTRIBUTE = "data-source-sha256";
 
 export interface DotifyOptions {
   /** Dot columns (default 96). Must be a multiple of 4 so the rows come out whole. */
   cols?: number;
-  /** Above 1 darkens the mid-tones, below 1 lightens them (default 1). */
+  /** Above 1 darkens the mid-tones, below 1 lightens them (default 1.2). */
   gamma?: number;
-  /** Light areas of the photo become dark and dark areas light (default false). */
+  /** Light areas of the subject become dark and dark areas light (default false). */
   invert?: boolean;
+  /** Unlight the plain backdrop around the subject (default true). */
+  knockout?: boolean;
 }
 
 export interface DotPortraitGrid {
@@ -91,10 +104,60 @@ export function recordedSourceHash(svg: string): string | null {
   return new RegExp(`${HASH_ATTRIBUTE}="([0-9a-f]{64})"`).exec(svg)?.[1] ?? null;
 }
 
+/**
+ * Marks the backdrop: every cell close to the border's median brightness that can be
+ * reached from the border through such cells (a flood fill, four neighbours).
+ */
+function backdropCells(grey: Uint8Array, cols: number, rows: number): Uint8Array {
+  const border: number[] = [];
+  for (let x = 0; x < cols; x += 1) border.push(x, (rows - 1) * cols + x);
+  for (let y = 1; y < rows - 1; y += 1) border.push(y * cols, y * cols + cols - 1);
+
+  const values = border.map((i) => grey[i] ?? 0).sort((a, b) => a - b);
+  const backdrop = values[Math.floor(values.length / 2)] ?? 0;
+  const isBackdrop = (i: number) => Math.abs((grey[i] ?? 0) - backdrop) <= KNOCKOUT_TOLERANCE * 255;
+
+  const marked = new Uint8Array(cols * rows);
+  const queue = border.filter(isBackdrop);
+  for (const i of queue) marked[i] = 1;
+  while (queue.length > 0) {
+    const i = queue.pop() ?? 0;
+    const x = i % cols;
+    const neighbours = [i - cols, i + cols, x > 0 ? i - 1 : -1, x < cols - 1 ? i + 1 : -1];
+    for (const next of neighbours) {
+      if (next < 0 || next >= marked.length || marked[next] === 1 || !isBackdrop(next)) continue;
+      marked[next] = 1;
+      queue.push(next);
+    }
+  }
+
+  // The cells on the subject's outline are a blend of subject and backdrop: too far
+  // from the backdrop to be filled, yet brighter than the subject. Left in, they draw
+  // a bright rim and take the top of the contrast range. Take one ring of them too.
+  const fringe: number[] = [];
+  for (let i = 0; i < marked.length; i += 1) {
+    if (marked[i] === 1) continue;
+    const x = i % cols;
+    const touches =
+      marked[i - cols] === 1 ||
+      marked[i + cols] === 1 ||
+      (x > 0 && marked[i - 1] === 1) ||
+      (x < cols - 1 && marked[i + 1] === 1);
+    if (touches) fringe.push(i);
+  }
+  for (const i of fringe) marked[i] = 1;
+  return marked;
+}
+
 /** Reduces a photo to one brightness level per dot. */
 export async function dotGrid(
   photo: Uint8Array,
-  { cols = DEFAULT_COLS, gamma = 1, invert = false }: DotifyOptions = {},
+  {
+    cols = DEFAULT_COLS,
+    gamma = DEFAULT_GAMMA,
+    invert = false,
+    knockout = true,
+  }: DotifyOptions = {},
 ): Promise<DotPortraitGrid> {
   if (!Number.isInteger(cols) || cols < 4 || cols % 4 !== 0) {
     throw new Error(`cols must be a positive multiple of 4, got ${cols}`);
@@ -105,13 +168,25 @@ export async function dotGrid(
     .flatten({ background: "white" })
     .resize(cols, rows, { fit: "cover" })
     .greyscale()
-    .normalise()
     .raw()
     .toBuffer();
 
+  const backdrop = knockout ? backdropCells(grey, cols, rows) : new Uint8Array(cols * rows);
+
+  // Stretch the contrast of the cells that are left to the full range.
+  let darkest = 255;
+  let brightest = 0;
+  for (let i = 0; i < backdrop.length; i += 1) {
+    if (backdrop[i] === 1) continue;
+    darkest = Math.min(darkest, grey[i] ?? 0);
+    brightest = Math.max(brightest, grey[i] ?? 0);
+  }
+  const range = Math.max(brightest - darkest, 1);
+
   const cells = new Uint8Array(cols * rows);
   for (let i = 0; i < cells.length; i += 1) {
-    const value = ((grey[i] ?? 0) / 255) ** gamma;
+    if (backdrop[i] === 1) continue; // unlit
+    const value = (((grey[i] ?? 0) - darkest) / range) ** gamma;
     cells[i] = Math.round((invert ? 1 - value : value) * LEVELS);
   }
   return { cols, rows, cells, levels: LEVELS };
@@ -171,18 +246,24 @@ export type DotPortraitState =
   /** There is a photo but the SVG is missing or was made from another photo. */
   | { state: "stale"; photo: string; problem: string };
 
+// The paths below are built from `root`, so the bundler cannot tell which files they
+// touch. `turbopackIgnore` tells it not to trace them: they are only read while the
+// page is prerendered, never by the deployed server.
 const PHOTO_FILE = new RegExp(`^${PORTRAIT_ID}\\.(jpe?g|png|webp|avif)$`, "i");
 
 function paths(root: string) {
   return {
-    photoDir: join(root, "public", "images"),
-    svg: join(root, "public", "dots", `${PORTRAIT_ID}.svg`),
+    photoDir: join(/* turbopackIgnore: true */ root, "public", "images"),
+    svg: join(/* turbopackIgnore: true */ root, "public", "dots", `${PORTRAIT_ID}.svg`),
   };
 }
 
 function findPhoto(photoDir: string): string | null {
   try {
-    return readdirSync(photoDir).find((name) => PHOTO_FILE.test(name)) ?? null;
+    return (
+      readdirSync(/* turbopackIgnore: true */ photoDir).find((name) => PHOTO_FILE.test(name)) ??
+      null
+    );
   } catch {
     return null;
   }
@@ -193,10 +274,16 @@ export function dotPortraitState(root: string = process.cwd()): DotPortraitState
   const { photoDir, svg } = paths(root);
   const photo = findPhoto(photoDir);
   if (!photo) return { state: "none" };
-  if (!existsSync(svg)) return { state: "stale", photo, problem: "public/dots has no SVG for it" };
+  if (!existsSync(/* turbopackIgnore: true */ svg))
+    return { state: "stale", photo, problem: "public/dots has no SVG for it" };
 
-  const text = readFileSync(svg, "utf8");
-  if (recordedSourceHash(text) !== sourceHash(readFileSync(join(photoDir, photo)))) {
+  const text = readFileSync(/* turbopackIgnore: true */ svg, "utf8");
+  if (
+    recordedSourceHash(text) !==
+    sourceHash(
+      readFileSync(/* turbopackIgnore: true */ join(/* turbopackIgnore: true */ photoDir, photo)),
+    )
+  ) {
     return { state: "stale", photo, problem: "the SVG was made from a different photo" };
   }
   const size = /width="(\d+)" height="(\d+)"/.exec(text);
@@ -221,13 +308,18 @@ export async function writeDotPortrait(
   const { photoDir, svg } = paths(root);
   const photo = findPhoto(photoDir);
   if (!photo) {
-    const hadSvg = existsSync(svg);
-    rmSync(svg, { force: true });
+    const hadSvg = existsSync(/* turbopackIgnore: true */ svg);
+    rmSync(/* turbopackIgnore: true */ svg, { force: true });
     return `No ${PORTRAIT_ID} in public/images yet: nothing to make.${hadSvg ? " Removed the left-over SVG." : ""}`;
   }
-  const text = await dotifyPortrait(readFileSync(join(photoDir, photo)), options);
-  mkdirSync(join(root, "public", "dots"), { recursive: true });
-  writeFileSync(svg, text);
+  const text = await dotifyPortrait(
+    readFileSync(/* turbopackIgnore: true */ join(/* turbopackIgnore: true */ photoDir, photo)),
+    options,
+  );
+  mkdirSync(/* turbopackIgnore: true */ join(/* turbopackIgnore: true */ root, "public", "dots"), {
+    recursive: true,
+  });
+  writeFileSync(/* turbopackIgnore: true */ svg, text);
   return `Wrote public/dots/${PORTRAIT_ID}.svg from public/images/${photo} (${(text.length / 1024).toFixed(1)} KB).`;
 }
 
@@ -257,6 +349,7 @@ if (/dotify-portrait\.ts$/.test(process.argv[1] ?? "")) {
       cols: number("--cols"),
       gamma: number("--gamma"),
       invert: args.includes("--invert"),
+      knockout: !args.includes("--no-knockout"),
     }).then(console.log);
   }
 }
