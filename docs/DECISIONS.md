@@ -260,3 +260,31 @@ Vercel adds `X-Robots-Tag: noindex` to every preview, so Lighthouse's "page is b
 | --- | --- |
 | Site icon (`app/icon.svg`). `/favicon.ico` returns 404, which logs a console error on every page and costs Lighthouse Best Practices | Design Engineer draws an original mark; the team lead assigns the ticket |
 | `images.formats` with AVIF and WebP in `next.config.ts` | DevOps, small follow-up |
+
+## Fifth review round (2026-12-11)
+
+### D-044: The systems map shows as text on narrow screens
+
+The spec asks for a flat SVG diagram with a text list fallback for screen readers, and for every page to work at 320px. A three-column diagram scaled to a phone would put its text at about 5px. FI-032 therefore shows one of two views of the same content, chosen by the width of the map's own container: the diagram at 672px and wider, and below that the text version (a list of the parts with their kinds, then a list of the connections). The text version is always in the page and is the screen reader fallback. Accepted: nothing is lost on a phone and nothing scrolls sideways.
+
+- Three columns is the limit, and a fourth fails the build. Accepted for the same reason.
+- `caption` and `todo` are accepted additions to the props the spec lists. `todo` is how a whole map is marked unconfirmed (D-039).
+- Whether phones should also get a compact diagram is the Design Engineer's call in the design review or in FI-050. It does not block FI-032.
+
+### D-045: The role row is a tab stop
+
+The spec says the RoleRotator pauses on focus, so the row must be able to take focus. It is a labelled group (`site.hero.rolesLabel`) in the tab order, with the standard focus ring (D-028). Accepted.
+
+- A touch does not count as hover, because a touch never leaves. A tap focuses the row and holds it until the next tap elsewhere.
+- The row is as wide as the longest text once short forms are applied (29 characters), so the long role always shows its short form (D-012) and the row never changes size. Screen readers still get the full role.
+
+### D-046: At 3.2× the cabin window's view must cover the screen
+
+The intro's first beat is "the skyline fills the screen" and its second scales the camera from 3.2× to 1×. Read together: with `CabinWindow` scaled 3.2× about its centre, nothing but the view through the pane may be visible, at every viewport from 320px wide up, in portrait and landscape. The pane is a pill, so its rounded ends count. The Design Engineer sizes the pane to meet this (FI-015) and a unit test holds it; the spec's 3.2× stays as written.
+
+Also accepted in FI-015: the illustration-only color variables (`--illo-*`) in `styles/globals.css`, which are not Tailwind colors, and `RunwayStrip`, which the ticket does not name but the runway needs.
+
+### D-047: What draft copy may say
+
+Extends D-033. A draft (`TODO(feevol) draft: …`) may word a headline, a principle, a practice or a working habit in the first person, because that is the copy the spec asks agents to draft and it stays hidden in production until Feevol approves it. A draft may not introduce a fact that is not already in the spec, Positioning or this file: no project, number, employer, date, link or quote. When a draft leans on something unconfirmed, the Spec & QA lead sends it to Feevol with the question attached.
+
