@@ -152,8 +152,12 @@ export const site = {
 
   // ── Flight Log (Dev B) ──────────────────────────────────────────────────────────────
   flightLog: {
+    // The section's <h2>. The spec gives the labels and the intro line but no heading text.
+    heading: "Selected work",
     intro: "From blueprint to airborne.",
     cardLink: "Read case study",
+    // Placeholder label and fallback alt text of a card's cover: "Frizko cover".
+    coverLabel: "cover",
     moreProjectsHeading: "More projects",
   },
 
