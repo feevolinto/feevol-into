@@ -32,6 +32,16 @@ import styles from "./SplitFlap.module.css";
  * `data-intro="playing"`, and with reduced motion there are no flaps: the text is
  * simply there. To replay it for new text, remount with `key={text}`.
  *
+ * Changing text: pass the text the row showed before as `from`. Each tile then starts
+ * on its old character instead of a scrambled one, a tile whose character is unchanged
+ * does not move, and a tile that turns blank flips to blank like any other. Without
+ * `from`, blank tiles never flip (on first arrival the padding just sits there).
+ *
+ * Text content: the characters are drawn by CSS (`content: attr(data-char)`), not as
+ * text nodes, so the row's textContent holds only the visually hidden label. Crawlers
+ * and copy-paste see "Feevol Into", not the tiles' scrambled letters. Each tile
+ * carries its settled character in `data-char` for tests and tooling.
+ *
  * No state and no effects: it renders in Server Components and adds no JavaScript.
  */
 
@@ -47,6 +57,11 @@ export interface SplitFlapProps {
   animate?: SplitFlapAnimate;
   /** How many times each tile flips before it shows its character: 1 to 3. */
   flips?: 1 | 2 | 3;
+  /**
+   * The text this row showed before, when it changes in place (a rotating row). Each
+   * tile flips from its old character; unchanged tiles stay still; blanks flip too.
+   */
+  from?: string;
   /** Visually hidden text. Defaults to `text`; `null` renders none. */
   label?: string | null;
   className?: string;
@@ -94,25 +109,46 @@ function Half({
       className={`${styles.half} ${styles[side]} ${className}`}
       style={j === undefined ? undefined : ({ "--j": j } as CSSProperties)}
     >
-      <span className={styles.char}>{char}</span>
+      {/* Drawn by CSS from the attribute, so the letter is not a text node. */}
+      <span className={styles.char} data-char={char} />
     </span>
   );
 }
 
+/** The characters a tile shows on its way from `previous` to `target`, both included. */
+export function changeSequence(
+  previous: GlyphChar,
+  target: GlyphChar,
+  index: number,
+  flips: number,
+): GlyphChar[] {
+  if (previous === target) return [];
+  // The old character, then (for more than one flip) scrambled ones, then the new one.
+  const between = flapSequence(target, index, flips - 1).filter((char) => char !== previous);
+  return [previous, ...(between as GlyphChar[]), target];
+}
+
 function Tile({
   char,
+  previous,
   index,
   animate,
   flips,
 }: {
   char: GlyphChar;
+  /** The tile's character before a change, or undefined on first arrival. */
+  previous: GlyphChar | undefined;
   index: number;
   animate: boolean;
   flips: number;
 }) {
   const blank = char === " ";
-  // Scrambled characters first, the tile's own character last.
-  const sequence = animate && !blank ? [...flapSequence(char, index, flips), char] : [];
+  // Scrambled characters (or the old one) first, the tile's own character last.
+  let sequence: string[] = [];
+  if (animate && previous !== undefined) sequence = changeSequence(previous, char, index, flips);
+  else if (animate && !blank) sequence = [...flapSequence(char, index, flips), char];
+  // A blank shows as an empty half.
+  sequence = sequence.map((c) => (c === " " ? "" : c));
   const flip = `${styles.flip}`;
 
   return (
@@ -120,6 +156,7 @@ function Tile({
       className={styles.tile}
       style={{ "--i": index } as CSSProperties}
       data-flap={blank ? "blank" : "char"}
+      data-char={blank ? "" : char}
     >
       <Half char={blank ? "" : char} side="top" />
       <Half char={blank ? "" : char} side="bottom" />
@@ -158,10 +195,12 @@ export function SplitFlap({
   animate = "flip",
   flips = 2,
   label,
+  from,
   className,
 }: SplitFlapProps) {
   const chars = toGlyphText(text);
-  const columns = Math.max(chars.length, cols ?? 0, 1);
+  const before = from === undefined ? undefined : toGlyphText(from);
+  const columns = Math.max(chars.length, before?.length ?? 0, cols ?? 0, 1);
   const tiles: GlyphChar[] = [...chars, ...Array<GlyphChar>(columns - chars.length).fill(" ")];
   const hiddenText = label === undefined ? text : label;
 
@@ -173,7 +212,14 @@ export function SplitFlap({
     >
       <span className={`${styles.row} ${COLOR_CLASS[color]}`} aria-hidden="true">
         {tiles.map((char, index) => (
-          <Tile key={index} char={char} index={index} animate={animate === "flip"} flips={flips} />
+          <Tile
+            key={index}
+            char={char}
+            previous={before === undefined ? undefined : (before[index] ?? " ")}
+            index={index}
+            animate={animate === "flip"}
+            flips={flips}
+          />
         ))}
       </span>
       {hiddenText === null ? null : <span className="visually-hidden">{hiddenText}</span>}
