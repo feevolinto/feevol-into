@@ -1,4 +1,6 @@
-import { render } from "@testing-library/react";
+// @vitest-environment node
+import { within } from "@testing-library/dom";
+import { JSDOM } from "jsdom";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -13,6 +15,8 @@ import { Hero } from "@/components/sections/Hero";
 import { Horizon } from "@/components/sections/Horizon";
 import { MAIN_ID, sectionHeadingId } from "@/components/layout/section-contract";
 import { site } from "@/content/site";
+
+import { renderServer } from "../helpers/render-server";
 
 // The table under "Section specs" in docs/SPEC.md, written out on purpose: the test
 // must fail if site.sections drifts from the spec.
@@ -46,25 +50,37 @@ const spec = [
 // next/font needs the Next.js compiler, so the fonts module is replaced in unit tests.
 vi.mock("@/styles/fonts", () => ({ fontVariables: "font-sans-var font-mono-var" }));
 
-// PhotoSlot is an async Server Component, which a synchronous test render cannot resolve.
-vi.mock("@/components/ui/PhotoSlot", () => ({
-  PhotoSlot: ({ id }: { id: string }) => <div data-photo-slot={id} />,
+// The sections render through the real PhotoSlot (an async Server Component, so the trees
+// go through `renderServer`, D-050). No photo files: every slot is its placeholder.
+vi.mock("@/lib/photo-files", () => ({
+  listPhotoFiles: vi.fn(() => []),
+  photoBlurDataURL: vi.fn(async () => undefined),
 }));
 
 const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])";
 
-function renderLayout(): Document {
-  const html = renderToStaticMarkup(
+const PAGE_SLOT = "data-page-slot";
+
+/**
+ * The root layout around the home page, as one document. The layout itself is synchronous
+ * and renders as a whole document (`<html>`, `<head>`); the page holds async Server
+ * Components and goes through `renderServer`. Its markup then takes the slot's place.
+ */
+async function renderLayout(): Promise<Document> {
+  const layout = renderToStaticMarkup(
     <RootLayout>
-      <HomePage />
+      <div {...{ [PAGE_SLOT]: "" }} />
     </RootLayout>,
   );
-  return new DOMParser().parseFromString(html, "text/html");
+  const doc = new JSDOM(`<!doctype html>${layout}`).window.document;
+  const page = await renderServer(<HomePage />);
+  doc.querySelector(`[${PAGE_SLOT}]`)?.replaceWith(...page.childNodes);
+  return doc;
 }
 
 describe("section stubs", () => {
-  it.each(spec)("$name has the spec's anchor id and runway label on its root", (row) => {
-    const { container } = render(<row.Component />);
+  it.each(spec)("$name has the spec's anchor id and runway label on its root", async (row) => {
+    const container = await renderServer(<row.Component />);
     const root = container.firstElementChild;
 
     expect(container.childElementCount).toBe(1);
@@ -73,8 +89,8 @@ describe("section stubs", () => {
     expect(root).toHaveAttribute("data-runway-label", row.label);
   });
 
-  it.each(spec)("$name has a heading that can receive programmatic focus", (row) => {
-    const { container } = render(<row.Component />);
+  it.each(spec)("$name has a heading that can receive programmatic focus", async (row) => {
+    const container = await renderServer(<row.Component />);
     const heading = container.querySelector<HTMLElement>(`#${sectionHeadingId(row.id)}`);
 
     expect(heading?.tagName).toBe(row.heading);
@@ -83,7 +99,7 @@ describe("section stubs", () => {
     expect(container.firstElementChild).toHaveAttribute("aria-labelledby", heading?.id);
 
     heading?.focus();
-    expect(document.activeElement).toBe(heading);
+    expect(container.ownerDocument.activeElement).toBe(heading);
   });
 });
 
@@ -100,35 +116,34 @@ describe("site.sections", () => {
 });
 
 describe("home page", () => {
-  it("renders the six sections in the spec's order", () => {
-    const { container } = render(<HomePage />);
+  it("renders the six sections in the spec's order", async () => {
+    const container = await renderServer(<HomePage />);
     const rendered = [...container.querySelectorAll("section")].map((section) => section.id);
 
     expect(rendered).toEqual(["home", "work", "engine", "blueprint", "about", "horizon"]);
   });
 
-  it("has exactly one h1", () => {
-    const { container } = render(<HomePage />);
+  it("has exactly one h1", async () => {
+    const container = await renderServer(<HomePage />);
     expect(container.querySelectorAll("h1")).toHaveLength(1);
   });
 });
 
 describe("root layout", () => {
-  // The layout is parsed into a detached document, which jest-dom matchers reject,
-  // so these tests read attributes directly.
-  it("sets the document language", () => {
-    expect(renderLayout().documentElement.getAttribute("lang")).toBe("en");
+  // These tests read attributes directly rather than through jest-dom matchers.
+  it("sets the document language", async () => {
+    expect((await renderLayout()).documentElement.getAttribute("lang")).toBe("en");
   });
 
-  it("puts the font variables on <html> and no classes on <body>", () => {
-    const doc = renderLayout();
+  it("puts the font variables on <html> and no classes on <body>", async () => {
+    const doc = await renderLayout();
 
     expect(doc.documentElement.getAttribute("class")).toBe("font-sans-var font-mono-var");
     expect(doc.body.hasAttribute("class")).toBe(false);
   });
 
-  it("applies the shared spacing utilities and no literal spacing values", () => {
-    const doc = renderLayout();
+  it("applies the shared spacing utilities and no literal spacing values", async () => {
+    const doc = await renderLayout();
     const section = doc.querySelector("section");
 
     expect(section?.classList.contains("section-y")).toBe(true);
@@ -136,8 +151,8 @@ describe("root layout", () => {
     expect(doc.body.innerHTML).not.toMatch(/max-w-\[|pl-\[|py-20|py-32/);
   });
 
-  it("puts the skip link first among focusable elements, pointing at main", () => {
-    const doc = renderLayout();
+  it("puts the skip link first among focusable elements, pointing at main", async () => {
+    const doc = await renderLayout();
     const first = doc.body.querySelector(FOCUSABLE);
 
     expect(first?.tagName).toBe("A");
@@ -145,8 +160,8 @@ describe("root layout", () => {
     expect(first?.getAttribute("href")).toBe(`#${MAIN_ID}`);
   });
 
-  it("has one main landmark that the skip link can move focus to, holding the sections", () => {
-    const doc = renderLayout();
+  it("has one main landmark that the skip link can move focus to, holding the sections", async () => {
+    const doc = await renderLayout();
     const mains = doc.querySelectorAll("main");
     const main = doc.getElementById(MAIN_ID);
 
@@ -156,8 +171,8 @@ describe("root layout", () => {
     expect(main?.querySelectorAll(":scope > section")).toHaveLength(6);
   });
 
-  it("mounts the theme script in <head>, the header before main and the footer after it", () => {
-    const doc = renderLayout();
+  it("mounts the theme script in <head>, the header before main and the footer after it", async () => {
+    const doc = await renderLayout();
     const body = [...doc.body.children].map((element) => element.tagName);
 
     expect(doc.head.querySelector("script")?.textContent).toContain("data-theme");
@@ -174,8 +189,8 @@ describe("root layout", () => {
 });
 
 describe("not-found page", () => {
-  it("renders its copy from content with a link home", () => {
-    const { getByRole } = render(<NotFound />);
+  it("renders its copy from content with a link home", async () => {
+    const { getByRole } = within(await renderServer(<NotFound />));
 
     expect(getByRole("heading", { level: 1 })).toHaveTextContent(site.notFound.title);
     expect(getByRole("link", { name: site.notFound.homeLink })).toHaveAttribute("href", "/");
