@@ -5,7 +5,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { caseStudyComponents } from "@/components/case-study/mdx-components";
 import { SystemsMap } from "@/components/case-study/SystemsMap";
 import {
+  COLUMN_GAP,
+  EDGE_LABEL_OFFSET,
   NODE_WIDTH,
+  SHADOW_OFFSET,
   layoutSystemsMap,
   nodeShapePath,
   validateSystemsMap,
@@ -82,21 +85,112 @@ describe("validateSystemsMap", () => {
     expect(problems(nodes, [{ from: "app", to: "app" }])).toContain("connects a node to itself");
     expect(problems(nodes, undefined)).toContain("`edges` must be a list");
   });
+
+  it("rejects a node label that needs more than three lines", () => {
+    const message = problems(
+      [
+        {
+          id: "a",
+          label: "Community members and student volunteers across Mindanao campuses",
+          kind: "person",
+          x: 0,
+          y: 0,
+        },
+      ],
+      [],
+    );
+    expect(message).toContain('node "a"');
+    expect(message).toContain("needs 4 lines of 18 characters; 3 is the limit");
+  });
+
+  it("rejects a node label with a word over 18 characters", () => {
+    const message = problems(
+      [{ id: "b", label: "Supercalifragilisticexpialidocious", kind: "service", x: 0, y: 0 }],
+      [],
+    );
+    expect(message).toContain("has a word over 18 characters");
+  });
+
+  it("accepts a node label that just fits three lines of 18 characters", () => {
+    const label = "AWS Student Builder Group - UPMin";
+    expect(problems([{ id: "a", label, kind: "service", x: 0, y: 0 }], [])).toBe("");
+    expect(wrapLabel(label, 18)).toHaveLength(3);
+  });
+
+  it("rejects an edge label that does not fit two lines of 16 characters", () => {
+    expect(
+      problems(nodes, [
+        { from: "buyer", to: "app", label: "searches for cold storage near the port" },
+      ]),
+    ).toContain("2 is the limit");
+    expect(
+      problems(nodes, [{ from: "buyer", to: "app", label: "internationalisation" }]),
+    ).toContain("has a word over 16 characters");
+  });
+
+  it("rejects two edges with the same ends, but not a two-way pair", () => {
+    const message = problems(nodes, [
+      { from: "buyer", to: "app", label: "searches" },
+      { from: "buyer", to: "app", label: "books" },
+    ]);
+    expect(message).toContain("edge 2 (buyer → app) is listed twice");
+    expect(
+      problems(nodes, [
+        { from: "app", to: "agent" },
+        { from: "agent", to: "app" },
+      ]),
+    ).toBe("");
+  });
+
+  it("rejects an arrow that runs through a third box", () => {
+    const message = problems(
+      [
+        { id: "a", label: "Web app", kind: "app", x: 0, y: 2 },
+        { id: "b", label: "API", kind: "service", x: 2, y: 0 },
+        { id: "c", label: "DB", kind: "data", x: 1, y: 1 },
+      ],
+      [{ from: "a", to: "b", label: "through centre" }],
+    );
+    expect(message).toContain('edge 1 (a → b) runs through node "c"');
+  });
+
+  it("rejects two boxes in the same place", () => {
+    const message = problems(
+      [
+        { id: "a", label: "A", kind: "app", x: 0, y: 0 },
+        { id: "b", label: "B", kind: "app", x: 0.25, y: 0 },
+      ],
+      [],
+    );
+    expect(message).toContain('node "b" overlaps node "a"');
+  });
+
+  it("rejects a label with no free place beside its arrow", () => {
+    // Boxes half a row apart in one column leave no room between or beside them.
+    const message = problems(
+      [
+        { id: "a", label: "A", kind: "app", x: 0, y: 0 },
+        { id: "b", label: "B", kind: "app", x: 0, y: 0.5 },
+      ],
+      [{ from: "a", to: "b", label: "a long label here" }],
+    );
+    expect(message).toMatch(/overlaps|no free place/);
+  });
 });
 
 describe("wrapLabel", () => {
   it("keeps a short label on one line and wraps a long one at word breaks", () => {
-    expect(wrapLabel("Buyer", 18, 3)).toEqual(["Buyer"]);
-    expect(wrapLabel("Mobile app with a long name", 18, 3)).toEqual([
+    expect(wrapLabel("Buyer", 18)).toEqual(["Buyer"]);
+    expect(wrapLabel("Mobile app with a long name", 18)).toEqual([
       "Mobile app with a",
       "long name",
     ]);
   });
 
-  it("never returns more lines than allowed and never drops a word", () => {
-    const lines = wrapLabel("one two three four five six seven eight nine ten", 8, 2);
-    expect(lines).toHaveLength(2);
+  it("never drops a word and never joins lines past the limit", () => {
+    const lines = wrapLabel("one two three four five six seven eight nine ten", 8);
     expect(lines.join(" ")).toBe("one two three four five six seven eight nine ten");
+    expect(lines.every((line) => line.length <= 8)).toBe(true);
   });
 });
 
@@ -112,16 +206,77 @@ describe("layoutSystemsMap", () => {
     expect(db!.left).toBeGreaterThan(agent!.left);
   });
 
-  it("keeps every node inside the drawing", () => {
+  it("keeps every node, its shadow and every label inside the drawing", () => {
+    const right = layout.x + layout.width;
+    const bottom = layout.y + layout.height;
     for (const node of layout.nodes) {
-      expect(node.left).toBeGreaterThanOrEqual(0);
-      expect(node.left + NODE_WIDTH).toBeLessThanOrEqual(layout.width);
-      expect(node.top + layout.nodeHeight).toBeLessThanOrEqual(layout.height);
+      expect(node.left).toBeGreaterThanOrEqual(layout.x);
+      expect(node.top).toBeGreaterThanOrEqual(layout.y);
+      expect(node.left + NODE_WIDTH + SHADOW_OFFSET).toBeLessThanOrEqual(right);
+      expect(node.top + layout.nodeHeight + SHADOW_OFFSET).toBeLessThanOrEqual(bottom);
+    }
+    for (const edge of layout.edges) {
+      expect(edge.labelCentre.x - edge.labelWidth / 2).toBeGreaterThanOrEqual(layout.x);
+      expect(edge.labelCentre.x + edge.labelWidth / 2).toBeLessThanOrEqual(right);
+      expect(edge.labelCentre.y - edge.labelHeight / 2).toBeGreaterThanOrEqual(layout.y);
+      expect(edge.labelCentre.y + edge.labelHeight / 2).toBeLessThanOrEqual(bottom);
     }
   });
 
-  it("stays within 760 units for three columns, so it is legible at 672px", () => {
-    expect(layout.width).toBeLessThanOrEqual(760);
+  it("leaves at least 200 units between the boxes of neighbouring columns", () => {
+    const [buyer, app] = layout.nodes;
+    expect(COLUMN_GAP).toBeGreaterThanOrEqual(200);
+    expect(app!.left - (buyer!.left + NODE_WIDTH)).toBe(COLUMN_GAP);
+  });
+
+  it("casts the same 8-unit hard shadow as the rest of the site", () => {
+    expect(SHADOW_OFFSET).toBe(8);
+  });
+
+  it("puts every label beside its arrow, clear of the line, the boxes and other labels", () => {
+    const rects = layout.edges
+      .filter((edge) => edge.labelLines.length > 0)
+      .map((edge) => ({
+        edge,
+        left: edge.labelCentre.x - edge.labelWidth / 2,
+        right: edge.labelCentre.x + edge.labelWidth / 2,
+        top: edge.labelCentre.y - edge.labelHeight / 2,
+        bottom: edge.labelCentre.y + edge.labelHeight / 2,
+      }));
+    for (const rect of rects) {
+      // Distance from the arrow's line to the nearest corner of the label.
+      const { start, end } = rect.edge;
+      const length = Math.hypot(end.x - start.x, end.y - start.y);
+      const distances = [
+        [rect.left, rect.top],
+        [rect.right, rect.top],
+        [rect.left, rect.bottom],
+        [rect.right, rect.bottom],
+      ].map(
+        ([x, y]) =>
+          Math.abs((end.x - start.x) * (y! - start.y) - (end.y - start.y) * (x! - start.x)) /
+          length,
+      );
+      expect(Math.min(...distances)).toBeCloseTo(EDGE_LABEL_OFFSET, 5);
+      expect(rect.edge.labelBlocked).toBe(false);
+      for (const node of layout.nodes) {
+        const apart =
+          rect.right <= node.left ||
+          rect.left >= node.left + NODE_WIDTH ||
+          rect.bottom <= node.top ||
+          rect.top >= node.top + layout.nodeHeight;
+        expect(apart).toBe(true);
+      }
+      for (const other of rects) {
+        if (other === rect) continue;
+        const apart =
+          rect.right <= other.left ||
+          rect.left >= other.right ||
+          rect.bottom <= other.top ||
+          rect.top >= other.bottom;
+        expect(apart).toBe(true);
+      }
+    }
   });
 
   it("starts and ends each arrow outside the boxes it joins", () => {
@@ -139,9 +294,15 @@ describe("layoutSystemsMap", () => {
     );
   });
 
-  it("lifts the label of a horizontal arrow off the line", () => {
+  it("lifts the label of a horizontal arrow 10 units above the line", () => {
     const edge = layout.edges[0]!;
-    expect(edge.labelCentre.y + edge.labelHeight / 2).toBeLessThan(edge.start.y);
+    expect(edge.labelCentre.y + edge.labelHeight / 2).toBe(edge.start.y - EDGE_LABEL_OFFSET);
+  });
+
+  it("stops the line at the base of the arrowhead", () => {
+    const edge = layout.edges[0]!;
+    expect(edge.lineEnd.x).toBeLessThan(edge.end.x);
+    expect(edge.end.x - edge.lineEnd.x).toBeGreaterThanOrEqual(10);
   });
 
   it("grows every box to fit the longest label", () => {
@@ -166,6 +327,17 @@ describe("<SystemsMap>", () => {
     const svg = container.querySelector("svg");
     expect(svg).toHaveAttribute("aria-hidden", "true");
     expect(svg?.querySelectorAll("line")).toHaveLength(edges.length);
+  });
+
+  it("draws mono text at 12 units or more and edge labels without a background chip", () => {
+    const { container } = render(<SystemsMap nodes={nodes} edges={edges} />);
+    const sizes = [...container.querySelectorAll("svg text")].map((text) =>
+      Number(text.getAttribute("font-size")),
+    );
+    expect(sizes.length).toBeGreaterThan(0);
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
+    expect(container.querySelectorAll("[data-edge-label]")).toHaveLength(3);
+    expect(container.querySelector("svg rect")).toBeNull();
   });
 
   it("lists every part with its kind in the text version", () => {
