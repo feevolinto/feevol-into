@@ -164,7 +164,9 @@ describe("root layout", () => {
     expect(doc.documentElement.hasAttribute("data-theme")).toBe(false);
     expect(body.indexOf("HEADER")).toBeLessThan(body.indexOf("MAIN"));
     expect(body.indexOf("MAIN")).toBeLessThan(body.indexOf("FOOTER"));
-    expect(body[0]).toBe("A");
+    // The intro overlay mounts first (D-011); the skip link is the next element.
+    expect(doc.body.firstElementChild?.hasAttribute("data-intro-overlay")).toBe(true);
+    expect(body[1]).toBe("A");
   });
 
   it("gives the page a title and description", () => {
