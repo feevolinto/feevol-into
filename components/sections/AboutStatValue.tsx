@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from "react";
  * The number on a community stat tile (FI-043). It counts up once, the first time the
  * tile scrolls into view. One of the small client pieces ruling D-014 allows.
  *
- * - The server renders the final value, so it is what shows without JavaScript.
+ * - The server renders the final value and it stays in the page until the count starts,
+ *   so it is what shows without JavaScript, in print and in a full-page capture.
  * - Screen readers always get the final value; the counting text is `aria-hidden`.
  * - With `prefers-reduced-motion: reduce` nothing counts.
  * - A tile already on screen when the page loads keeps its final value: swapping it
@@ -48,26 +49,24 @@ export function AboutStatValue({ value }: { value: string }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let frame = 0;
-    let armed = false;
+    let first = true;
 
     const observer = new IntersectionObserver((entries) => {
       const entry = entries[0];
       if (entry === undefined) return;
 
-      if (!armed) {
-        // First report: already visible means no count at all.
-        if (entry.isIntersecting) {
-          observer.disconnect();
-          return;
-        }
-        armed = true;
-        setCount(0);
+      // First report: a tile already on screen at load keeps its final value.
+      if (first) {
+        first = false;
+        if (entry.isIntersecting) observer.disconnect();
         return;
       }
       if (!entry.isIntersecting) return;
 
+      // The count starts from zero only now, as the tile's edge enters the screen.
       observer.disconnect();
       const start = performance.now();
+      setCount(0);
       const tick = (now: number) => {
         const progress = (now - start) / DURATION_MS;
         if (progress >= 1) {

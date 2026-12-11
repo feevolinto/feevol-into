@@ -133,7 +133,7 @@ describe("root layout", () => {
 
     expect(section?.classList.contains("section-y")).toBe(true);
     expect(section?.querySelector(":scope > .page-container")).not.toBeNull();
-    expect(doc.body.innerHTML).not.toMatch(/max-w-\[1200px\]|pl-\[72px\]|py-20|py-32/);
+    expect(doc.body.innerHTML).not.toMatch(/max-w-\[|pl-\[|py-20|py-32/);
   });
 
   it("puts the skip link first among focusable elements, pointing at main", () => {

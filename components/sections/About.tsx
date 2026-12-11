@@ -6,9 +6,21 @@ import { PhotoSlot } from "@/components/ui/PhotoSlot";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { site } from "@/content/site";
 import { getProjectBySlug } from "@/lib/content";
-import { copy, copyList, todoKind } from "@/lib/content/todo";
+import { copy, copyList, showTodos, todoKind } from "@/lib/content/todo";
+import { listPhotoFiles } from "@/lib/photo-files";
+import { findPhotoFile } from "@/lib/photos";
 
 import { AboutStatValue } from "./AboutStatValue";
+
+/**
+ * Splits "Nominee, Community Builder — Davao Startup Week" at the dash into the
+ * recognition and where it was given. A line without a dash is all title.
+ */
+export function splitRecognition(line: string): { title: string; detail: string | null } {
+  const [title, ...rest] = line.split(" — ");
+  if (title === undefined || rest.length === 0) return { title: line, detail: null };
+  return { title, detail: rest.join(" — ") };
+}
 
 // About: Flight Deck (FI-043). Who Feevol is beyond the work: the bio, how he thinks in
 // systems, the community numbers and photos, recognition, and the closing line.
@@ -20,6 +32,9 @@ export function About() {
   const recognition = copyList(site.recognition);
   // The link appears once the community case study file exists (FI-034), never as a 404.
   const caseStudy = getProjectBySlug(about.communityCaseStudySlug);
+  // The same rule PhotoSlot applies to an optional slot (D-030): it shows when the file
+  // exists, or as a placeholder where gaps are shown.
+  const showRecognitionPhoto = findPhotoFile("IMG-25", listPhotoFiles()) !== null || showTodos();
 
   return (
     <Section sectionKey="about">
@@ -31,7 +46,7 @@ export function About() {
         {...sectionHeadingProps("about")}
       />
 
-      <div className="mt-10 flex max-w-[65ch] flex-col gap-5">
+      <div className="mt-10 flex max-w-prose flex-col gap-5">
         <p>{site.bio}</p>
         {systemsThinking === null ? null : (
           <p data-todo={todoKind(about.systemsThinking)}>{systemsThinking}</p>
@@ -46,11 +61,15 @@ export function About() {
           </p>
         </div>
 
-        <dl className="grid grid-cols-1 gap-4 min-[30rem]:grid-cols-2 lg:grid-cols-4">
+        <dl className="grid grid-cols-1 gap-4 min-[22.5rem]:grid-cols-2 lg:grid-cols-4">
           {community.stats.map((stat) => (
-            <Card key={stat.label} as="div" className="flex flex-col-reverse justify-end gap-1 p-6">
+            <Card
+              key={stat.label}
+              as="div"
+              className="flex flex-col-reverse justify-end gap-1 p-4 sm:p-6"
+            >
               <dt className="text-ink-muted">{stat.label}</dt>
-              <dd className="text-h1 text-brand tabular-nums">
+              <dd className="text-h2 font-semibold text-brand sm:text-h1">
                 <AboutStatValue value={stat.value} />
               </dd>
             </Card>
@@ -84,25 +103,41 @@ export function About() {
       </div>
 
       {recognition.length === 0 ? null : (
-        <div
-          className="mt-16 grid grid-cols-1 items-start gap-8 md:grid-cols-2"
-          data-about="recognition"
-        >
-          <div className="flex flex-col gap-4">
-            <h3>{about.recognitionHeading}</h3>
-            <ul className="flex flex-col gap-2">
-              {recognition.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
+        <div className="mt-16 flex flex-col gap-6" data-about="recognition">
+          <h3>{about.recognitionHeading}</h3>
+          {/* With the photo: the tiles stack beside it. Without it: the tiles share the row. */}
+          <div
+            className={showRecognitionPhoto ? "grid grid-cols-1 gap-4 md:grid-cols-3" : undefined}
+          >
+            <ul
+              className={
+                showRecognitionPhoto
+                  ? "flex flex-col gap-4 md:col-span-2"
+                  : "grid grid-cols-1 gap-4 md:grid-cols-2"
+              }
+            >
+              {recognition.map((item) => {
+                const { title, detail } = splitRecognition(item);
+                return (
+                  <Card
+                    key={item}
+                    as="li"
+                    className="flex flex-1 flex-col justify-center gap-1 p-4 sm:p-6"
+                  >
+                    <span className="text-h3 font-semibold">{title}</span>
+                    {detail === null ? null : <span className="text-ink-muted">{detail}</span>}
+                  </Card>
+                );
+              })}
             </ul>
+            <PhotoSlot
+              id="IMG-25"
+              ratio="4/3"
+              label={about.photos["IMG-25"].label}
+              alt={about.photos["IMG-25"].alt}
+              className="rounded-card"
+            />
           </div>
-          <PhotoSlot
-            id="IMG-25"
-            ratio="4/3"
-            label={about.photos["IMG-25"].label}
-            alt={about.photos["IMG-25"].alt}
-            className="rounded-card"
-          />
         </div>
       )}
 
