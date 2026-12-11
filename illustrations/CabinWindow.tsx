@@ -1,6 +1,13 @@
-import { type ReactNode, useId } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
-import { cx, HARD_SHADOW } from "./shared";
+import {
+  PANE_HEIGHT_CQH,
+  PANE_MAX_ASPECT,
+  PANE_MIN_ASPECT,
+  PANE_WIDTH_CQH,
+  PANE_WIDTH_CQW,
+} from "./cabin-window-geometry";
+import { cx } from "./shared";
 
 /**
  * CabinWindow (FI-015): a pill-shaped aircraft window in a flat cabin wall, with
@@ -8,9 +15,13 @@ import { cx, HARD_SHADOW } from "./shared";
  * intro). The frame and the view are separate elements, so the view can move or
  * scale on its own. See illustrations/README.md.
  *
- * It fills its parent, which must have a size (it is a size container). The pane
- * is always at least 32% of the container in both directions, so scaling the
- * whole component 3.2x about its centre makes the view cover the container.
+ * It fills its parent, which must have a size (it is a size container). It is drawn
+ * with CSS shapes, not an SVG, because the pane's proportions follow the container.
+ *
+ * The 3.2x guarantee (D-046): scale the whole component 3.2x about its centre and
+ * the view covers the container, at any aspect ratio from 1:5 to 6:1. The sizes
+ * that make this true are in cabin-window-geometry.ts and are unit-tested. Nothing
+ * is drawn over the view, so at 3.2x only the view is on screen.
  */
 
 export interface CabinWindowProps {
@@ -19,26 +30,26 @@ export interface CabinWindowProps {
   className?: string;
 }
 
-/** Pane geometry in the window's own 300 x 400 viewBox: a stadium, radius 150. */
-const PANE = { width: 300, height: 400 } as const;
-/** How far the frame reaches past the pane. */
-const FRAME = 26;
-const BEZEL = 9;
+const paneWidth = `max(${PANE_WIDTH_CQW}cqw, ${PANE_WIDTH_CQH}cqh)`;
 
-const stadium = (grow: number, dx = 0, dy = 0) => {
-  const r = PANE.width / 2 + grow;
-  const x = -grow + dx;
-  const y = -grow + dy;
-  const h = PANE.height + grow * 2;
-  return `M${x} ${y + r}a${r} ${r} 0 0 1 ${r * 2} 0v${h - r * 2}a${r} ${r} 0 0 1 ${-r * 2} 0z`;
-};
+const WINDOW_VARS = {
+  "--pane-w": paneWidth,
+  "--pane-h": `max(calc(var(--pane-w) * ${PANE_MIN_ASPECT}), min(calc(var(--pane-w) * ${PANE_MAX_ASPECT}), ${PANE_HEIGHT_CQH}cqh))`,
+  /** How far the frame, and the bezel inside it, reach past the pane. */
+  "--frame": "calc(var(--pane-w) * 0.1)",
+  "--bezel": "calc(var(--pane-w) * 0.045)",
+  /** The frame's outer width, and the length of its long shadow (longer than any container). */
+  "--frame-w": "calc(var(--pane-w) + var(--frame) * 2)",
+  "--reach": "300cqmax",
+  width: "var(--pane-w)",
+  height: "var(--pane-h)",
+} as CSSProperties;
 
-const VIEWBOX = `0 0 ${PANE.width} ${PANE.height}`;
-const FILL = "absolute inset-0 size-full overflow-visible";
+const SHADOW = "absolute bg-shadow";
+const hardShadow =
+  "color-mix(in srgb, var(--shadow) calc(var(--illo-shadow-opacity) * 100%), transparent)";
 
 export function CabinWindow({ children, className }: CabinWindowProps) {
-  const paneClip = useId();
-  const frameRadius = PANE.width / 2 + FRAME;
   return (
     <div
       className={cx("relative size-full overflow-hidden", className)}
@@ -51,25 +62,66 @@ export function CabinWindow({ children, className }: CabinWindowProps) {
         style={{ backgroundColor: "var(--illo-cabin-wall-shade)" }}
         data-part="wall-panel"
       />
-      <div
-        className="absolute inset-0 m-auto"
-        style={{ width: "max(32cqw, 24cqh)", aspectRatio: `${PANE.width} / ${PANE.height}` }}
-        data-part="window"
-      >
-        <svg className={FILL} viewBox={VIEWBOX} data-part="frame" focusable="false">
-          {/* The frame's long hard shadow: the frame shape swept down and to the right. */}
-          <g style={{ opacity: "var(--illo-shadow-opacity)" }} data-part="frame-shadow">
-            <path
-              d="M150 150V250L3150 3250V3150Z"
-              fill="var(--shadow)"
-              stroke="var(--shadow)"
-              strokeWidth={frameRadius * 2}
-              strokeLinejoin="round"
-            />
-          </g>
-          <path d={stadium(FRAME)} fill="var(--illo-cabin-frame)" />
-          <path d={stadium(BEZEL)} fill="var(--illo-cabin-wall-shade)" />
-        </svg>
+      <div className="absolute inset-0 m-auto" style={WINDOW_VARS} data-part="window">
+        {/*
+         * The frame's long hard shadow: the frame's outline swept down and to the right
+         * at 135 degrees. Two long capsules from the frame's two round ends, and the
+         * slanted band between them. One opacity on the group keeps the overlaps flat.
+         */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{ opacity: "var(--illo-shadow-opacity)" }}
+          data-part="frame-shadow"
+        >
+          <div
+            className={`${SHADOW} rounded-pill`}
+            style={{
+              left: "calc(var(--frame) * -1)",
+              top: "calc(var(--frame) * -1)",
+              width: "var(--frame-w)",
+              height: "var(--reach)",
+              transformOrigin: "50% calc(var(--frame-w) / 2)",
+              transform: "rotate(-45deg)",
+            }}
+          />
+          <div
+            className={`${SHADOW} rounded-pill`}
+            style={{
+              left: "calc(var(--frame) * -1)",
+              top: "calc(100% + var(--frame) - var(--frame-w))",
+              width: "var(--frame-w)",
+              height: "var(--reach)",
+              transformOrigin: "50% calc(var(--frame-w) / 2)",
+              transform: "rotate(-45deg)",
+            }}
+          />
+          <div
+            className={SHADOW}
+            style={{
+              left: "50%",
+              top: "calc(var(--frame-w) / 2 - var(--frame))",
+              width: "var(--reach)",
+              height: "calc(100% + var(--frame) * 2 - var(--frame-w))",
+              transformOrigin: "0 0",
+              transform: "skewY(45deg)",
+            }}
+          />
+        </div>
+        <div
+          className="absolute rounded-pill"
+          style={{ inset: "calc(var(--frame) * -1)", backgroundColor: "var(--illo-cabin-frame)" }}
+          data-part="frame"
+        />
+        {/* The bezel carries the window's depth: a hard shadow on its top-left inner edge. */}
+        <div
+          className="absolute rounded-pill"
+          style={{
+            inset: "calc(var(--bezel) * -1)",
+            backgroundColor: "var(--illo-cabin-wall-shade)",
+            boxShadow: `inset calc(var(--bezel) * 0.8) calc(var(--bezel) * 0.8) 0 0 ${hardShadow}`,
+          }}
+          data-part="bezel"
+        />
         <div
           className="absolute inset-0 overflow-hidden rounded-pill"
           style={{ backgroundColor: "var(--sky-bottom)" }}
@@ -77,24 +129,6 @@ export function CabinWindow({ children, className }: CabinWindowProps) {
         >
           {children}
         </div>
-        <svg
-          className={cx(FILL, "pointer-events-none")}
-          viewBox={VIEWBOX}
-          data-part="glass"
-          focusable="false"
-        >
-          <clipPath id={paneClip}>
-            <path d={stadium(0)} />
-          </clipPath>
-          <g clipPath={`url(#${paneClip})`}>
-            {/* The frame's own depth: a hard shadow just inside the top-left edge. */}
-            <path
-              d={`M-60 -60h420v520h-420z${stadium(0, 12, 12)}`}
-              fillRule="evenodd"
-              {...HARD_SHADOW}
-            />
-          </g>
-        </svg>
       </div>
     </div>
   );

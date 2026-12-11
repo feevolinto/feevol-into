@@ -15,6 +15,12 @@ export interface RunwayPlaneProps extends IllustrationProps {
   heading?: RunwayPlaneHeading;
   /** Draw the hard shadow under the plane. Turn it off below about 24px. */
   shadow?: boolean;
+  /**
+   * `light` (default) is the white plane, for the runway surface and other dark or
+   * mid-tone grounds. `brand` is the same plane in brand blue, for `--surface` and
+   * `--surface-muted`, where a white plane does not show (the mobile progress bar).
+   */
+  tone?: "light" | "brand";
 }
 
 const TURN: Record<RunwayPlaneHeading, number> = { up: 0, right: 90, down: 180, left: 270 };
@@ -24,7 +30,13 @@ const PLANE =
   "M32 3C35 3 37 9 37 16V25L61 39V45L37 40V51L45 57V61L32 58L19 61V57L27 51V40L3 45V39L27 25V16C27 9 29 3 32 3Z" +
   "M17 27h5v8h-5zM42 27h5v8h-5z";
 
-export function RunwayPlane({ title, className, heading = "up", shadow = true }: RunwayPlaneProps) {
+export function RunwayPlane({
+  title,
+  className,
+  heading = "up",
+  shadow = true,
+  tone = "light",
+}: RunwayPlaneProps) {
   return (
     <svg
       className={cx("block overflow-visible", className)}
@@ -46,7 +58,7 @@ export function RunwayPlane({ title, className, heading = "up", shadow = true }:
       <path
         d={PLANE}
         transform={`rotate(${TURN[heading]} 32 32)`}
-        fill="var(--illo-plane)"
+        fill={tone === "brand" ? "var(--brand)" : "var(--illo-plane)"}
         data-part="plane"
       />
     </svg>

@@ -99,7 +99,7 @@ export function PlaneExterior({ title, className, planeClassName }: PlaneExterio
         <path d="M724 214L500 224L250 300Q240 305 252 307L322 308Z" fill="var(--illo-plane)" />
         <path d="M322 308L252 307L226 268Q224 262 232 263L252 266Z" fill="var(--brand)" />
         {/* Near tailplane */}
-        <path d="M256 170L150 174L100 200Q94 204 104 205L146 206Z" fill="var(--illo-plane)" />
+        <path d="M256 170L150 174L100 200Q94 204 104 205L146 206Z" fill="var(--illo-plane-shade)" />
       </g>
     </svg>
   );

@@ -38,12 +38,14 @@ import { CabinWindow } from "@/illustrations/CabinWindow";
 </div>;
 ```
 
-- HTML with two small SVGs, not one SVG: the view through the pane is ordinary content passed as `children`.
+- Drawn with HTML and CSS shapes, not an SVG, because the pane's proportions follow the container. The view through the pane is ordinary content passed as `children`.
 - **Size:** it fills its parent, and the parent must have a definite width and height (it uses container query units).
-- **Pane:** a 3:4 pill, centred, `max(32cqw, 24cqh)` wide. It is therefore always at least 32% of the container in both directions, so **scaling the whole component 3.2× about its centre makes the view cover the container**. That is the intro's zoom: animate the root from `scale(3.2)` to `scale(1)` with `transform-origin: center`.
+- **Pane:** a centred pill, `max(37.5cqw, 36.5cqh)` wide, between 1.15 and 1.33 times as tall as it is wide (it is held to 70% of the container's height when it can be). At 1440 × 900 it is 540 × 630; at 375 × 812 it is 296 × 395.
+- **The 3.2× guarantee (D-046):** scale the whole component to `scale(3.2)` about its centre (`transform-origin: center`) and the view covers the container, with no frame in any corner, for every aspect ratio from 1:5 to 6:1. `tests/unit/illustrations.test.tsx` checks this, and `cabinCoverScale({ width, height })` from `@/illustrations/cabin-window-geometry` returns the exact scale a given container needs (always 3.2 or less in that range). Nothing is drawn over the view.
+- **The view:** pass `<Skyline className="size-full" />` with its default `preserveAspectRatio` (`xMidYMax slice`). It then fills the pane with no gaps and keeps the city on the pane's bottom edge. At 3.2× the screen shows the middle of the pane, about 31% of the container each way, so the first frame of the intro is the centre of the skyline, not all of it.
 - **Props:** `children` (the view, clipped to the pill), `className`.
-- **Parts** (`data-part`): `wall-panel` (the lower band), `window` (frame and pane together), `frame` (frame and its long shadow), `frame-shadow`, `view` (the clipped box holding `children`), `glass` (the inner edge shadow, above the view).
-- To move the view on its own, animate what you pass as `children`, or `[data-part="view"]`'s child. Do not transform `[data-part="window"]`; it is centred with auto margins and has no transform, so it is safe to scale if you need to, but the 3.2× guarantee is for the root.
+- **Parts** (`data-part`): `wall-panel` (the lower band), `window` (frame, bezel and pane together), `frame-shadow` (the long shadow), `frame`, `bezel` (the inner ring, with the depth shadow), `view` (the clipped box holding `children`).
+- To move the view on its own, animate what you pass as `children`. For the zoom, scale the root. `[data-part="window"]` has no transform of its own (it is centred with auto margins), so it can be animated too. The three pieces inside `frame-shadow` do carry transforms: leave those alone.
 
 ## PlaneExterior
 
@@ -68,10 +70,10 @@ import { RunwayPlane } from "@/illustrations/RunwayPlane";
 ```
 
 - **viewBox** `0 0 64 64`, square. Intended sizes: 32px on the 56px desktop runway, 14–16px at the end of the 3px mobile bar. It stays readable at 16px.
-- **Props:** `title`, `className`, `heading` (`"up"` default, `"right"`, `"down"`, `"left"`), `shadow` (default true; turn it off below about 24px).
+- **Props:** `title`, `className`, `heading` (`"up"` default, `"right"`, `"down"`, `"left"`), `shadow` (default true; turn it off below about 24px), `tone` (`"light"` default, or `"brand"`).
 - `heading` turns the plane with an SVG attribute inside the file, so the element's CSS `transform` stays free for motion (position, the −12° take-off tilt). The shadow always falls down and to the right on screen.
 - **Parts:** `[data-part="plane"]`, `[data-part="shadow"]`. Both carry a `transform` attribute: animate the `<svg>` element or a wrapper, not these.
-- White in dawn, pale blue-white at night. It is drawn for the runway surface; on `--surface` in dawn it has little contrast.
+- **Tone:** `light` is white in dawn and pale blue-white at night, for the runway surface (6.54:1 and 15.27:1). On `--surface` in dawn a white plane does not show, so use `tone="brand"` there, as on the mobile progress bar: brand blue is 5.63:1 on `--surface` in dawn and 6.99:1 at night.
 
 ## RunwayStrip
 

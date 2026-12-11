@@ -5,6 +5,15 @@ import { render } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import {
+  CABIN_ZOOM,
+  cabinCoverScale,
+  cabinPaneSize,
+  PANE_HEIGHT_CQH,
+  PANE_MIN_ASPECT,
+  PANE_WIDTH_CQH,
+  PANE_WIDTH_CQW,
+} from "@/illustrations/cabin-window-geometry";
 import { CabinWindow } from "@/illustrations/CabinWindow";
 import { PLANE_HERO_WINDOW, PlaneExterior } from "@/illustrations/PlaneExterior";
 import { RunwayPlane } from "@/illustrations/RunwayPlane";
@@ -29,6 +38,8 @@ describe("illustrations", () => {
     for (const [file, source] of sources) {
       expect(source, `${file} has a raw colour`).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
       for (const [, name] of source.matchAll(/var\((--[\w-]+)/g)) {
+        // A variable the file sets for itself (a size, not a colour) is not a token.
+        if (name && source.includes(`"${name}":`)) continue;
         expect(css, `${name} used in ${file}`).toContain(`${name}:`);
       }
     }
@@ -99,11 +110,68 @@ describe("CabinWindow", () => {
     );
   });
 
-  it("sizes the pane to at least 32% of the container both ways (the 3.2x zoom)", () => {
-    // jsdom drops container-query units, so read the server markup. 3:4 pane: 24cqh wide is 32cqh tall.
+  it("writes the tested geometry into its CSS", () => {
+    // jsdom drops container-query units, so read the server markup.
     const markup = renderToStaticMarkup(<CabinWindow />);
-    expect(markup).toContain("width:max(32cqw, 24cqh);aspect-ratio:300 / 400");
+    expect(markup).toContain(`--pane-w:max(${PANE_WIDTH_CQW}cqw, ${PANE_WIDTH_CQH}cqh)`);
+    expect(markup).toContain(`${PANE_HEIGHT_CQH}cqh`);
+    expect(markup).toContain(`* ${PANE_MIN_ASPECT})`);
     expect(markup).toContain("container-type:size");
+  });
+
+  it("draws nothing over the view", () => {
+    const { container } = render(<CabinWindow />);
+    const parts = [...container.querySelectorAll("[data-part]")].map((el) =>
+      el.getAttribute("data-part"),
+    );
+    expect(parts.at(-1)).toBe("view");
+  });
+
+  describe("3.2x zoom covers the container (D-046)", () => {
+    it.each([
+      [1440, 900],
+      [375, 812],
+      [320, 640],
+      [768, 1024],
+      [1920, 1080],
+      [2560, 1080],
+      [1024, 1366],
+      [360, 800],
+    ])("at %i x %i", (width, height) => {
+      expect(cabinCoverScale({ width, height })).toBeLessThanOrEqual(CABIN_ZOOM);
+    });
+
+    it("for every aspect ratio from 1:5 to 6:1", () => {
+      for (let ratio = 1 / 5; ratio <= 6; ratio *= 1.01) {
+        const scale = cabinCoverScale({ width: 1000 * ratio, height: 1000 });
+        expect(scale, `ratio ${ratio.toFixed(3)}`).toBeLessThanOrEqual(CABIN_ZOOM);
+      }
+    });
+
+    it("measures a real shortfall: a pane of exactly 1/3.2 of the container would not cover", () => {
+      // 450 x 600 in 1440 x 900 is 31.25% wide, but its round ends cut the corners.
+      const r = 225;
+      const straight = 300 - r;
+      const x = 1440 / 6.4;
+      const y = 900 / 6.4;
+      expect(x <= r && (y <= straight || x * x + (y - straight) ** 2 <= r * r)).toBe(false);
+    });
+
+    it("keeps the pane a pill, taller than wide, and inside the container with its frame", () => {
+      for (const [width, height] of [
+        [1440, 900],
+        [1920, 1080],
+        [375, 812],
+        [768, 1024],
+      ] as const) {
+        const pane = cabinPaneSize({ width, height });
+        expect(pane.height / pane.width).toBeGreaterThanOrEqual(1.15 - 1e-9);
+        expect(pane.height / pane.width).toBeLessThanOrEqual(4 / 3 + 1e-9);
+        // The frame adds 10% of the pane's width on each side.
+        expect(pane.width * 1.2).toBeLessThanOrEqual(width);
+        expect(pane.height + pane.width * 0.2).toBeLessThanOrEqual(height);
+      }
+    });
   });
 });
 
@@ -128,6 +196,11 @@ describe("RunwayPlane and RunwayStrip", () => {
       "transform",
       "rotate(180 32 32)",
     );
+  });
+
+  it("has a brand tone for light surfaces", () => {
+    const { container } = render(<RunwayPlane tone="brand" />);
+    expect(container.querySelector('[data-part="plane"]')).toHaveAttribute("fill", "var(--brand)");
   });
 
   it("can drop the shadow for small sizes", () => {
