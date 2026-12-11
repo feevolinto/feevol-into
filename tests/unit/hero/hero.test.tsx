@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { INTRO_ATTRIBUTE, INTRO_PLAYING } from "@/components/intro/intro-state";
 import { sectionHeadingId } from "@/components/layout/section-contract";
 import { Hero } from "@/components/sections/Hero";
 import { site } from "@/content/site";
@@ -114,6 +115,14 @@ describe("Hero", () => {
       expect(css).toMatch(new RegExp(`\\.${row} \\{[^}]*--flap-size: calc\\(var\\(--board-max\\)`));
     }
     expect(css).not.toMatch(/transition|@keyframes|animation/);
+  });
+
+  it("holds the board's flaps while the intro plays, by the selector the intro contract names", () => {
+    const flapCss = readFileSync(join(process.cwd(), "components/ui/SplitFlap.module.css"), "utf8");
+    const rule = new RegExp(
+      `html\\[${INTRO_ATTRIBUTE}="${INTRO_PLAYING}"\\]\\) \\.fall,\\s*:global\\(html\\[${INTRO_ATTRIBUTE}="${INTRO_PLAYING}"\\]\\) \\.land \\{\\s*animation-play-state: paused;`,
+    );
+    expect(flapCss).toMatch(rule);
   });
 
   it("has the role row with every role as hidden text", () => {
