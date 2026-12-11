@@ -70,13 +70,16 @@ export async function CaseStudy({ project, previous, next }: CaseStudyProps) {
               )}
             </div>
           ) : null}
-          <PhotoSlot
-            id={project.cover}
-            label={`${project.title} ${labels.photos.cover}`}
-            sizes="(min-width: 80rem) 75rem, 100vw"
-            priority
-            className="rounded-card"
-          />
+          {/* Capped at 960px (10 of 12 columns) so the first section starts above the fold. */}
+          <div className="max-w-240" data-case-study-cover="">
+            <PhotoSlot
+              id={project.cover}
+              label={`${project.title} ${labels.photos.cover}`}
+              sizes="(min-width: 64rem) 60rem, 100vw"
+              priority
+              className="rounded-card"
+            />
+          </div>
         </header>
 
         {sections.map((section) =>

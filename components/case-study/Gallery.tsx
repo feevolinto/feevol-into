@@ -1,4 +1,5 @@
 import { PhotoSlot } from "@/components/ui/PhotoSlot";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import { site } from "@/content/site";
 import type { Project } from "@/lib/content";
 import { copy, showTodos, todoKind } from "@/lib/content/todo";
@@ -24,9 +25,12 @@ export function Gallery({ project }: { project: Project }) {
 
   return (
     <section aria-labelledby={headingId} className="border-t border-border py-12 lg:py-16">
-      <h2 id={headingId} className="text-h3">
-        {site.caseStudy.galleryHeading}
-      </h2>
+      {/* The same header as the five sections, without a number. */}
+      <SectionHeader
+        eyebrow={site.caseStudy.galleryLabel}
+        title={site.caseStudy.galleryHeading}
+        id={headingId}
+      />
       <ul className="mt-6 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-3">
         {visible.map((item) => {
           const label = `${project.title} ${site.caseStudy.photos.gallery} ${item.number}`;

@@ -8,7 +8,8 @@ import { copy, copyList, todoKind } from "@/lib/content/todo";
  * The flight data strip at the top of a case study, in mono: ROLE · DURATION · STACK ·
  * STATUS. A value that is still unconfirmed is left out in production, with its label;
  * where gaps show, its note renders and the item is marked `data-todo`. The status is a
- * badge only when it is one of the three real statuses.
+ * badge only when it is one of the three real statuses. Two columns from 360px wide
+ * (Role and Duration, Stack and Status), four from 1024px.
  */
 export function FlightDataStrip({ project }: { project: Project }) {
   const labels = site.caseStudy.dataStrip;
@@ -42,7 +43,7 @@ export function FlightDataStrip({ project }: { project: Project }) {
   return (
     <dl
       aria-label={site.caseStudy.dataStripLabel}
-      className="grid grid-cols-1 gap-x-8 gap-y-5 border-y border-border py-6 sm:grid-cols-2 lg:grid-cols-4"
+      className="grid grid-cols-1 gap-x-6 gap-y-5 border-y border-border py-6 min-[22.5rem]:grid-cols-2 sm:gap-x-8 lg:grid-cols-4"
     >
       {items.map((item) => (
         <div key={item.key} data-todo={todoKind(item.raw)} className="min-w-0">

@@ -115,9 +115,23 @@ describe("case study top", () => {
     const slot = body.querySelector('header [data-photo-slot="IMG-02"]');
     expect(slot?.textContent).toContain("Alpha cover");
   });
+
+  it("caps the cover at 960px wide", async () => {
+    const { body } = await page();
+    const cover = body.querySelector("[data-case-study-cover]");
+    expect(cover?.className).toContain("max-w-240");
+    expect(cover?.querySelector('[data-photo-slot="IMG-02"]')).not.toBeNull();
+  });
 });
 
 describe("flight data strip", () => {
+  it("is two columns from 360px wide and four from 1024px", async () => {
+    const { ui } = await page();
+    const strip = ui.getByLabelText(site.caseStudy.dataStripLabel);
+    expect(strip.className).toContain("min-[22.5rem]:grid-cols-2");
+    expect(strip.className).toContain("lg:grid-cols-4");
+  });
+
   it("shows role, stack and a status badge, and marks an unconfirmed value", async () => {
     const { ui } = await page();
     const strip = ui.getByLabelText(site.caseStudy.dataStripLabel);
@@ -265,6 +279,15 @@ describe("gallery", () => {
       "IMG-09",
     ]);
     expect(slots[1]?.textContent).toContain("Alpha gallery 2");
+  });
+
+  it("has the same header as the five sections: a mono label over an h2", async () => {
+    const { ui } = await page();
+    const title = ui.getByRole("heading", { name: heading });
+    expect(title.tagName).toBe("H2");
+    const label = title.closest("header")?.querySelector("p");
+    expect(label?.textContent).toBe(site.caseStudy.galleryLabel);
+    expect(label?.className).toContain("label-mono");
   });
 
   it("is left out in production while it has no photos", async () => {

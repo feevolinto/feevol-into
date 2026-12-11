@@ -187,6 +187,8 @@ export const site = {
     links: { repo: "View the code", demo: "Open the live demo" },
     // Placeholder labels and fallback alt text: "Frizko cover", "Frizko gallery 2".
     photos: { cover: "cover", gallery: "gallery" },
+    // The gallery's header: a mono label over the heading, like the five sections.
+    galleryLabel: "Photos",
     galleryHeading: "Gallery",
     // The links at the bottom of the page. `label` is the `aria-label` of their <nav>.
     nav: { label: "More case studies", previous: "Previous project", next: "Next project" },
