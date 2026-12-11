@@ -156,6 +156,17 @@ describe("root layout", () => {
     expect(main?.querySelectorAll(":scope > section")).toHaveLength(6);
   });
 
+  it("mounts the theme script in <head>, the header before main and the footer after it", () => {
+    const doc = renderLayout();
+    const body = [...doc.body.children].map((element) => element.tagName);
+
+    expect(doc.head.querySelector("script")?.textContent).toContain("data-theme");
+    expect(doc.documentElement.hasAttribute("data-theme")).toBe(false);
+    expect(body.indexOf("HEADER")).toBeLessThan(body.indexOf("MAIN"));
+    expect(body.indexOf("MAIN")).toBeLessThan(body.indexOf("FOOTER"));
+    expect(body[0]).toBe("A");
+  });
+
   it("gives the page a title and description", () => {
     expect(metadata.title).toMatchObject({ template: `%s · ${site.name}` });
     expect(metadata.description).toBe(site.identityLine);
