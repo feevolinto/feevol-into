@@ -11,7 +11,7 @@ export const INTRO_STORAGE_KEY = "fi:intro-seen";
  *   0.0-1.6  city view   the skyline fills the screen; the motto fades in over it
  *   1.6-3.0  zoom out    the camera scales from 3.2x to 1x; the cabin window appears
  *   3.0-4.6  take-off    pull back to the plane's exterior; it lifts off and climbs away
- *   4.6-5.0  arrival     the overlay fades out; the hero board starts its flicker
+ *   4.6-5.0  arrival     the overlay fades out; the hero board starts its flip
  */
 export const INTRO_BEATS = { zoomOut: 1.6, takeoff: 3.0, arrival: 4.6, end: 5.0 } as const;
 

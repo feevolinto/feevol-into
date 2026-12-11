@@ -35,7 +35,7 @@ import styles from "./IntroSequence.module.css";
  *   animation chunk ever arrived, so a failed download cannot leave the page covered.
  *
  * Ending (naturally, by the button, or by Esc)
- * - `data-intro` is removed from <html>, which starts the hero board's flicker.
+ * - `data-intro` is removed from <html>, which starts the hero board's flip.
  * - The overlay fades out: 400ms at the natural end (the spec's 4.6-5.0s beat), 150ms
  *   when skipped.
  * - Focus moves to the hero heading.

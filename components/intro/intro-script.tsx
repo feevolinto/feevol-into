@@ -5,7 +5,7 @@ import { INTRO_STORAGE_KEY } from "./intro-timing";
  * Pre-paint intro script (FI-023). It runs in <head> before the first paint and
  * decides whether this visit gets the intro. If it does, it sets the "seen" flag and
  * puts `data-intro="playing"` on <html>, which shows the intro's cover and holds the
- * hero board's flicker from the very first frame. A returning visitor gets no
+ * hero board's split-flap flip from the very first frame. A returning visitor gets no
  * attribute, so nothing flashes and none of the intro's code is loaded.
  *
  * The intro plays only when all of these hold:

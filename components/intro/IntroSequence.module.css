@@ -19,7 +19,7 @@
   display: block;
 }
 
-/* Ending: the attribute is gone (the board flickers in) and the overlay fades out. */
+/* Ending: the attribute is gone (the board flips in) and the overlay fades out. */
 .leaving {
   display: block;
   opacity: 0;
