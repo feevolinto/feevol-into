@@ -146,6 +146,8 @@ export const site = {
     reducedMotionRole: "Developer & Builder",
     // Accessible name of the role row; screen readers hear it before the role list.
     rolesLabel: "Roles",
+    // IMG-01. `label` names the placeholder; `alt` is the photo's text alternative.
+    portrait: { label: "Hero portrait", alt: "Portrait of Feevol Into" },
     primaryCta: { label: "View my work", href: "#work" },
     secondaryCta: { label: "Get in touch", href: "#horizon" },
   },
