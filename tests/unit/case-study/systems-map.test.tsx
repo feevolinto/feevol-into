@@ -340,6 +340,18 @@ describe("<SystemsMap>", () => {
     expect(container.querySelector("svg rect")).toBeNull();
   });
 
+  it("switches between the diagram and the text version at a 920px container (D-056)", () => {
+    const { container } = render(<SystemsMap nodes={nodes} edges={edges} />);
+    expect(container.querySelector("figure")?.className).toContain("@container");
+    const svg = container.querySelector("svg");
+    expect(svg?.getAttribute("class")).toContain("hidden");
+    expect(svg?.getAttribute("class")).toContain("@[57.5rem]:block");
+    expect(container.querySelector("[data-systems-map-text]")?.className).toBe(
+      "@[57.5rem]:visually-hidden",
+    );
+    expect(container.innerHTML).not.toContain("@2xl:");
+  });
+
   it("lists every part with its kind in the text version", () => {
     render(<SystemsMap nodes={nodes} edges={edges} />);
     const [parts] = screen.getAllByRole("list");

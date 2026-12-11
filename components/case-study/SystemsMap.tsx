@@ -62,10 +62,10 @@ export type SystemsMapProps = {
  *
  * Small screens. The map has two views of the same content and shows one at a time, by
  * the width of its own container (a container query, so it also holds at 200% zoom):
- * - 42rem (672px) and wider: the diagram. It is drawn at one unit per pixel when there is
- *   room (a 968px container for three columns) and scales down in a narrower one. Mono
- *   text is 12 units and node labels 14, so at the narrowest container (672px, scale 0.68)
- *   a three-column map shows them at about 8px and 9.5px.
+ * - 57.5rem (920px) and wider: the diagram (D-056). It is drawn at one unit per pixel
+ *   from a container of about 970px and scales down in a narrower one. Mono text is 12
+ *   units and node labels 14, so at the narrowest container (920px, scale 0.95) a
+ *   three-column map shows them at about 11.4px and 13.3px.
  * - narrower: the text version, a list of the parts and a list of the connections.
  * The text version is always in the page for screen readers; the diagram is hidden from
  * them. Nothing is lost at 320px and nothing scrolls sideways.
@@ -93,7 +93,7 @@ export function SystemsMap({ nodes, edges, caption, todo }: SystemsMapProps) {
 
   return (
     <figure className="@container my-8" data-systems-map="" data-todo={todoKind(todo)}>
-      <div className="rounded-card bg-surface-muted p-4 @2xl:p-6">
+      <div className="rounded-card bg-surface-muted p-4 @[57.5rem]:p-6">
         {/* The diagram: wide containers only, hidden from assistive technology. */}
         <svg
           aria-hidden="true"
@@ -101,7 +101,7 @@ export function SystemsMap({ nodes, edges, caption, todo }: SystemsMapProps) {
           viewBox={`${layout.x} ${layout.y} ${layout.width} ${layout.height}`}
           width={layout.width}
           height={layout.height}
-          className="mx-auto hidden h-auto max-w-full @2xl:block"
+          className="mx-auto hidden h-auto max-w-full @[57.5rem]:block"
         >
           {layout.edges.map((edge, index) => (
             <g key={index}>
@@ -198,7 +198,7 @@ export function SystemsMap({ nodes, edges, caption, todo }: SystemsMapProps) {
         </svg>
 
         {/* The text version: shown in narrow containers, always read by screen readers. */}
-        <div className="@2xl:visually-hidden" data-systems-map-text="">
+        <div className="@[57.5rem]:visually-hidden" data-systems-map-text="">
           <p className="label-mono text-ink-muted">{copy.partsLabel}</p>
           <ul className="mt-2 grid list-none gap-2 p-0 @md:grid-cols-2">
             {nodes.map((node) => (
