@@ -36,15 +36,11 @@ export function Blueprint() {
         label={section.plain}
         // The title is a draft until Feevol approves it; production falls back to the plain label.
         title={copy(blueprint.title) ?? section.plain}
+        intro={
+          intro === null ? undefined : <span data-todo={todoKind(blueprint.intro)}>{intro}</span>
+        }
         {...sectionHeadingProps("blueprint")}
       />
-      {/* Rendered here, not through SectionHeader's `intro` prop, until the measure
-          utility from D-051 lands (the prop still writes `max-w-[60ch]`). */}
-      {intro === null ? null : (
-        <p className="mt-3 max-w-prose text-ink-muted" data-todo={todoKind(blueprint.intro)}>
-          {intro}
-        </p>
-      )}
 
       {principles.length === 0 ? null : (
         <div className="mt-16 flex flex-col gap-6" data-blueprint="principles">
