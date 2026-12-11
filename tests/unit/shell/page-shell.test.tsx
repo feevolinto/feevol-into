@@ -46,6 +46,11 @@ const spec = [
 // next/font needs the Next.js compiler, so the fonts module is replaced in unit tests.
 vi.mock("@/styles/fonts", () => ({ fontVariables: "font-sans-var font-mono-var" }));
 
+// PhotoSlot is an async Server Component, which a synchronous test render cannot resolve.
+vi.mock("@/components/ui/PhotoSlot", () => ({
+  PhotoSlot: ({ id }: { id: string }) => <div data-photo-slot={id} />,
+}));
+
 const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])";
 
 function renderLayout(): Document {
@@ -149,6 +154,17 @@ describe("root layout", () => {
     expect(main).toBe(mains[0]);
     expect(main?.getAttribute("tabindex")).toBe("-1");
     expect(main?.querySelectorAll(":scope > section")).toHaveLength(6);
+  });
+
+  it("mounts the theme script in <head>, the header before main and the footer after it", () => {
+    const doc = renderLayout();
+    const body = [...doc.body.children].map((element) => element.tagName);
+
+    expect(doc.head.querySelector("script")?.textContent).toContain("data-theme");
+    expect(doc.documentElement.hasAttribute("data-theme")).toBe(false);
+    expect(body.indexOf("HEADER")).toBeLessThan(body.indexOf("MAIN"));
+    expect(body.indexOf("MAIN")).toBeLessThan(body.indexOf("FOOTER"));
+    expect(body[0]).toBe("A");
   });
 
   it("gives the page a title and description", () => {
