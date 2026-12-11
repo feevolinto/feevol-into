@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import { Footer } from "@/components/layout/Footer";
+import { Header } from "@/components/layout/Header";
 import { MAIN_ID } from "@/components/layout/section-contract";
 import { SkipLink } from "@/components/layout/SkipLink";
+import { ThemeScript } from "@/components/theme/theme-script";
 import { site } from "@/content/site";
 import { fontVariables } from "@/styles/fonts";
 
@@ -18,23 +21,24 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // The font variables must sit on <html>: styles/globals.css reads them there.
-    <html lang="en" className={fontVariables}>
+    // The theme script sets `data-theme` on <html> before React hydrates, which is why
+    // the attribute is not in the JSX and hydration warnings are off for this element.
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
       <head>
-        {/* MOUNT: theme-script (Design, FI-011) — the inline pre-paint script that sets
-            data-theme on <html>. Add suppressHydrationWarning to <html> with it. */}
+        <ThemeScript />
       </head>
       <body>
         {/* MOUNT: intro (Dev A, FI-023) — <IntroSequence />. A fixed overlay; while it is
             open its Skip intro button is the first focusable element, so it mounts
             before the skip link. */}
         <SkipLink />
-        {/* MOUNT: header (Dev C, FI-040) — <Header /> */}
+        <Header />
         {/* MOUNT: runway (Dev A, FI-024) — <ScrollRunway />. Fixed; uses the 72px left
             gutter that `page-container` keeps free from 1024px up. */}
         <main id={MAIN_ID} tabIndex={-1}>
           {children}
         </main>
-        {/* MOUNT: footer (Dev C, FI-040) — <Footer /> */}
+        <Footer />
       </body>
     </html>
   );

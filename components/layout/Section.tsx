@@ -5,6 +5,11 @@ import { site, type SectionKey } from "@/content/site";
 import { Container } from "./Container";
 import { sectionHeadingId, sectionHeadingProps } from "./section-contract";
 
+// `scroll-mt-*` keeps an anchor target, and a heading that receives focus, clear of the
+// sticky header (4rem tall) when it is showing.
+const SECTION_CLASSES =
+  "relative isolate section-y scroll-mt-16 [&_:is(h1,h2)[tabindex='-1']]:scroll-mt-24";
+
 type SectionProps = {
   /** Which of the six sections this is; sets `id`, `data-runway-label` and `aria-labelledby`. */
   sectionKey: SectionKey;
@@ -34,7 +39,7 @@ export function Section({ sectionKey, children, className, background }: Section
       id={section.id}
       data-runway-label={section.runwayLabel}
       aria-labelledby={sectionHeadingId(sectionKey)}
-      className={["relative isolate section-y", className].filter(Boolean).join(" ")}
+      className={[SECTION_CLASSES, className].filter(Boolean).join(" ")}
     >
       {background ? (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
