@@ -175,6 +175,14 @@ export const site = {
     backToFlightLog: "Back to Flight Log",
     // The community case study is listed under About, so its back link goes there (D-018).
     backToAbout: "Back to About",
+    // The systems map: kind names shown on each box, and the labels of its text version.
+    systemsMap: {
+      kinds: { person: "Person", app: "App", service: "Service", data: "Data" },
+      partsLabel: "Parts",
+      connectionsLabel: "Connections",
+      // Read between the two ends of a connection by screen readers: "Buyer app to API".
+      to: "to",
+    },
   },
 
   // ── Engine: How I build (Dev C) ─────────────────────────────────────────────────────
