@@ -223,3 +223,40 @@ A ticket in M3 or M4 stays in Backlog until the previous milestone's gate has pa
 ### D-037: A clickable card must show its focus ring when it clips its content
 
 Found in the FI-014 review: a Card with `overflow-hidden` (needed for a flush cover photo) clipped the whole-card focus ring. Any component that draws a focus ring for a child on a pseudo-element or wrapper must keep the two-tone ring (D-028) visible when the component clips overflow. QA checks keyboard focus on every clickable card with its cover in place.
+
+## Fourth review round (2026-12-11)
+
+### D-038: No ThemeProvider
+
+The spec lists a `ThemeProvider` in `components/theme/`. FI-011 ships without one: `data-theme` on `<html>` is the single source, the pre-paint script writes it, CSS reads it, and the `useTheme()` hook follows it. Accepted. It meets every Themes criterion with less client JavaScript. A later ticket that needs a context can wrap the same hook.
+
+### D-039: The unconfirmed-copy rule inside case study files
+
+Extends D-033. Accepted as part of the one mechanism in `lib/content/`:
+
+- In a case study body the rule applies block by block (paragraph, heading, list item, table row, component). A block that contains `TODO(feevol)` is left out in production and marked `data-todo` where gaps show; a section left with no blocks is skipped with its heading.
+- Authors put the marker at the start of the block it applies to and keep unverified facts in their own paragraph, so confirmed text is not hidden with them. A heading above hidden blocks stays, so mark the heading too when the whole part is unconfirmed.
+- A frontmatter value Feevol has not confirmed may be a `TODO(feevol)` note: `repo`, `demo`, `role`, `duration`, `status`, a gallery caption. Whoever renders `status` checks `isProjectStatus()` first.
+
+### D-040: QA reviews on the preview URL; M0 gate passed
+
+Supersedes D-003. FI-004 is Done: every pull request gets a Vercel preview and a bot comment with its URL. The Spec & QA lead reviews on that preview, sending `x-vercel-skip-toolbar: 1` when measuring. A local production build is used only for what a preview cannot show: a plain production build (no `TODO(feevol)`, optional slots hidden, canonical URLs), and components that no page renders yet (on a scratch page that is never committed).
+
+M0 gate: **passed** on 2026-12-11. FI-001 to FI-006 are Done, a preview deploys from a pull request, and all 41 tickets are on the board.
+
+### D-041: Lighthouse SEO and previews
+
+Vercel adds `X-Robots-Tag: noindex` to every preview, so Lighthouse's "page is blocked from indexing" audit cannot pass there. Previews emit no canonical URL and no page-level `noindex`. The SEO 100 budget is checked on a production build (locally until FI-061, then on production); `lighthouse.yml` (FI-053) skips that one audit when it runs against a preview. On a preview, `og:url`, `og:image` and the sitemap may point at the production address, because the preview's own address is not known during the build.
+
+### D-042: SEO copy and Open Graph details
+
+- The home page's meta description is `site.bio`, the short bio Positioning names for social previews. Search engines truncate it; no shorter copy is invented.
+- Case study Open Graph images may ship without alt text. Follow-up for Dev C: set it through `openGraph.images` in the case study metadata.
+- The Open Graph image may use the typeface bundled with `next/og`. Committing a Figtree file for it is the Design Engineer's call.
+
+### D-043: Spec items found without a ticket (addition to D-021)
+
+| Item | Placed in |
+| --- | --- |
+| Site icon (`app/icon.svg`). `/favicon.ico` returns 404, which logs a console error on every page and costs Lighthouse Best Practices | Design Engineer draws an original mark; the team lead assigns the ticket |
+| `images.formats` with AVIF and WebP in `next.config.ts` | DevOps, small follow-up |
