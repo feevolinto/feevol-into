@@ -29,7 +29,7 @@ const tilesOf = (row: Element | undefined) =>
 /** The text a row settles on, blank tiles as spaces, trailing blanks dropped. */
 const textOf = (row: Element | undefined) =>
   tilesOf(row)
-    .map((tile) => tile.children[0]?.textContent || " ")
+    .map((tile) => tile.getAttribute("data-char") || " ")
     .join("")
     .trimEnd();
 
@@ -50,10 +50,8 @@ describe("Hero", () => {
     expect(heading).toHaveAttribute("id", sectionHeadingId("home"));
     expect(heading).toHaveAttribute("tabindex", "-1");
     expect(heading.querySelector(".visually-hidden")).toHaveTextContent(site.name);
-    // Outside the tiles (hidden from assistive tech) the heading's only text is the name.
-    const visible = heading.cloneNode(true) as HTMLElement;
-    for (const hidden of visible.querySelectorAll('[aria-hidden="true"]')) hidden.remove();
-    expect(visible.textContent).toBe(site.name);
+    // The tiles draw their letters with CSS, so the heading's only text is the name.
+    expect(heading.textContent).toBe(site.name);
     expect(section).toHaveAttribute("aria-labelledby", heading.id);
   });
 

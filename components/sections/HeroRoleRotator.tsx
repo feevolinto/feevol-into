@@ -171,6 +171,13 @@ export function HeroRoleRotator({
   };
 
   const role = roles[index] ?? "";
+  // What the rows showed before this role: each tile flips from its old letter.
+  const previousLines = roleLines(
+    roles[(index - 1 + roles.length) % roles.length] ?? "",
+    shortForms,
+    cols,
+    rows,
+  );
 
   return (
     <div
@@ -200,6 +207,8 @@ export function HeroRoleRotator({
               color="light"
               // The first role arrives with the board; later changes flip once a tile.
               flips={flips === 0 ? 2 : 1}
+              // A later role flips each tile from the letter the last role left there.
+              from={flips === 0 ? undefined : (previousLines[row] ?? "")}
               label={null}
             />
           ))}

@@ -65,7 +65,7 @@ const flapRows = (element: Element | null | undefined) =>
 const tileText = (flapRow: Element | undefined) =>
   Array.from(
     flapRow?.querySelectorAll("[data-flap]") ?? [],
-    (tile) => tile.children[0]?.textContent || " ",
+    (tile) => tile.getAttribute("data-char") || " ",
   )
     .join("")
     .trimEnd();
@@ -177,6 +177,21 @@ describe("HeroRoleRotator on two rows", () => {
     for (const flapRow of flapRows(row("rotating"))) {
       expect(flapRow.querySelector('[class*="land"]')).not.toBeNull();
     }
+  });
+
+  it("flips each tile from the last role's letter, and vacated tiles to blank", () => {
+    renderRotator({ cols: 16, rows: 2 });
+    tick(); // DEVELOPER -> BUILDER
+    const tiles = Array.from(flapRows(row("rotating"))[0]?.querySelectorAll("[data-flap]") ?? []);
+    const flipping = (tile: Element | undefined) => tile?.querySelector('[class*="land"]') !== null;
+    // D -> B starts on the old D.
+    expect(tiles[0]?.querySelector('[data-char="D"]')).not.toBeNull();
+    expect(flipping(tiles[0])).toBe(true);
+    // The E and R of DEVELOPER flip away to blank; tiles blank before and after stay still.
+    expect(tiles[7]?.getAttribute("data-char")).toBe("");
+    expect(flipping(tiles[7])).toBe(true);
+    expect(flipping(tiles[8])).toBe(true);
+    expect(flipping(tiles[9])).toBe(false);
   });
 
   it("shows the still role on two rows with reduced motion", () => {
