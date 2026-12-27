@@ -18,57 +18,69 @@ jobs:
     # Branch protection on main requires this check by name. Do not rename it.
     name: CI
     # GitHub-hosted only. The repo is public, so a self-hosted runner would run
-    # code from fork pull requests on a private machine (docs/DECISIONS.md).
+    # code from fork pull requests on a private machine.
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      has_app: ${{ steps.app.outputs.has_app }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # The repo holds no app until a design is picked. The steps below switch
+      # themselves on as soon as package.json exists.
+      - name: Look for the app
+        id: app
+        run: |
+          if [ -f package.json ]; then
+            echo "has_app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_app=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=No app yet::No package.json, so there is nothing to build or test."
+          fi
+
       # Reads the pnpm version from "packageManager" in package.json.
       - name: Set up pnpm
+        if: steps.app.outputs.has_app == 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Set up Node
+        if: steps.app.outputs.has_app == 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
 
       - name: Install dependencies
+        if: steps.app.outputs.has_app == 'true'
         run: pnpm install --frozen-lockfile
 
       - name: Format check
+        if: steps.app.outputs.has_app == 'true'
         run: pnpm format:check
 
       - name: Lint
+        if: steps.app.outputs.has_app == 'true'
         run: pnpm lint
 
       - name: Typecheck
+        if: steps.app.outputs.has_app == 'true'
         run: pnpm typecheck
 
       - name: Unit tests
+        if: steps.app.outputs.has_app == 'true'
         run: pnpm test
 
       - name: Build
+        if: steps.app.outputs.has_app == 'true'
         run: pnpm build
-
-      # Warn only: a missing photo never fails CI. The production deploy runs the
-      # strict check. The script arrives with FI-013; until then this step says so.
-      - name: Check photos (warn only)
-        run: |
-          if ! node -e 'process.exit(require("./package.json").scripts?.["check:photos"] ? 0 : 1)'; then
-            echo "::notice title=check:photos::No check:photos script yet (added in FI-013). Skipped."
-          elif ! pnpm check:photos; then
-            echo "::warning title=check:photos::Photos are missing. See this step's log for the list."
-          fi
 
   # Deploys a Vercel preview once CI has passed. Skips itself, with a notice,
   # while the Vercel secrets are absent.
   preview:
     name: Preview
     needs: ci
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && needs.ci.outputs.has_app == 'true'
     permissions:
       contents: read
       pull-requests: write
