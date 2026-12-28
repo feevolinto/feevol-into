@@ -12,7 +12,7 @@ import { site } from "@/content/site";
  */
 export function Hero() {
   return (
-    <div className="px-4 pt-[clamp(3.25rem,100svh-44.5rem,4.75rem)] text-center sm:pt-[clamp(3.5rem,50svh-15.6rem,9.75rem)]">
+    <div className="px-4 pt-[clamp(3.25rem,100svh-44.5rem,5.75rem)] text-center sm:pt-[clamp(3.5rem,62svh-20.4rem,10.6rem)]">
       <h1
         aria-label={site.tagline}
         className="text-[min(14vw,4rem)] leading-[1.15] tracking-tighter whitespace-nowrap sm:text-[min(9.6vw,5.75rem,11.8svh)]"
