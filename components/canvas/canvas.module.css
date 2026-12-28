@@ -1,0 +1,141 @@
+/*
+ * The canvas layout. It hangs on the same query as CANVAS_MEDIA rather than on React state, so
+ * the server's HTML paints the landing in its final place and hydration moves nothing.
+ * Outside the query the Tailwind classes lay the page out as a stack. Sizes are world units.
+ */
+@media (min-width: 1024px) and (min-height: 640px) and (scripting: enabled) {
+  .viewport {
+    position: fixed;
+    inset: 0;
+    /* Clip, not hidden: the browser must not scroll it to a hash or a focused element. */
+    overflow: clip;
+    background: var(--color-bg);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .viewport:active {
+    cursor: grabbing;
+  }
+
+  .dots {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(150% + 3rem);
+    height: calc(150% + 3rem);
+    transform-origin: 0 0;
+  }
+
+  /* cameraAt(0) from stops.ts, until the script takes over. tan(atan2()) divides two lengths. */
+  .world {
+    --inset: 0px;
+    --fit: min(1.5, tan(atan2(100vw, 1555px)), tan(atan2(100vh - var(--inset), 972px)));
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 7940px;
+    height: 2620px;
+    transform-origin: 0 0;
+    transform: translate(
+        calc(50vw - 1038.5px * var(--fit)),
+        calc(50vh - var(--inset) / 2 - 656px * var(--fit))
+      )
+      scale(var(--fit));
+  }
+
+  @media (max-width: 1279px) {
+    .world {
+      --inset: 72px;
+    }
+  }
+
+  .landing {
+    position: absolute;
+    top: 170px;
+    left: 261px;
+    width: 1555px;
+    max-width: none;
+    height: 972px;
+    padding: 0;
+  }
+
+  .portrait {
+    position: absolute;
+    top: 308px;
+    left: 596px;
+    width: 363px;
+  }
+
+  .title {
+    position: absolute;
+    top: 725px;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    font-size: 95px;
+  }
+
+  .sentence {
+    position: absolute;
+    top: 826px;
+    left: 447px;
+    width: 661px;
+    max-width: none;
+    margin: 0;
+    font-size: 21.6px;
+    line-height: 39px;
+  }
+
+  .folders {
+    display: contents;
+  }
+
+  .folder {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: 248px;
+    max-width: none;
+    padding: 18px 18.5px 0;
+    rotate: var(--tilt);
+  }
+
+  .folder:has([data-open]) {
+    z-index: 1;
+  }
+
+  .selection,
+  .cursor {
+    display: block;
+  }
+
+  /* The padding is room for pieces that hang over the box; content-visibility clips at its edge. */
+  .chapter {
+    position: absolute;
+    top: calc(var(--y) - 220px);
+    left: calc(var(--x) - 120px);
+    max-width: none;
+    margin: 0;
+    padding: 220px 120px 120px;
+    content-visibility: auto;
+  }
+
+  /* Before the script runs only the landing is on screen, at its place. */
+  .viewport:not([data-canvas]) .chapter {
+    visibility: hidden;
+  }
+
+  .box {
+    position: relative;
+    width: 1560px;
+    height: 1000px;
+  }
+
+  .content {
+    position: absolute;
+    inset: 0;
+  }
+}

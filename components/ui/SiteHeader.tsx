@@ -15,14 +15,17 @@ export function SiteHeader() {
   const { open } = useComment();
   const pathname = usePathname();
   return (
-    <header className="relative z-30 flex flex-wrap items-center justify-between gap-x-3 px-4 py-4 sm:px-10 sm:py-8 lg:px-16">
+    <header className="pointer-events-none relative z-30 flex flex-wrap items-center justify-between gap-x-3 px-4 py-4 sm:px-10 sm:py-8 lg:px-16">
       <Link
         href="/"
-        className="inline-flex min-h-11 items-center text-xl font-bold tracking-tight whitespace-nowrap sm:text-3xl"
+        className="pointer-events-auto inline-flex min-h-11 items-center text-xl font-bold tracking-tight whitespace-nowrap sm:text-3xl"
       >
         {site.name}
       </Link>
-      <nav aria-label="Main" className="flex items-center text-[0.9375rem] sm:text-xl">
+      <nav
+        aria-label="Main"
+        className="pointer-events-auto flex items-center text-[0.9375rem] sm:text-xl"
+      >
         <Link
           href="/about"
           aria-current={pathname === "/about" ? "page" : undefined}

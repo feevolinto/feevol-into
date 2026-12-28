@@ -1,10 +1,46 @@
-import { site } from "@/content/site";
+import Community from "@/components/landing/answers/Community";
+import Experience from "@/components/landing/answers/Experience";
+import Notes from "@/components/landing/answers/Notes";
+import Speaking from "@/components/landing/answers/Speaking";
+import { Ask } from "@/components/landing/ask/Ask";
+import { Footer } from "@/components/landing/footer/Footer";
+import { Hero } from "@/components/landing/hero/Hero";
+import { Projects } from "@/components/landing/projects/Projects";
+
+const gutter = "px-4 sm:px-10 lg:px-16";
 
 export function Landing() {
   return (
-    <main id="content" tabIndex={-1} className="px-4 py-16 text-center">
-      <h1 className="text-5xl tracking-tighter sm:text-7xl">{site.tagline}</h1>
-      <p className="mt-6 text-xl">{site.intro}</p>
-    </main>
+    <>
+      <main id="content" tabIndex={-1} className="outline-none">
+        <Hero />
+        <Ask
+          answers={{
+            projects: <Projects />,
+            experience: (
+              <div className={gutter}>
+                <Experience />
+              </div>
+            ),
+            community: (
+              <div className={gutter}>
+                <Community />
+              </div>
+            ),
+            speaking: (
+              <div className={gutter}>
+                <Speaking />
+              </div>
+            ),
+            notes: (
+              <div className={gutter}>
+                <Notes />
+              </div>
+            ),
+          }}
+        />
+      </main>
+      <Footer />
+    </>
   );
 }

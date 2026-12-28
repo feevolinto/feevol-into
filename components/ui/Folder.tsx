@@ -15,6 +15,8 @@ type FolderProps = {
   href: string;
   /** Sets the width. Open photos reach about 40% past either side. */
   className?: string;
+  /** Starts open, and closes once another folder is used. */
+  defaultOpen?: boolean;
 };
 
 type Slot = { x: number; bottom: number; rotation: number; front?: boolean };
@@ -41,8 +43,8 @@ function photoWidth(photo: PhotoId, front?: boolean): number {
  * A link that opens like a folder: hover or focus fans the photos out, a click follows the link.
  * On touch the first tap opens it and the second goes. While open the link has `data-open`.
  */
-export function Folder({ label, tone, photos, href, className }: FolderProps) {
-  const [open, setOpen] = useState(false);
+export function Folder({ label, tone, photos, href, className, defaultOpen = false }: FolderProps) {
+  const [open, setOpen] = useState(defaultOpen);
   const link = useRef<HTMLAnchorElement>(null);
   const tapOpens = useRef(false);
 
@@ -52,8 +54,19 @@ export function Folder({ label, tone, photos, href, className }: FolderProps) {
     function closeOutside(event: PointerEvent) {
       if (!link.current?.contains(event.target as Node)) setOpen(false);
     }
+    // A folder that started open has no pointer or focus to lose, so another one closes it.
+    function closeForAnother(event: Event) {
+      const other = (event.target as Element).closest?.("[data-folder]");
+      if (other && other !== link.current) setOpen(false);
+    }
     document.addEventListener("pointerdown", closeOutside);
-    return () => document.removeEventListener("pointerdown", closeOutside);
+    document.addEventListener("pointerover", closeForAnother);
+    document.addEventListener("focusin", closeForAnother);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("pointerover", closeForAnother);
+      document.removeEventListener("focusin", closeForAnother);
+    };
   }, [open]);
 
   return (
@@ -61,6 +74,7 @@ export function Folder({ label, tone, photos, href, className }: FolderProps) {
       ref={link}
       href={href}
       draggable={false}
+      data-folder
       data-open={open || undefined}
       className={cn(
         "group/folder block rounded-2xl text-center [-webkit-touch-callout:none]",
@@ -115,7 +129,7 @@ export function Folder({ label, tone, photos, href, className }: FolderProps) {
 
         <span className="absolute inset-x-0 bottom-0 z-2 h-[76%] origin-bottom rounded-[0.9rem] bg-(--tone) transition-transform duration-250 group-data-open/folder:transform-[perspective(1440px)_rotateX(-35deg)]" />
       </span>
-      <span className="mt-3 block font-hand text-2xl leading-tight sm:relative sm:left-1/2 sm:w-max sm:-translate-x-1/2 sm:text-3xl">
+      <span className="mt-3 block font-hand text-2xl leading-tight text-balance sm:relative sm:left-1/2 sm:w-max sm:-translate-x-1/2 sm:text-3xl">
         {label}
       </span>
     </a>
