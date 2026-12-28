@@ -4,6 +4,7 @@ import { useState } from "react";
 import { flushSync } from "react-dom";
 
 import { ExperienceGroup } from "@/components/landing/answers/ExperienceGroup";
+import { ToolLoop } from "@/components/landing/answers/ToolLoop";
 import {
   type ExperienceGroup as Group,
   defaultExperienceGroup,
@@ -42,6 +43,7 @@ export default function Experience() {
         ))}
       </div>
       <p className="mt-4 pl-(--heading) font-hand text-3xl lg:text-4xl">{experienceClosing}</p>
+      <ToolLoop />
     </div>
   );
 }

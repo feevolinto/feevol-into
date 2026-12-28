@@ -8,6 +8,7 @@ import Speaking from "@/components/landing/answers/Speaking";
 import { CommentProvider } from "@/components/ui/CommentDialog";
 import { articles, paper } from "@/content/notes";
 import { photos } from "@/content/photos";
+import { tools, toolsLabel } from "@/content/tools";
 
 beforeEach(() => {
   // jsdom has no Web Animations.
@@ -70,12 +71,23 @@ describe("Experience", () => {
     expect(shown()).toBe("true");
   });
 
-  it("leaves out Work in production, where it has no facts yet", () => {
+  it("names each looping tool once for a screen reader", () => {
+    render(<Experience />);
+    const loop = within(screen.getByRole("region", { name: toolsLabel }));
+    const named = loop.getAllByRole("listitem").map((item) => item.textContent);
+    expect(named.toSorted()).toEqual(
+      Object.values(tools)
+        .map(({ name }) => name)
+        .toSorted(),
+    );
+  });
+
+  it("lists the groups in order, without placeholders in production", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("NEXT_PUBLIC_SHOW_TODOS", "");
     render(<Experience />);
-    expect(screen.queryByRole("button", { name: "Work" })).not.toBeInTheDocument();
-    expect(heading("Education")).toBeInTheDocument();
+    const groups = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(groups).toEqual(["Work", "Certifications", "Community", "Competitions", "Education"]);
     expect(screen.queryByText(/Todo:/)).not.toBeInTheDocument();
   });
 });

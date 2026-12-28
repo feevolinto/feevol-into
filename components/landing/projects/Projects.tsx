@@ -10,7 +10,7 @@ import { COPIES, toMiddle, useCarousel } from "@/components/landing/projects/use
 import { useFirstBuild } from "@/components/landing/projects/useFirstBuild";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { SelectionBox } from "@/components/ui/SelectionBox";
-import { projects } from "@/content/projects";
+import { projects, projectsHeading } from "@/content/projects";
 import { cn } from "@/lib/cn";
 
 const count = projects.length;
@@ -36,7 +36,6 @@ export function Projects() {
       onKeyDown={onKeyDown}
       className="@container"
     >
-      <h2 className="sr-only">Projects</h2>
       <div className="[--card:min(660px,100cqw-4rem)]">
         <div className="relative">
           <div
@@ -69,7 +68,13 @@ export function Projects() {
           </div>
         </div>
 
-        <div className="relative mx-auto mt-8 flex w-(--card) flex-col gap-3 sm:flex-row-reverse sm:justify-between">
+        <h2
+          data-piece="caption"
+          className="mx-auto mt-6 w-(--card) text-base font-medium tracking-normal text-mute sm:text-lg"
+        >
+          {projectsHeading}
+        </h2>
+        <div className="relative mx-auto mt-2 flex w-(--card) flex-col gap-3 sm:flex-row-reverse sm:justify-between">
           <div
             data-piece="controls"
             className="flex shrink-0 items-center gap-2.5 self-start max-sm:w-full"

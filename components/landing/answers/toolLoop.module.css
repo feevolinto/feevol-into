@@ -1,0 +1,72 @@
+.loop {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 1.5rem;
+  padding-block: 0.5rem;
+  overflow: hidden;
+  font-family: var(--font-google-sans-code), ui-monospace, monospace;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+
+  @media (width >= 64rem) {
+    font-size: 1.25rem;
+  }
+}
+
+.row {
+  display: flex;
+  width: max-content;
+}
+
+/* The gap also follows the last tool, so half the row is exactly one turn of the loop. */
+.list,
+.copy {
+  display: flex;
+  flex-shrink: 0;
+  gap: 3.25rem;
+  padding-right: 3.25rem;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row {
+    animation: loop 48s linear infinite;
+  }
+
+  .row:nth-child(even) {
+    animation-direction: reverse;
+  }
+
+  .loop:hover .row {
+    animation-play-state: paused;
+  }
+}
+
+/* Standing still, every tool has to be in view. */
+@media (prefers-reduced-motion: reduce) {
+  .loop {
+    mask-image: none;
+  }
+
+  .row {
+    width: auto;
+  }
+
+  .list {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    gap: 1.25rem 2.5rem;
+    padding-right: 0;
+  }
+
+  .copy {
+    display: none;
+  }
+}
+
+@keyframes loop {
+  to {
+    transform: translateX(-50%);
+  }
+}

@@ -1,5 +1,7 @@
 import type { ExperienceEntry } from "@/content/experience";
+import { ToolLogo } from "@/components/landing/answers/ToolLogo";
 import { Todo } from "@/components/ui/Todo";
+import { tools } from "@/content/tools";
 import { cn } from "@/lib/cn";
 import { isShown } from "@/lib/todo";
 
@@ -27,6 +29,16 @@ export function ExperienceEntryRow({ entry, selected, onSelect }: ExperienceEntr
         {entry.summary && isShown(entry.summary) && (
           <span className="mt-1 block leading-snug text-mute">
             <Todo value={entry.summary} />
+          </span>
+        )}
+        {entry.tools && (
+          <span className="mt-2 flex flex-wrap gap-3 text-lg lg:text-xl">
+            {entry.tools.map((id) => (
+              <span key={id} title={tools[id].name}>
+                <ToolLogo id={id} />
+                <span className="sr-only">{tools[id].name}</span>
+              </span>
+            ))}
           </span>
         )}
       </span>
