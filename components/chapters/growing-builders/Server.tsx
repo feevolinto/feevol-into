@@ -72,7 +72,7 @@ export function Server({ layout, built }: ChapterProps) {
         aria-label={`Photos: ${part.label}`}
         className={cn(
           "pointer-events-none absolute transition-[opacity,translate,visibility] duration-250",
-          canvas ? "left-[1080px] w-[460px]" : "inset-x-0",
+          canvas ? "left-[1160px] w-[460px]" : "inset-x-0",
           isOpen ? "opacity-100" : "invisible translate-y-3 opacity-0",
         )}
         // Two photos leave the top of their box empty, so stacked they move up by half of that.
@@ -105,13 +105,13 @@ export function Server({ layout, built }: ChapterProps) {
   if (canvas) {
     return (
       <>
-        <div className="absolute top-[-44px] left-[674px] w-[417px]">
+        <div className="absolute top-[-44px] left-[754px] w-[417px]">
           {drawing}
           {buttons}
         </div>
         <p
           aria-hidden
-          className="absolute top-[832px] left-[435px] rotate-2 font-hand text-[42px] leading-none whitespace-nowrap text-blue"
+          className="absolute top-[832px] left-[515px] rotate-2 font-hand text-[42px] leading-none whitespace-nowrap text-blue"
         >
           <Hint />
           <svg
