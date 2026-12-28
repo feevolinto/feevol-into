@@ -11,7 +11,6 @@ import {
   StoresFigure,
 } from "@/components/chapters/competitions/figures";
 import { SwapItem } from "@/components/chapters/competitions/SwapItem";
-import { AgentCursor } from "@/components/ui/AgentCursor";
 import { Pill } from "@/components/ui/Pill";
 import { cn } from "@/lib/cn";
 
@@ -37,9 +36,6 @@ export function Result({ chosen, wide }: ResultProps) {
             <Outcome {...competition} wide={wide} />
           </SwapItem>
         ))}
-      </div>
-      <div className="mt-6 flex justify-end pr-[8%]">
-        <AgentCursor role="solutions" className="text-lg" />
       </div>
     </div>
   );

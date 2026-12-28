@@ -10,12 +10,21 @@
     /* Clip, not hidden: the browser must not scroll it to a hash or a focused element. */
     overflow: clip;
     background: var(--color-bg);
-    cursor: grab;
     touch-action: none;
     user-select: none;
   }
 
-  .viewport:active {
+  .viewport[data-tool="hand"] .world,
+  .viewport[data-tool="hand"] .world * {
+    cursor: grab;
+  }
+
+  .viewport[data-tool="hand"] {
+    cursor: grab;
+  }
+
+  .viewport[data-tool="hand"]:active,
+  .viewport[data-tool="hand"]:active .world * {
     cursor: grabbing;
   }
 
@@ -30,8 +39,13 @@
 
   /* cameraAt(0) from stops.ts, until the script takes over. tan(atan2()) divides two lengths. */
   .world {
-    --inset: 0px;
-    --fit: min(1.5, tan(atan2(100vw, 1555px)), tan(atan2(100vh - var(--inset), 972px)));
+    --top: 36px;
+    --bottom: 84px;
+    --fit: min(
+      1.5,
+      tan(atan2(100vw, 1555px)),
+      tan(atan2(100vh - var(--top) - var(--bottom), 972px))
+    );
 
     position: absolute;
     top: 0;
@@ -41,15 +55,9 @@
     transform-origin: 0 0;
     transform: translate(
         calc(50vw - 1038.5px * var(--fit)),
-        calc(50vh - var(--inset) / 2 - 656px * var(--fit))
+        calc(50vh + (var(--top) - var(--bottom)) / 2 - 656px * var(--fit))
       )
       scale(var(--fit));
-  }
-
-  @media (max-width: 1279px) {
-    .world {
-      --inset: 72px;
-    }
   }
 
   .landing {

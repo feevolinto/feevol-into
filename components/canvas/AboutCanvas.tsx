@@ -3,6 +3,7 @@
 import {
   type MouseEvent,
   useCallback,
+  useEffect,
   useEffectEvent,
   useLayoutEffect,
   useRef,
@@ -10,24 +11,30 @@ import {
 } from "react";
 
 import { AboutLanding } from "@/components/canvas/AboutLanding";
-import { CanvasControl } from "@/components/canvas/CanvasControl";
 import { ChapterFrame } from "@/components/canvas/ChapterFrame";
+import { Minimap } from "@/components/canvas/Minimap";
+import { Toolbar } from "@/components/canvas/Toolbar";
 import { Wires } from "@/components/canvas/Wires";
-import { isBuilt, markBuilt, useBuilt } from "@/components/canvas/buildState";
+import { clearBuilt, isBuilt, markBuilt, useBuilt } from "@/components/canvas/buildState";
 import styles from "@/components/canvas/canvas.module.css";
 import {
   type CameraControl,
   type Position,
   controlCamera,
 } from "@/components/canvas/controlCamera";
-import { watchGestures } from "@/components/canvas/gestures";
+import type { Camera, Size } from "@/components/canvas/camera";
+import { type Tool, watchGestures } from "@/components/canvas/gestures";
 import { CANVAS_MEDIA } from "@/components/canvas/media";
 import { type Piece, measurePieces } from "@/components/canvas/pieces";
 import { placeOf, stops } from "@/components/canvas/stops";
 import { FeevolCursor } from "@/components/ui/FeevolCursor";
-import { type ChapterId, chapters } from "@/content/chapters";
+import { type ChapterId, WORLD, chapters } from "@/content/chapters";
 import { cn } from "@/lib/cn";
 import { useMediaQuery, useReducedMotion } from "@/lib/media";
+
+/** At each stop of the tour: the flight, the build, and time to look. */
+const TOUR_STOP_MS = 5500;
+const REVEAL_GAP_MS = 180;
 
 type Scenes = Partial<Record<ChapterId, Piece[]>>;
 
@@ -48,10 +55,17 @@ export function AboutCanvas() {
   const [scenes, setScenes] = useState<Scenes>({});
   const [position, setPosition] = useState<Position>({ place: 0, overview: false });
 
+  const [tool, setTool] = useState<Tool>("pointer");
+  /** The place the tour is at, while there is one. */
+  const [tour, setTour] = useState<number>();
+
   const viewport = useRef<HTMLElement>(null);
   const world = useRef<HTMLDivElement>(null);
   const dots = useRef<HTMLDivElement>(null);
   const camera = useRef<CameraControl>(null);
+  const percent = useRef<HTMLSpanElement>(null);
+  const frame = useRef<HTMLSpanElement>(null);
+  const reveals = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   /** Sends the agents to a chapter that is not built yet. */
   function build(place: number) {
@@ -94,10 +108,83 @@ export function AboutCanvas() {
     if (chapter) document.getElementById(chapter.slug)?.scrollIntoView();
   });
 
+  function showCamera({ x, y, scale }: Camera, size: Size) {
+    if (percent.current) percent.current.textContent = `${Math.round(scale * 100)}%`;
+    if (frame.current) {
+      Object.assign(frame.current.style, {
+        left: `${(-x / scale / WORLD.width) * 100}%`,
+        top: `${(-y / scale / WORLD.height) * 100}%`,
+        width: `${(size.width / scale / WORLD.width) * 100}%`,
+        height: `${(size.height / scale / WORLD.height) * 100}%`,
+      });
+    }
+  }
+
+  const currentTool = useEffectEvent(() => tool);
+
+  const visit = useEffectEvent((place: number) => {
+    setHash(place, "replace");
+    camera.current?.flyTo(place, () => build(place));
+  });
+
+  useEffect(() => {
+    if (tour === undefined || !canvas) return;
+    visit(tour);
+    const timer = setTimeout(() => {
+      if (tour + 1 < stops.length) return setTour(tour + 1);
+      setTour(undefined);
+      camera.current?.flyTo("overview");
+    }, TOUR_STOP_MS);
+    // Whoever reaches for the canvas has taken over. The toolbar's own button stops it by itself.
+    function takeOver(event: Event) {
+      if ((event.target as Element).closest?.("[data-canvas-ui]")) return;
+      setTour(undefined);
+    }
+    const events = ["pointerdown", "wheel", "keydown"] as const;
+    events.forEach((type) => window.addEventListener(type, takeOver, { passive: true }));
+    return () => {
+      clearTimeout(timer);
+      events.forEach((type) => window.removeEventListener(type, takeOver));
+    };
+  }, [tour, canvas]);
+
+  /** All the agents at once, seen from above. */
+  function revealAll() {
+    setTour(undefined);
+    camera.current?.flyTo("overview", () => {
+      reveals.current = chapters.map((_, index) =>
+        setTimeout(() => build(index + 1), index * REVEAL_GAP_MS),
+      );
+    });
+  }
+
+  function startOver() {
+    setTour(undefined);
+    reveals.current.forEach(clearTimeout);
+    setScenes({});
+    clearBuilt();
+    setHash(0, "replace");
+    camera.current?.flyTo(0);
+  }
+
+  function goTo(place: number) {
+    setTour(undefined);
+    setHash(place, "replace");
+    open(place);
+  }
+
   useLayoutEffect(() => {
     if (!canvas) return scrollToPlace();
-    const control = controlCamera(viewport.current!, world.current!, dots.current!, setPosition);
-    const stopGestures = watchGestures(viewport.current!, world.current!, control);
+    const control = controlCamera(
+      viewport.current!,
+      world.current!,
+      dots.current!,
+      setPosition,
+      showCamera,
+    );
+    const stopGestures = watchGestures(viewport.current!, world.current!, control, () =>
+      currentTool(),
+    );
     camera.current = control;
     const start = startAtHash();
     window.addEventListener("hashchange", openHash);
@@ -115,6 +202,7 @@ export function AboutCanvas() {
     if (!canvas || event.defaultPrevented) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const target = event.target as Element;
+    if (target.closest("[data-canvas-ui]")) return;
 
     const link = target.closest<HTMLAnchorElement>("a[href^='#']");
     const linked = link && placeOf(link.hash);
@@ -139,6 +227,7 @@ export function AboutCanvas() {
       id="content"
       tabIndex={-1}
       data-canvas={canvas || undefined}
+      data-tool={tool}
       onClick={onClick}
       className={cn("outline-none", styles.viewport)}
     >
@@ -160,14 +249,33 @@ export function AboutCanvas() {
         <FeevolCursor className={canvas ? "text-[1.5rem]" : "text-sm sm:text-base"} />
       </div>
       {canvas && (
-        <CanvasControl
-          position={position}
-          onGo={(place) => {
-            setHash(place, "replace");
-            camera.current?.flyTo(place);
-          }}
-          onOverview={() => camera.current?.flyTo("overview")}
-        />
+        <>
+          <span
+            aria-hidden
+            className="pointer-events-none fixed inset-x-0 bottom-0 z-10 h-28 bg-linear-to-t from-bg from-20% via-bg/70 via-60% to-bg/0"
+          />
+          <Toolbar
+            position={position}
+            built={built}
+            tool={tool}
+            touring={tour !== undefined}
+            percent={percent}
+            onTool={setTool}
+            onGo={goTo}
+            onTour={() => setTour(tour === undefined ? 1 : undefined)}
+            onRevealAll={revealAll}
+            onStartOver={startOver}
+            onZoom={(factor) => {
+              setTour(undefined);
+              camera.current?.stepZoom(factor);
+            }}
+            onFit={() => {
+              setTour(undefined);
+              camera.current?.flyTo("overview");
+            }}
+          />
+          <Minimap built={built} frame={frame} onGo={goTo} />
+        </>
       )}
     </main>
   );

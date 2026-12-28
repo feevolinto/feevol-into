@@ -1,4 +1,3 @@
-import { AgentCursor } from "@/components/ui/AgentCursor";
 import { PhotoPrint } from "@/components/ui/PhotoPrint";
 import { community } from "@/content/community";
 import { cn } from "@/lib/cn";
@@ -14,21 +13,10 @@ const spots = [
 ];
 
 export default function Community() {
-  const cursors = community.cursors.map((cursor) => (
-    <AgentCursor
-      key={cursor.label}
-      {...cursor}
-      className={cursor.role === "engineer" ? "mt-5" : undefined}
-    />
-  ));
-
   return (
     <div className="mx-auto grid w-full max-w-[80.25rem] gap-10 text-left lg:grid-cols-[minmax(0,1fr)_minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-x-8 lg:gap-y-6">
       <div className="mx-auto w-full max-w-lg self-center text-center text-sm sm:text-base lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:max-w-none">
-        <div className="flex items-start justify-between px-[8%] lg:pr-0">
-          {cursors.slice(0, 2)}
-        </div>
-        <p className="mt-4 font-bold tracking-tighter">
+        <p className="font-bold tracking-tighter">
           <span className="block text-[clamp(7rem,12.4vw,11.25rem)] leading-[0.95]">
             {community.memberCount}
           </span>{" "}
@@ -40,8 +28,7 @@ export default function Community() {
         <h2 className="mt-4 text-xl font-semibold tracking-[-0.01em] lg:text-[1.625rem]">
           {community.headline}
         </h2>
-        <div className="mt-8 flex items-start justify-between px-[4%]">{cursors.slice(2)}</div>
-        <p className="-rotate-3 pl-[12%] font-hand text-4xl lg:text-5xl">{community.invite}</p>
+        <p className="mt-8 -rotate-3 font-hand text-4xl lg:text-5xl">{community.invite}</p>
       </div>
 
       <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-6 lg:contents">

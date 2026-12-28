@@ -2,7 +2,6 @@ import { ChapterHeading } from "@/components/chapters/ChapterHeading";
 import { InnovationCup } from "@/components/chapters/growing-builders/InnovationCup";
 import { Server } from "@/components/chapters/growing-builders/Server";
 import type { ChapterProps } from "@/components/chapters/types";
-import { AgentCursor } from "@/components/ui/AgentCursor";
 import { getChapter } from "@/content/chapters";
 
 const intro =
@@ -66,10 +65,7 @@ export default function GrowingBuilders({ layout, built }: ChapterProps) {
       <Server layout="stacked" built={built} />
       <div className="max-w-xl px-2 pt-4">
         <InnovationCup />
-        <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
-          <p className="font-hand text-3xl leading-none">{cup}</p>
-          <AgentCursor role="community" className="text-sm" />
-        </div>
+        <p className="mt-6 font-hand text-3xl leading-none">{cup}</p>
       </div>
     </div>
   );

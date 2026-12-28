@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { PhotoPop } from "@/components/ui/PhotoPop";
 import { photos } from "@/content/photos";
 
 const line = {
@@ -18,7 +19,11 @@ export function PortraitChip() {
       data-feevol-home
       className="relative inline-block h-[0.7em] w-[1.42em] enter [--delay:180ms] [--from-y:-0.35em]"
     >
-      <span className="absolute inset-x-0 top-1/2 h-[1.03em] -translate-y-1/2 -rotate-4 overflow-hidden rounded-[0.25em] border-[0.047em] border-raise bg-sky">
+      <PhotoPop
+        label="Spin Feevol’s photo"
+        className="absolute inset-x-0 top-1/2 h-[1.03em] -translate-y-1/2 -rotate-4 rounded-[0.25em]"
+        photoClassName="rounded-[0.25em] border-[0.047em] border-raise bg-sky"
+      >
         <Image
           src={src}
           width={width}
@@ -28,7 +33,7 @@ export function PortraitChip() {
           preload
           className="absolute top-[2%] left-[4%] w-[94%] max-w-none"
         />
-      </span>
+      </PhotoPop>
       <span
         aria-hidden
         className="absolute right-[89%] bottom-[178%] -rotate-8 font-hand text-[0.36em] leading-none"

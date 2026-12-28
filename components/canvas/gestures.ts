@@ -27,8 +27,16 @@ const arrows: Record<string, [number, number]> = {
   ArrowDown: [0, -KEY_STEP],
 };
 
+/** The pointer clicks things and pans from empty space. The hand pans from anywhere. */
+export type Tool = "pointer" | "hand";
+
 /** Pan, pinch, wheel and keyboard, and keeping the focused element in view. */
-export function watchGestures(canvas: HTMLElement, world: HTMLElement, camera: CameraControl) {
+export function watchGestures(
+  canvas: HTMLElement,
+  world: HTMLElement,
+  camera: CameraControl,
+  getTool: () => Tool,
+) {
   const listeners = new AbortController();
   const { signal } = listeners;
   const pointers = new Map<number, Point>();
@@ -49,7 +57,9 @@ export function watchGestures(canvas: HTMLElement, world: HTMLElement, camera: C
       pointers.delete(event.pointerId);
       if (pointers.size === 0) {
         dragged = false;
-        canPan = !target.closest(CONTROLS) && !scrollerOf(target, canvas);
+        canPan =
+          !target.closest("[data-canvas-ui]") &&
+          (getTool() === "hand" || (!target.closest(CONTROLS) && !scrollerOf(target, canvas)));
         if (canPan) camera.hold();
       }
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -96,7 +106,10 @@ export function watchGestures(canvas: HTMLElement, world: HTMLElement, camera: C
   canvas.addEventListener(
     "click",
     (event) => {
-      if (!dragged) return;
+      // A click made with the keyboard has no detail, and always counts.
+      const held =
+        getTool() === "hand" && event.detail > 0 && world.contains(event.target as Element);
+      if (!dragged && !held) return;
       event.preventDefault();
       event.stopPropagation();
     },

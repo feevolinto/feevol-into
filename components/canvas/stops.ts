@@ -9,8 +9,8 @@ import {
 } from "@/components/canvas/camera";
 import { CHAPTER_SIZE, cellOrigin, chapters } from "@/content/chapters";
 
-/** Clear of the header above and the control below. */
-export const SAFE_AREA: Insets = { top: 84, right: 24, bottom: 88, left: 24 };
+/** Clear of the header above and the toolbar below. */
+export const SAFE_AREA: Insets = { top: 72, right: 24, bottom: 88, left: 24 };
 
 /** The landing fills a 1440 x 900 window exactly. canvas.module.css has the same numbers. */
 const LANDING: Rect = { x: 261, y: 170, width: 1555, height: 972 };
@@ -42,12 +42,13 @@ export function placeOf(hash: string): number | undefined {
   return place < 0 ? undefined : place;
 }
 
+/** Clears the open folder from the header and the sentence from the toolbar. Also in canvas.module.css. */
+const LANDING_INSETS: Insets = { ...NO_INSETS, top: 36, bottom: 84 };
+
 export function cameraAt(place: number, view: Size): Camera {
   const { rect } = stops[place]!;
-  // On a narrow window the control would cover the end of the landing's sentence.
-  const landingInsets = { ...NO_INSETS, bottom: view.width < 1280 ? 72 : 0 };
   return place === 0
-    ? fit(rect, view, { insets: landingInsets, max: 1.5 })
+    ? fit(rect, view, { insets: LANDING_INSETS, max: 1.5 })
     : fit(rect, view, { insets: SAFE_AREA, min: 0.6, max: 1.25 });
 }
 

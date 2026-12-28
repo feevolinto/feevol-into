@@ -1,7 +1,6 @@
 import { ChapterHeading } from "@/components/chapters/ChapterHeading";
 import type { ChapterProps } from "@/components/chapters/types";
 import { NightSlider } from "@/components/chapters/where-it-started/NightSlider";
-import { AgentCursor } from "@/components/ui/AgentCursor";
 import { CheckIcon } from "@/components/ui/icons";
 import { PhotoPrint } from "@/components/ui/PhotoPrint";
 import { Pill } from "@/components/ui/Pill";
@@ -93,7 +92,6 @@ export default function WhereItStarted({ layout }: ChapterProps) {
           />
         </div>
       </div>
-      {canvas && <AgentCursor role="designer" className="text-2xl" style={at(690, 945)} />}
     </div>
   );
 }

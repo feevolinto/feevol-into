@@ -3,7 +3,8 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import { AboutCanvas } from "@/components/canvas/AboutCanvas";
+import { AboutCanvas as Canvas } from "@/components/canvas/AboutCanvas";
+import { CommentProvider } from "@/components/ui/CommentDialog";
 import { type Chapter, type ChapterId, chapters } from "@/content/chapters";
 
 // The chapters have their own tests. These stand-ins show what the canvas gives them.
@@ -24,6 +25,12 @@ vi.mock("@/components/chapters", async () => {
     ) as Record<ChapterId, unknown>,
   };
 });
+
+const AboutCanvas = () => (
+  <CommentProvider>
+    <Canvas />
+  </CommentProvider>
+);
 
 let wide: boolean;
 let reduced: boolean;
@@ -196,24 +203,64 @@ test("panning interrupts a flight, and the chapter is still built", () => {
   expect(content("competitions")).not.toHaveAttribute("inert");
 });
 
-test("the control walks the story in order and toggles the overview", () => {
-  render(<AboutCanvas />);
-  const previous = buildButton("Previous");
-  expect(previous).toHaveAttribute("aria-disabled", "true");
-  fireEvent.click(buildButton("Next: Where it started"));
-  fireEvent.click(buildButton("Next: UP for CS"));
-  expect(place()).toBe("UP for CS");
-  expect(content("up-for-cs")).toHaveAttribute("inert"); // walking past does not build
+const goTo = (label: string) => {
+  fireEvent.click(buildButton("Chapters"));
+  fireEvent.click(screen.getByRole("button", { name: label }));
+};
 
-  fireEvent.click(buildButton("Overview"));
-  expect(place()).toBe("Overview");
-  fireEvent.click(buildButton("Overview"));
+test("the chapter list flies to a chapter and builds it, and Fit shows everything", () => {
+  render(<AboutCanvas />);
+  goTo("UP for CS");
   expect(place()).toBe("UP for CS");
+  expect(location.hash).toBe("#up-for-cs");
+  wait(800);
+  wait(1600);
+  expect(content("up-for-cs")).not.toHaveAttribute("inert");
+
+  fireEvent.click(buildButton("Fit"));
+  expect(place()).toBe("Overview");
+});
+
+test("Reveal all builds every chapter, and Start over takes them back", () => {
+  render(<AboutCanvas />);
+  fireEvent.click(buildButton("Reveal all"));
+  wait(800);
+  wait(1300);
+  wait(1600);
+  expect(document.querySelector("[data-content][inert]")).toBeNull();
+
+  fireEvent.click(buildButton("Start over"));
+  expect(content("up-for-cs")).toHaveAttribute("inert");
+  expect(place()).toBe("Hello");
+});
+
+test("the tour goes from chapter to chapter until the visitor takes over", () => {
+  render(<AboutCanvas />);
+  fireEvent.click(buildButton("Show me around"));
+  expect(place()).toBe("Where it started");
+  wait(5500);
+  expect(place()).toBe("UP for CS");
+  wait(800); // the flight
+  fireEvent.wheel(world(), { deltaX: 1 });
+  wait(12000);
+  expect(place()).toBe("UP for CS");
+});
+
+test("the hand pans from a link and does not follow it", () => {
+  render(<AboutCanvas />);
+  fireEvent.click(buildButton("Hand"));
+  const link = screen.getByRole("link", { name: "competitions" });
+  const before = world().style.transform;
+  drag(link.firstElementChild!, 200);
+  expect(world().style.transform).not.toBe(before);
+  wait(0);
+  fireEvent.click(link, { detail: 1 });
+  expect(location.hash).toBe("");
 });
 
 test("a window that becomes too small shows every chapter, at the same place", () => {
   render(<AboutCanvas />);
-  fireEvent.click(buildButton("Next: Where it started"));
+  goTo("Where it started");
   wait(800);
   wide = false;
   act(() => mediaListeners.forEach((listener) => listener()));

@@ -34,6 +34,7 @@ export function FeevolCursor({ className }: { className?: string }) {
     if (!parent || !("IntersectionObserver" in window)) return;
     const pointer = cursor.current!;
     const box = selection.current!;
+    const wide = window.matchMedia("(min-width: 1024px)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const observed = new WeakSet<Element>();
@@ -77,8 +78,10 @@ export function FeevolCursor({ className }: { className?: string }) {
 
     async function visit(stop: HTMLElement) {
       const isNew = !visited.has(stop);
-      // Beside a heading, where the text under it stays readable.
-      const [across, down] = stop.dataset.feevol === "beside" ? [1.03, 0.3] : [0.9, 0.85];
+      // Beside what has text or controls right under it. "lg:beside" is for what fills a small screen.
+      const where = stop.dataset.feevol;
+      const beside = where === "beside" || (where === "lg:beside" && wide.matches);
+      const [across, down] = beside ? [1.03, 0.3] : [0.9, 0.85];
       visited.add(stop);
       current = stop;
       box.style.opacity = "0";
@@ -218,7 +221,7 @@ export function FeevolCursor({ className }: { className?: string }) {
       >
         <AgentCursor
           role="feevol"
-          className="transition-opacity group-data-near/feevol:opacity-20 [&>span]:transition-opacity max-lg:group-data-resting/feevol:[&>span]:opacity-0"
+          className="transition-opacity group-data-near/feevol:opacity-20 [&_[data-name]]:transition-opacity max-lg:group-data-resting/feevol:[&_[data-name]]:opacity-0"
         />
       </span>
     </div>

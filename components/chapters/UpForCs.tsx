@@ -2,7 +2,6 @@ import { ChapterHeading } from "@/components/chapters/ChapterHeading";
 import type { ChapterProps } from "@/components/chapters/types";
 import { IdCard } from "@/components/chapters/up-for-cs/IdCard";
 import { PlayHint } from "@/components/chapters/where-it-started/PlayHint";
-import { AgentCursor } from "@/components/ui/AgentCursor";
 import { PhotoPrint } from "@/components/ui/PhotoPrint";
 import { getChapter } from "@/content/chapters";
 import { projects } from "@/content/projects";
@@ -92,7 +91,6 @@ export default function UpForCs({ layout }: ChapterProps) {
           className={canvas ? "origin-top-left text-[25px]" : "text-xl"}
         />
       </div>
-      {canvas && <AgentCursor role="engineer" className="text-[23px]" style={at(1089, 671)} />}
     </div>
   );
 }

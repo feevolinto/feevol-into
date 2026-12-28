@@ -16,7 +16,6 @@ import {
   wall,
 } from "@/components/chapters/off-the-clock/wall";
 import type { ChapterProps } from "@/components/chapters/types";
-import { AgentCursor } from "@/components/ui/AgentCursor";
 import { getChapter } from "@/content/chapters";
 import { isShown } from "@/lib/todo";
 
@@ -110,7 +109,6 @@ export default function OffTheClock({ layout, built }: ChapterProps) {
             {...monitor}
             className="absolute top-[209px] left-[729px] w-[558px] text-[15.3px]"
           />
-          <AgentCursor role="designer" className="absolute top-[405px] left-[1017px] text-[19px]" />
           <InstantCamera {...camera} className="absolute top-[216px] left-[504px]" />
           <Hint className="absolute top-[582px] left-[338px]">press me</Hint>
           <HintArrow className="absolute top-[529px] left-[437px] w-14" />

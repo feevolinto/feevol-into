@@ -3,7 +3,6 @@ import Image from "next/image";
 import { ChapterHeading } from "@/components/chapters/ChapterHeading";
 import { WorkshopStack } from "@/components/chapters/sharing-what-i-learn/WorkshopStack";
 import type { ChapterProps } from "@/components/chapters/types";
-import { AgentCursor } from "@/components/ui/AgentCursor";
 import { Highlighter } from "@/components/ui/Highlighter";
 import { PhotoPrint } from "@/components/ui/PhotoPrint";
 import { getChapter } from "@/content/chapters";
@@ -70,10 +69,6 @@ export default function SharingWhatILearn({ layout }: ChapterProps) {
           <p className="absolute top-[736px] left-[644px] w-[575px] font-hand text-[53px] leading-[55px]">
             {quote}
           </p>
-          <AgentCursor
-            role="community"
-            className="absolute top-[805px] left-[1254px] text-[26px]"
-          />
         </div>
       </>
     );
@@ -103,12 +98,9 @@ export default function SharingWhatILearn({ layout }: ChapterProps) {
           />
         </div>
       </div>
-      <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
-        <p className="max-w-[13em] font-hand text-[clamp(1.875rem,9vw,2.75rem)] leading-tight">
-          {quote}
-        </p>
-        <AgentCursor role="community" className="text-sm" />
-      </div>
+      <p className="max-w-[13em] font-hand text-[clamp(1.875rem,9vw,2.75rem)] leading-tight">
+        {quote}
+      </p>
     </div>
   );
 }

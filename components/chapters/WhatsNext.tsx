@@ -2,11 +2,10 @@ import { ChapterHeading } from "@/components/chapters/ChapterHeading";
 import type { ChapterProps } from "@/components/chapters/types";
 import { ContactLinks } from "@/components/chapters/whats-next/ContactLinks";
 import { IdeaBox } from "@/components/chapters/whats-next/IdeaBox";
-import { AgentCursor } from "@/components/ui/AgentCursor";
 import { getChapter } from "@/content/chapters";
 import { site } from "@/content/site";
 import { cn } from "@/lib/cn";
-import type { AgentRole } from "@/lib/tone";
+import { type AgentRole, agentRoles, toneFill } from "@/lib/tone";
 
 const intro = "Leave a comment or send me the idea, even if it’s half done.";
 
@@ -29,7 +28,7 @@ export default function WhatsNext({ layout }: ChapterProps) {
       layout={layout}
     />
   );
-  const cursors = (
+  const roles = (
     <ul className={canvas ? "text-[23px]" : "mt-12 text-lg"}>
       {agents.map(({ role, at, stacked }) => (
         <li
@@ -37,7 +36,14 @@ export default function WhatsNext({ layout }: ChapterProps) {
           className={cn("w-fit", canvas ? "absolute" : stacked)}
           style={canvas ? at : undefined}
         >
-          <AgentCursor role={role} aria-hidden={false} />
+          <span
+            className={cn(
+              "inline-block rounded-[0.7em] px-[0.75em] py-[0.3em] leading-snug font-semibold whitespace-nowrap",
+              toneFill[agentRoles[role].tone],
+            )}
+          >
+            {agentRoles[role].name}
+          </span>
         </li>
       ))}
     </ul>
@@ -57,7 +63,7 @@ export default function WhatsNext({ layout }: ChapterProps) {
           <p className="absolute top-[587px] left-[725px] text-2xl whitespace-nowrap text-mute">
             {site.signOff}
           </p>
-          {cursors}
+          {roles}
           <p className="absolute top-[863px] left-[23px] -rotate-1 font-hand text-[58px] leading-none whitespace-nowrap">
             that’s all four of me
           </p>
@@ -78,7 +84,7 @@ export default function WhatsNext({ layout }: ChapterProps) {
         <p className="mt-8 text-mute">{site.signOff}</p>
       </div>
       <div>
-        {cursors}
+        {roles}
         <p className="mt-8 -rotate-1 font-hand text-4xl">that’s all four of me</p>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import {
   type Camera,
   type Point,
+  type Size,
   between,
   centreOf,
   easeMove,
@@ -12,6 +13,7 @@ import {
 import { SAFE_AREA, cameraAt, nearestPlace } from "@/components/canvas/stops";
 
 const FLIGHT_MS = 700;
+const ZOOM_MS = 200;
 const DOT_GAP = 24;
 
 export type View = number | "overview";
@@ -28,6 +30,8 @@ export function controlCamera(
   world: HTMLElement,
   dots: HTMLElement,
   onPosition: (position: Position) => void,
+  /** Runs with every frame. */
+  onDraw: (camera: Camera, size: Size) => void = () => {},
 ) {
   let size = { width: viewport.clientWidth, height: viewport.clientHeight };
   let camera = cameraAt(0, size);
@@ -45,6 +49,7 @@ export function controlCamera(
     const dotScale = next.scale / 2 ** Math.round(Math.log2(next.scale));
     const gap = DOT_GAP * dotScale;
     dots.style.transform = `translate(${(next.x % gap) - gap}px, ${(next.y % gap) - gap}px) scale(${dotScale})`;
+    onDraw(next, size);
   }
 
   /** A layer of its own while moving; without it afterwards, so text is drawn sharp again. */
@@ -68,11 +73,8 @@ export function controlCamera(
     landed?.();
   }
 
-  function moveByHand(next: Camera) {
-    land();
+  function leaveFor(next: Camera) {
     view = undefined;
-    lift();
-    draw(next);
     const isOverview = next.scale <= overview(size).scale * 1.15;
     report({
       place: isOverview ? position.place : nearestPlace(centreOf(next, size)),
@@ -80,7 +82,14 @@ export function controlCamera(
     });
   }
 
-  function fly(target: Camera, then?: () => void) {
+  function moveByHand(next: Camera) {
+    land();
+    lift();
+    draw(next);
+    leaveFor(next);
+  }
+
+  function fly(target: Camera, then?: () => void, duration = FLIGHT_MS) {
     land();
     onLanded = then;
     const from = camera;
@@ -93,7 +102,7 @@ export function controlCamera(
     }
     const start = performance.now();
     const step = (now: number) => {
-      const t = Math.min(1, Math.max(0, now - start) / FLIGHT_MS);
+      const t = Math.min(1, Math.max(0, now - start) / duration);
       lift();
       draw(between(from, target, easeMove(t), size));
       if (t < 1) frame = requestAnimationFrame(step);
@@ -168,6 +177,12 @@ export function controlCamera(
     },
     zoomBy(factor: number, about: Point = { x: size.width / 2, y: size.height / 2 }) {
       moveByHand(zoom(camera, factor, about, size));
+    },
+    /** For the zoom buttons: about the middle, and smoothly. */
+    stepZoom(factor: number) {
+      const target = zoom(camera, factor, { x: size.width / 2, y: size.height / 2 }, size);
+      fly(target, undefined, ZOOM_MS);
+      leaveFor(target);
     },
     /** Stops a flight where it is. */
     hold() {

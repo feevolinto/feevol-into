@@ -140,7 +140,81 @@
   }
 }
 
-/* The same as it scrolls into view, where the browser can. Never on the canvas, which has agents. */
+/* Words growing until they touch the broken lines round their frame, then settling in it. */
+@keyframes scale-words {
+  0% {
+    scale: 0.35;
+    animation-timing-function: var(--ease-move);
+  }
+
+  55%,
+  68% {
+    scale: 1.2;
+    animation-timing-function: var(--ease-move);
+  }
+}
+
+@utility scale-words {
+  animation: scale-words 1600ms var(--delay, 0ms) backwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: enter-fade 300ms ease backwards;
+  }
+}
+
+/* The fade under the header: only once something has scrolled under it. The canvas does not scroll
+   the page, so there it is always shown, as it is where scroll timelines are not supported. */
+@utility fade-in-on-scroll {
+  @supports (animation-timeline: scroll()) {
+    animation: enter-fade linear both;
+    animation-timeline: scroll();
+    animation-range: 0 4rem;
+  }
+}
+
+/* The agents go once the first screen is built. */
+@keyframes leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@utility leave {
+  animation: leave 400ms ease 3200ms forwards;
+}
+
+/* A cursor at work: a short move, a pause, another move. Small enough to stay off nearby text. */
+@keyframes drift {
+  0%,
+  12%,
+  100% {
+    transform: none;
+  }
+
+  24%,
+  40% {
+    transform: translate(1.3em, -0.8em);
+  }
+
+  54%,
+  68% {
+    transform: translate(0.4em, 0.5em);
+  }
+
+  80%,
+  90% {
+    transform: translate(-0.9em, 0.2em);
+  }
+}
+
+@utility drift {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: drift 7s var(--ease-move) var(--drift, 0s) infinite;
+  }
+}
+
+/* `enter`, but as it scrolls into view, where the browser can. Never on the canvas, which has agents. */
 @utility enter-view {
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {

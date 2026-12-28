@@ -6,7 +6,6 @@ import { PartPhotos } from "@/components/chapters/growing-builders/PartPhotos";
 import { type PartId, parts } from "@/components/chapters/growing-builders/parts";
 import { ServerDrawing } from "@/components/chapters/growing-builders/ServerDrawing";
 import type { ChapterProps } from "@/components/chapters/types";
-import { AgentCursor } from "@/components/ui/AgentCursor";
 import { cn } from "@/lib/cn";
 import { toneFill } from "@/lib/tone";
 
@@ -94,7 +93,6 @@ export function Server({ layout, built }: ChapterProps) {
   });
 
   if (canvas) {
-    const coversCursor = open === "workshops" || open === "talks";
     return (
       <>
         <div className="absolute top-[-44px] left-[594px] w-[417px]">
@@ -115,13 +113,6 @@ export function Server({ layout, built }: ChapterProps) {
             <path d="M6 62C6 34 26 18 58 18M44 4 60 18 46 33" />
           </svg>
         </p>
-        <AgentCursor
-          role="community"
-          className={cn(
-            "absolute top-[319px] left-[1111px] text-[25px] transition-opacity",
-            coversCursor && "opacity-0",
-          )}
-        />
         {photos}
       </>
     );

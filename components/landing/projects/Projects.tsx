@@ -7,7 +7,6 @@ import { BuildCaption, BuildStage } from "@/components/landing/projects/FirstBui
 import { ProjectCard } from "@/components/landing/projects/ProjectCard";
 import { COPIES, toMiddle, useCarousel } from "@/components/landing/projects/useCarousel";
 import { useFirstBuild } from "@/components/landing/projects/useFirstBuild";
-import { AgentCursor } from "@/components/ui/AgentCursor";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { SelectionBox } from "@/components/ui/SelectionBox";
 import { projects } from "@/content/projects";
@@ -66,11 +65,6 @@ export function Projects() {
           <div className="pointer-events-none absolute inset-y-0 left-1/2 w-(--card) -translate-x-1/2">
             <div data-piece="frame" className="absolute inset-0">
               <SelectionBox className="size-full" />
-              <AgentCursor
-                role="designer"
-                label="Designer: laying it out"
-                className="absolute top-[87%] left-[35%] text-sm lg:left-[80%] lg:text-base xl:left-[94.5%] xl:text-xl"
-              />
             </div>
             <BuildStage />
           </div>

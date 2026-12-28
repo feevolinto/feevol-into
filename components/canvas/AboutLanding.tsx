@@ -5,6 +5,7 @@ import styles from "@/components/canvas/canvas.module.css";
 import { AgentCursor } from "@/components/ui/AgentCursor";
 import { Folder } from "@/components/ui/Folder";
 import { Highlighter } from "@/components/ui/Highlighter";
+import { PhotoPop } from "@/components/ui/PhotoPop";
 import { SelectionBox } from "@/components/ui/SelectionBox";
 import { type ChapterId, getChapter } from "@/content/chapters";
 import { photos } from "@/content/photos";
@@ -35,21 +36,27 @@ export function AboutLanding() {
       <div
         data-feevol-home
         className={cn(
-          "relative mx-auto aspect-[363/400] w-[min(20rem,100%)] enter overflow-hidden rounded-b-3xl",
+          "relative mx-auto aspect-[363/400] w-[min(20rem,100%)] enter",
           styles.portrait,
         )}
       >
-        <span className="absolute inset-x-0 bottom-0 h-[89.25%] rounded-3xl bg-sky" />
-        <Image
-          src={src}
-          width={width}
-          height={height}
-          alt={alt}
-          sizes="(min-width: 1024px) 38vw, 20rem"
-          preload
-          draggable={false}
-          className="absolute inset-0 size-full object-cover object-top"
-        />
+        <PhotoPop
+          label="Spin Feevol’s photo"
+          className="absolute inset-0 rounded-3xl"
+          photoClassName="rounded-b-3xl"
+        >
+          <span className="absolute inset-x-0 bottom-0 h-[89.25%] rounded-3xl bg-sky" />
+          <Image
+            src={src}
+            width={width}
+            height={height}
+            alt={alt}
+            sizes="(min-width: 1024px) 38vw, 20rem"
+            preload
+            draggable={false}
+            className="absolute inset-0 size-full object-cover object-top"
+          />
+        </PhotoPop>
       </div>
       <h1
         id="about-heading"
@@ -140,7 +147,9 @@ export function AboutLanding() {
           styles.cursor,
         )}
       >
-        <AgentCursor role="designer" />
+        <span className="leave">
+          <AgentCursor role="designer" />
+        </span>
       </span>
     </section>
   );

@@ -83,18 +83,18 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
   }
 
   return (
-    <section aria-label="Ask about Feevol" className="mt-16 sm:mt-24">
+    <section aria-label="Ask about Feevol" className="mt-4 sm:mt-6">
       <Suspense fallback={null}>
         <UrlTab onChange={followUrl} />
       </Suspense>
 
-      <div className="mx-auto max-w-[54.5rem] px-4">
+      <div className="mx-auto max-w-[48rem] px-4">
         <form
-          data-feevol
+          data-feevol="lg:beside"
           onSubmit={ask}
-          className="flex items-center gap-1 rounded-[1.75rem] bg-raise p-2 pl-4 outline-blue has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-3 sm:gap-2 sm:rounded-4xl sm:p-5 sm:pl-8.5"
+          className="flex items-center gap-1 rounded-[1.75rem] bg-raise p-1.5 pl-4 outline-blue has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-3 sm:gap-2 sm:p-2.5 sm:pl-7"
         >
-          <div className="relative min-w-0 grow text-base max-sm:tracking-tight max-[22.5rem]:text-sm sm:text-[1.75rem]">
+          <div className="relative min-w-0 grow text-base max-sm:tracking-tight max-[22.5rem]:text-sm sm:text-2xl">
             <input
               id="question"
               aria-label="Your question"
@@ -104,7 +104,7 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
               maxLength={120}
               autoComplete="off"
               enterKeyHint="go"
-              className="peer h-11 w-full caret-blue outline-none sm:h-14"
+              className="peer h-11 w-full caret-blue outline-none sm:h-12"
             />
             {/* The caret of the design, until the real one takes over. */}
             <span
@@ -118,7 +118,7 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
           <button
             type="submit"
             aria-label="Ask"
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-fg text-xl text-bg transition-transform active:scale-97 sm:size-14 sm:text-[1.75rem]"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-fg text-xl text-bg transition-transform active:scale-97 sm:size-12 sm:text-2xl"
           >
             <ArrowIcon />
           </button>
@@ -128,10 +128,10 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
         </p>
       </div>
 
-      <div className="relative mx-auto mt-3 flex w-fit flex-col items-center px-4 sm:mt-6">
+      <div className="relative mx-auto mt-3 flex w-fit flex-col items-center px-4 sm:mt-4">
         <span
           aria-hidden
-          className="mb-3 -rotate-3 font-hand text-3xl leading-none whitespace-nowrap xl:absolute xl:top-1/2 xl:left-full xl:mb-0 xl:-translate-y-1/2 xl:text-[2.5rem]"
+          className="mb-2 -rotate-3 font-hand text-2xl leading-none whitespace-nowrap max-sm:hidden lg:absolute lg:top-1/2 lg:left-full lg:mb-0 lg:-translate-y-1/2 xl:text-4xl"
         >
           or pick one
         </span>
@@ -153,7 +153,7 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
               tabIndex={id === tab ? 0 : -1}
               onClick={(event) => pick(event, id)}
               className={cn(
-                "min-h-11 rounded-full px-4 font-semibold transition-transform active:scale-97 sm:px-5.5 sm:py-2.5 sm:text-xl",
+                "min-h-11 rounded-full px-4 font-semibold transition-transform active:scale-97 sm:px-5 sm:text-lg",
                 id === tab ? toneFill[tone] : "bg-raise",
               )}
             >
