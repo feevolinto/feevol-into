@@ -29,6 +29,17 @@ test("pressing another card brings it to the front, and the hidden one can follo
   expect(card("Core team")).toHaveAttribute("data-slot", "0");
 });
 
+test("the arrows step through the cards and go round at the ends", () => {
+  render(<Community />);
+  fireEvent.click(screen.getByRole("button", { name: "Next card" }));
+  expect(card("Workshops")).toHaveAttribute("data-slot", "0");
+  for (let i = 0; i < 4; i++)
+    fireEvent.click(screen.getByRole("button", { name: "Previous card" }));
+  expect(card("Core team")).toHaveAttribute("data-slot", "0");
+  fireEvent.click(screen.getByRole("button", { name: "Next card" }));
+  expect(card("Meetups")).toHaveAttribute("data-slot", "0");
+});
+
 test("Meetups holds the three meetups by name", () => {
   render(<Community />);
   for (const name of ["mini meetup", "TD meetup", "year-end meetup"])

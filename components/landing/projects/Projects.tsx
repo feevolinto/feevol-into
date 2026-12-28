@@ -3,6 +3,7 @@
 import { type KeyboardEvent, useRef } from "react";
 
 import { ArrowIcon } from "@/components/landing/ask/ArrowIcon";
+import { roundButton } from "@/components/ui/Pill";
 import { BuildCaption, BuildStage } from "@/components/landing/projects/FirstBuild";
 import { ProjectCard } from "@/components/landing/projects/ProjectCard";
 import { COPIES, toMiddle, useCarousel } from "@/components/landing/projects/useCarousel";
@@ -14,9 +15,6 @@ import { cn } from "@/lib/cn";
 
 const count = projects.length;
 const slides = Array.from({ length: COPIES }, () => projects).flat();
-const roundButton =
-  "grid size-12 place-items-center rounded-full bg-fg text-xl text-bg transition-[scale] active:scale-97 motion-safe:hover:not-active:scale-105";
-
 export function Projects() {
   const root = useRef<HTMLDivElement>(null);
   const { track, active, go, trackProps } = useCarousel(count);
