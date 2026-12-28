@@ -1,6 +1,6 @@
 # Portfolio brief
 
-Status: choosing a design direction. Decisions below are Feevol's, 28 December 2026.
+Status: design approved, in build. The build spec is [BUILD.md](BUILD.md). Decisions below are Feevol's, 28 December 2026.
 
 ## Goal
 
@@ -18,15 +18,13 @@ Lead with engineer, designer, solutions. Community builder supports them.
 
 The bio follows the plain first-person style of bryllim.com and starts "I'm a software engineer and designer". Wording is a draft until Feevol approves it.
 
-## Three concepts, in Figma
+## Design
 
-File: https://www.figma.com/design/WScPYu2YkbCGP58aiLRxX9/Portfolio
+Figma: https://www.figma.com/design/WScPYu2YkbCGP58aiLRxX9/Portfolio, page "Canvas portfolio".
 
-1. **Clean:** isometric line art, fine grids, near-white, one accent.
-2. **Clean and colourful:** bold colour and rounded shapes on white.
-3. **Combined:** the line art of the first with the colour of the second.
+A dark dotted canvas with a light switch, handwriting beside a sans serif, and agent cursors named after Feevol's four roles. The landing answers questions through tabs. About is a flow canvas of eight parts in two rows of four.
 
-No tile mosaics in any version. Each concept is a full desktop page plus a mobile hero, light theme.
+No tile mosaics and no airplane theme.
 
 ## Content
 
@@ -34,4 +32,4 @@ Experience, notes, projects and community numbers are placeholders until Feevol 
 
 ## Workflow
 
-Concepts are designed in Figma first. The build starts after Feevol picks a direction, and runs in omp terminals.
+Designed in Figma first. The build runs in omp terminals, on branches with pull requests.

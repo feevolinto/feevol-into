@@ -1,0 +1,15 @@
+# Build output and generated files
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+.lighthouseci/
+.vercel/
+next-env.d.ts
+pnpm-lock.yaml
+
+# Exported from Claude docs; kept byte-for-byte as exported
+docs/
+CLAUDE.md
+.claude/
