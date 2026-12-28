@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+/* Dark is the default theme. Light overrides the same variables below. */
+@theme static {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-bg: #111113;
+  --color-panel: #1b1b1f;
+  --color-raise: #2a2a30;
+  --color-dot: #303037;
+  --color-fg: #f4f4f1;
+  --color-mute: #a6a6af;
+  --color-ink: #17171b;
+  --color-blue: #4b86ff;
+  --color-on-blue: #17171b;
+  --color-tomato: #ff6b45;
+  --color-sky: #8fcbff;
+  --color-lime: #c8ec6c;
+  --color-pink: #ffa6cf;
+  --color-code: #2a2a30;
+
+  --font-sans: var(--font-google-sans-flex), ui-sans-serif, system-ui, sans-serif;
+
+  --tracking-tight: -0.03em;
+  --tracking-tighter: -0.05em;
+
+  --ease-enter: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: var(--ease-enter);
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  [data-theme="light"] {
+    color-scheme: light;
+    --color-bg: #f7f7f4;
+    --color-panel: #ffffff;
+    --color-raise: #e9e9e4;
+    --color-dot: #d2d2cc;
+    --color-fg: #17171a;
+    --color-mute: #5a5a62;
+    --color-blue: #2f66e8;
+    --color-on-blue: #ffffff;
+    --color-code: #17171b;
+  }
+
+  /* Tilted photos may hang over the edge; the page must never scroll sideways. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  body {
+    @apply bg-bg dot-grid font-sans font-medium text-fg antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-blue);
+    outline-offset: 3px;
+  }
+}
+
+/* 1.5px dots every 24px. */
+@utility dot-grid {
+  background-image: radial-gradient(circle, var(--color-dot) 0.75px, transparent 1.25px);
+  background-size: 24px 24px;
+}
+
+@utility font-hand {
+  font-family: var(--font-caveat), cursive;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+@utility font-code {
+  font-family: var(--font-google-sans-code), ui-monospace, monospace;
+  font-weight: 500;
+}
+
+/* A tilted band behind the lower half of handwritten words. Set --tone. */
+@utility highlighter {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  line-height: 1;
+  white-space: nowrap;
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 43% -0.14em 2% -0.12em;
+    background: var(--tone);
+    opacity: 0.45;
+    clip-path: polygon(0.6% 44%, 98.7% 0, 100% 69%, 0 100%);
+  }
+}
+
+/*
+ * Reduced motion: anything that would move jumps instead, fades and colour changes stay.
+ * This covers transitions. Keyframes and Web Animations must check for themselves
+ * (`motion-safe:` or `useReducedMotion()`).
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    transition-property:
+      opacity, color, background-color, border-color, outline-color, text-decoration-color, fill,
+      stroke, visibility, display, overlay !important;
+  }
+}

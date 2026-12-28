@@ -12,7 +12,7 @@ Next.js (App Router, static), React, TypeScript strict, Tailwind CSS 4, Vitest. 
 
 - `/`: the landing. Hero, Ask box with five tabs, footer.
 - `/about`: the flow canvas. `#where-it-started`, `#up-for-cs`, `#growing-builders`, `#sharing-what-i-learn`, `#competitions`, `#off-the-clock`, `#whats-next` open a chapter.
-- Nav everywhere: "Feevol Into" (home), Projects (`/#projects`), About, Say hi (opens the comment dialog), theme switch.
+- Nav everywhere: "Feevol Into" (home), About, Say hi (opens the comment dialog), theme switch. No Projects link: Feevol removed it.
 
 ## Tokens (dark default, then light)
 

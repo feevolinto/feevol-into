@@ -2,14 +2,11 @@
 .next/
 out/
 coverage/
-playwright-report/
-test-results/
-.lighthouseci/
 .vercel/
 next-env.d.ts
 pnpm-lock.yaml
 
-# Exported from Claude docs; kept byte-for-byte as exported
+# Written by hand, not formatted
 docs/
 CLAUDE.md
 .claude/
