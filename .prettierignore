@@ -1,0 +1,12 @@
+# Build output and generated files
+.next/
+out/
+coverage/
+.vercel/
+next-env.d.ts
+pnpm-lock.yaml
+
+# Written by hand, not formatted
+docs/
+CLAUDE.md
+.claude/

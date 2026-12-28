@@ -1,0 +1,377 @@
+@import "tailwindcss";
+
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+/* Tailwind's own, and what Feevol's cursor is over, see FeevolCursor.tsx. */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:is(:hover, [data-feevol-over]) {
+      @slot;
+    }
+  }
+}
+
+/* Dark is the default theme. Light overrides the same variables below. */
+@theme static {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-bg: #111113;
+  --color-panel: #1b1b1f;
+  --color-raise: #2a2a30;
+  --color-dot: #303037;
+  --color-fg: #f4f4f1;
+  --color-mute: #a6a6af;
+  --color-ink: #17171b;
+  --color-blue: #4b86ff;
+  --color-on-blue: #17171b;
+  --color-tomato: #ff6b45;
+  --color-sky: #8fcbff;
+  --color-lime: #c8ec6c;
+  --color-pink: #ffa6cf;
+  --color-code: #2a2a30;
+
+  --font-sans: var(--font-google-sans-flex), ui-sans-serif, system-ui, sans-serif;
+
+  --tracking-tight: -0.03em;
+  --tracking-tighter: -0.05em;
+
+  --ease-enter: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: var(--ease-enter);
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  [data-theme="light"] {
+    color-scheme: light;
+    --color-bg: #f7f7f4;
+    --color-panel: #ffffff;
+    --color-raise: #e9e9e4;
+    --color-dot: #d2d2cc;
+    --color-fg: #17171a;
+    --color-mute: #5a5a62;
+    --color-blue: #2f66e8;
+    --color-on-blue: #ffffff;
+    --color-code: #17171b;
+  }
+
+  /* Tilted photos may hang over the edge; the page must never scroll sideways. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  body {
+    @apply bg-bg dot-grid font-sans font-medium text-fg antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-blue);
+    outline-offset: 3px;
+  }
+}
+
+/* The page's entrances begin when the intro lets go. */
+[data-intro="on"] body *:not(.intro-screen, .intro-screen *) {
+  animation-play-state: paused !important;
+}
+
+/* 1.5px dots every 24px. */
+@utility dot-grid {
+  background-image: radial-gradient(circle, var(--color-dot) 0.75px, transparent 1.25px);
+  background-size: 24px 24px;
+}
+
+@utility font-hand {
+  font-family: var(--font-caveat), cursive;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+@utility font-code {
+  font-family: var(--font-google-sans-code), ui-monospace, monospace;
+  font-weight: 500;
+}
+
+/* A tilted band behind the lower half of handwritten words. Set --tone. */
+@utility highlighter {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  line-height: 1;
+  white-space: nowrap;
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 43% -0.14em 2% -0.12em;
+    background: var(--tone);
+    opacity: 0.45;
+    clip-path: polygon(0.6% 44%, 98.7% 0, 100% 69%, 0 100%);
+  }
+}
+
+/*
+ * A piece gliding into place when the page opens. Set --delay, and --from-x or --from-y for where
+ * it comes from. It writes `translate`, so not for elements that are placed with it.
+ */
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: var(--from-x, 0) var(--from-y, 1.5rem);
+  }
+}
+
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility enter {
+  animation: enter 700ms var(--ease-enter) var(--delay, 0ms) backwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: enter-fade 300ms ease backwards;
+  }
+}
+
+/* A frame dragged by its bottom right corner out to the broken line, held there for 3 seconds, and
+   dragged back. It grows from the middle of its top edge. The two run together: at scale s the corner
+   is (s - 1) / 2 of the frame's width and (s - 1) of its height away from its place. */
+@keyframes drag-frame {
+  0% {
+    scale: 1;
+    animation-timing-function: var(--ease-move);
+  }
+
+  18.75%,
+  81.25% {
+    scale: 1.16;
+    animation-timing-function: var(--ease-move);
+  }
+}
+
+@keyframes drag-corner {
+  0% {
+    translate: 0 0;
+    animation-timing-function: var(--ease-move);
+  }
+
+  18.75%,
+  81.25% {
+    translate: 8% 16%;
+    animation-timing-function: var(--ease-move);
+  }
+}
+
+@utility drag-frame {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: drag-frame 4800ms var(--delay, 0ms) backwards;
+  }
+}
+
+@utility drag-corner {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: drag-corner 4800ms var(--delay, 0ms) backwards;
+  }
+}
+
+/* The intro, see introScript.ts. Its own animation tells the script when it has been up long enough. */
+@keyframes intro-hold {
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes intro-grow {
+  from {
+    scale: 0.35;
+  }
+}
+
+@keyframes intro-pull {
+  from {
+    translate: -32.5% -65%;
+  }
+}
+
+@utility intro-screen {
+  display: none;
+
+  [data-intro] & {
+    display: grid;
+    animation: intro-hold 2500ms;
+  }
+
+  [data-intro="out"] & {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 400ms ease;
+  }
+}
+
+/* The frame and the hand on its corner run together, as in drag-frame. */
+@utility intro-grow {
+  animation: enter-fade 200ms ease 450ms backwards;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation:
+      enter-fade 200ms ease 450ms backwards,
+      intro-grow 800ms var(--ease-move) 600ms backwards;
+  }
+}
+
+@utility intro-pull {
+  animation: enter-fade 200ms ease 450ms backwards;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation:
+      enter-fade 200ms ease 450ms backwards,
+      intro-pull 800ms var(--ease-move) 600ms backwards;
+  }
+}
+
+/* Words of an answer that the agent has not written yet, see streamAnswer.ts. */
+::highlight(unwritten) {
+  color: transparent;
+}
+
+/* Light passing over the words of an agent at work. */
+@keyframes think-text {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+@utility think-text {
+  color: transparent;
+  background: linear-gradient(
+      90deg,
+      var(--color-mute) 40%,
+      var(--color-fg) 50%,
+      var(--color-mute) 60%
+    )
+    100% 0 / 300% 100%;
+  background-clip: text;
+  animation: think-text 1100ms linear infinite;
+}
+
+@keyframes think-dot {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+
+  35% {
+    transform: translateY(-0.3rem);
+  }
+}
+
+@utility think-dot {
+  animation: think-dot 900ms var(--ease-move) infinite;
+}
+
+/* The fade under the header: only once something has scrolled under it. The canvas does not scroll
+   the page, so there it is always shown, as it is where scroll timelines are not supported. */
+@utility fade-in-on-scroll {
+  @supports (animation-timeline: scroll()) {
+    animation: enter-fade linear both;
+    animation-timeline: scroll();
+    animation-range: 0 4rem;
+  }
+}
+
+/* The agents go once the first screen is built. */
+@keyframes leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@utility leave {
+  animation: leave 400ms ease var(--leave, 3200ms) forwards;
+}
+
+/* A cursor at work: a short move, a pause, another move. Small enough to stay off nearby text. */
+@keyframes drift {
+  0%,
+  12%,
+  100% {
+    transform: none;
+  }
+
+  24%,
+  40% {
+    transform: translate(1.3em, -0.8em);
+  }
+
+  54%,
+  68% {
+    transform: translate(0.4em, 0.5em);
+  }
+
+  80%,
+  90% {
+    transform: translate(-0.9em, 0.2em);
+  }
+}
+
+@utility drift {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: drift 7s var(--ease-move) var(--drift, 0s) infinite;
+  }
+}
+
+/* `enter`, but as it scrolls into view, where the browser can. Never on the canvas, which has agents. */
+@utility enter-view {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not([data-canvas] *, [data-folder] *) {
+        animation: enter linear backwards;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+    }
+  }
+}
+
+/*
+ * Reduced motion: anything that would move jumps instead, fades and colour changes stay.
+ * This covers transitions. Keyframes and Web Animations must check for themselves
+ * (`motion-safe:` or `useReducedMotion()`).
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    transition-property:
+      opacity, color, background-color, border-color, outline-color, text-decoration-color, fill,
+      stroke, visibility, display, overlay !important;
+  }
+}

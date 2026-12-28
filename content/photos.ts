@@ -1,0 +1,255 @@
+export type Photo = { src: string; width: number; height: number; alt: string };
+
+/**
+ * Every picture, keyed by the name docs/BUILD.md uses. Alt text says only what the picture shows.
+ */
+export const photos = {
+  "ai-workshop": {
+    src: "/images/ai-workshop.webp",
+    width: 1400,
+    height: 933,
+    alt: "Workshop participants posing together under the words “Thank you!”",
+  },
+  "article-bingo": {
+    src: "/images/article-bingo.webp",
+    width: 1200,
+    height: 675,
+    alt: "A speaker with a microphone above a crowd holding a Community Day sign",
+  },
+  "article-ci": {
+    src: "/images/article-ci.webp",
+    width: 1000,
+    height: 420,
+    alt: "Article cover: “My CI minutes ran out before breakfast”, with a sunrise over a list of builds",
+  },
+  "article-larpd": {
+    src: "/images/article-larpd.webp",
+    width: 1200,
+    height: 675,
+    alt: "Diagram of Larpd’s AWS architecture, titled “From your phone to the world”",
+  },
+  "article-mern": {
+    src: "/images/article-mern.webp",
+    width: 1000,
+    height: 420,
+    alt: "Article cover: “From Zero to Full-Stack”, with a to-do list app",
+  },
+  "badge-cloud-practitioner": {
+    src: "/images/badge-cloud-practitioner.webp",
+    width: 500,
+    height: 577,
+    alt: "AWS Certified Cloud Practitioner badge, foundational level",
+  },
+  bros: {
+    src: "/images/bros.webp",
+    width: 1000,
+    height: 992,
+    alt: "Four people standing on a red running track in a stadium",
+  },
+  "bscs-orientation": {
+    src: "/images/bscs-orientation.webp",
+    width: 1200,
+    height: 783,
+    alt: "Feevol speaking into a microphone in front of a class",
+  },
+  "community-day": {
+    src: "/images/community-day.webp",
+    width: 1600,
+    height: 1018,
+    alt: "A hall full of people behind a Community Day sign, under the words “Thank You!”",
+  },
+  "core-team": {
+    src: "/images/core-team.webp",
+    width: 1400,
+    height: 933,
+    alt: "Five people holding up a Student Builder Group flag",
+  },
+  "frizko-enactus": {
+    src: "/images/frizko-enactus.webp",
+    width: 1125,
+    height: 648,
+    alt: "Feevol presenting a Frizko slide in a classroom",
+  },
+  "hackathon-product": {
+    src: "/images/hackathon-product.webp",
+    width: 1000,
+    height: 993,
+    alt: "Feevol smiling and pointing at an app design on a laptop",
+  },
+  "hackathon-stage": {
+    src: "/images/hackathon-stage.webp",
+    width: 1400,
+    height: 874,
+    alt: "Feevol on stage beside a large screen showing a product called AwAir",
+  },
+  "hackathon-team": {
+    src: "/images/hackathon-team.webp",
+    width: 1200,
+    height: 676,
+    alt: "The hackathon team posing in a row under the word “Siklab”",
+  },
+  harbin: {
+    src: "/images/harbin.webp",
+    width: 1200,
+    height: 800,
+    alt: "Someone in a white coat in front of tall ice towers in Harbin",
+  },
+  "innovation-cup": {
+    src: "/images/innovation-cup.webp",
+    width: 1400,
+    height: 933,
+    alt: "Innovation Cup Mindanao participants gathered under the words “Thank you!”",
+  },
+  "innovation-cup-2": {
+    src: "/images/innovation-cup-2.webp",
+    width: 1400,
+    height: 783,
+    alt: "Participants of an Innovation Cup Mindanao workshop posing together",
+  },
+  "innovation-cup-3": {
+    src: "/images/innovation-cup-3.webp",
+    width: 1400,
+    height: 933,
+    alt: "Feevol giving the closing remarks at Innovation Cup Mindanao",
+  },
+  "innovation-cup-portrait": {
+    src: "/images/innovation-cup-portrait.webp",
+    width: 1000,
+    height: 1333,
+    alt: "Feevol standing in front of the Innovation Cup Mindanao screen",
+  },
+  "mind-the-gap": {
+    src: "/images/mind-the-gap.webp",
+    width: 1200,
+    height: 1200,
+    alt: "Feevol next to a slide introducing the talk “Mind the Gap”",
+  },
+  "mini-meetup": {
+    src: "/images/mini-meetup.webp",
+    width: 1400,
+    height: 1050,
+    alt: "A meetup group posing in a café with a Student Builder Group flag",
+  },
+  "panel-stage": {
+    src: "/images/panel-stage.webp",
+    width: 1280,
+    height: 853,
+    alt: "Feevol speaking on a panel, seated behind a Community Day sign",
+  },
+  portrait: {
+    src: "/images/portrait.webp",
+    width: 1016,
+    height: 1405,
+    alt: "Feevol smiling in a black hoodie",
+  },
+  "project-frizko": {
+    src: "/images/project-frizko.webp",
+    width: 900,
+    height: 1948,
+    alt: "Frizko’s mobile home screen, with a search box and nearby cold storage",
+  },
+  "project-larpd": {
+    src: "/images/project-larpd.webp",
+    width: 1600,
+    height: 1000,
+    alt: "Larpd’s home page: “Build your portfolio. Network with it.”",
+  },
+  "project-siyasat": {
+    src: "/images/project-siyasat.webp",
+    width: 1600,
+    height: 690,
+    alt: "UP Mindanao Siyasat’s home page",
+  },
+  "project-solarscope": {
+    src: "/images/project-solarscope.webp",
+    width: 1600,
+    height: 764,
+    alt: "SolarScope PH’s home page: “Should you put solar on this roof, right now?”",
+  },
+  "provision-award": {
+    src: "/images/provision-award.webp",
+    width: 1400,
+    height: 934,
+    alt: "The ProVision team holding certificates at the AI Hackathon: MSME Edition",
+  },
+  "sbg-workshop": {
+    src: "/images/sbg-workshop.webp",
+    width: 1125,
+    height: 750,
+    alt: "Workshop participants gathered round a laptop",
+  },
+  "serverless-screen": {
+    src: "/images/serverless-screen.webp",
+    width: 1000,
+    height: 1333,
+    alt: "Feevol beside a screen that reads “Serverless Web Development”",
+  },
+  "serverless-workshop": {
+    src: "/images/serverless-workshop.webp",
+    width: 1080,
+    height: 720,
+    alt: "Serverless Web Development workshop participants under the words “Thank you!”",
+  },
+  shanghai: {
+    src: "/images/shanghai.webp",
+    width: 1200,
+    height: 800,
+    alt: "Someone in a trench coat across the river from the Shanghai skyline",
+  },
+  "siyasat-poster": {
+    src: "/images/siyasat-poster.webp",
+    width: 900,
+    height: 1125,
+    alt: "The UP Siyasat poster, with the site on a laptop and two phones",
+  },
+  "siyasat-team": {
+    src: "/images/siyasat-team.webp",
+    width: 1400,
+    height: 846,
+    alt: "Four people presenting UP Siyasat on a wall screen",
+  },
+  "subay-award": {
+    src: "/images/subay-award.webp",
+    width: 1400,
+    height: 788,
+    alt: "The team holding certificates as 1st runner-up of the Subay Hackathon",
+  },
+  "talk-speaking": {
+    src: "/images/talk-speaking.webp",
+    width: 1124,
+    height: 750,
+    alt: "Feevol holding a certificate, with three other people",
+  },
+  "tutorials-dojo-meetup": {
+    src: "/images/tutorials-dojo-meetup.webp",
+    width: 1600,
+    height: 900,
+    alt: "Participants of the Tutorials Dojo community meetup under the words “Thank you!”",
+  },
+  vietnam: {
+    src: "/images/vietnam.webp",
+    width: 1000,
+    height: 1031,
+    alt: "Two people in conical hats and sunglasses beside a Vietnamese flag",
+  },
+  volleyball: {
+    src: "/images/volleyball.webp",
+    width: 640,
+    height: 635,
+    alt: "A volleyball player in mid-air on an outdoor court",
+  },
+  volunteering: {
+    src: "/images/volunteering.webp",
+    width: 1000,
+    height: 992,
+    alt: "Feevol in front of a DurianPy conference screen",
+  },
+  "year-end-meetup": {
+    src: "/images/year-end-meetup.webp",
+    width: 1400,
+    height: 788,
+    alt: "Year-end meetup participants under the words “Thank you”",
+  },
+} as const satisfies Record<string, Photo>;
+
+export type PhotoId = keyof typeof photos;

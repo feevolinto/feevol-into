@@ -1,6 +1,6 @@
 # feevol-into: working rules
 
-Read `docs/BRIEF.md` first. The project is in the design stage: do not scaffold the app until Feevol has picked a concept.
+Read `docs/BRIEF.md` and `docs/BUILD.md` first. The design is approved and the project is in build.
 
 - Never invent facts about Feevol: projects, numbers, employers, quotes, dates, links. Use a clearly marked placeholder and list it in your report.
 - Vision boards and benchmark sites are style references. Never copy, trace or commit them.

@@ -1,0 +1,10 @@
+export const site = {
+  name: "Feevol Into",
+  tagline: "I design solutions that scale.",
+  intro: "I’m Feevol Into, a software engineer and product designer.",
+  email: "intofeevol@gmail.com",
+  github: "https://github.com/feevolinto",
+  linkedin: "https://www.linkedin.com/in/feevolinto",
+  motto: "Think beyond. Build without limits.",
+  signOff: "Built from Mindanao, for the world.",
+} as const;
