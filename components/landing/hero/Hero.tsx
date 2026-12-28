@@ -16,7 +16,7 @@ export function Hero() {
     <div className="px-4 text-center">
       <h1
         aria-label={site.tagline}
-        className="pt-[min(3rem+0.75em,max(3.25rem,100svh-44.5rem))] text-[min(14vw,4rem)] leading-[1.15] tracking-tighter whitespace-nowrap sm:pt-[min(2.75rem+0.75em,max(3.5rem,62svh-20.4rem))] sm:text-[min(9.6vw,5.75rem,11.8svh)]"
+        className="pt-[min(3rem+0.86em,max(3.25rem,100svh-44.5rem))] text-[min(14vw,4rem)] leading-[1.15] tracking-tighter whitespace-nowrap sm:pt-[min(2.75rem+0.86em,max(3.5rem,62svh-20.4rem))] sm:text-[min(9.6vw,5.75rem,11.8svh)]"
       >
         <span className="block enter">
           I design <PortraitChip /> <br className="sm:hidden" />
@@ -31,13 +31,13 @@ export function Hero() {
       <p className="mt-2.5 flex enter flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-base text-mute [--delay:330ms] sm:text-lg">
         <span className="whitespace-nowrap">
           Also a{" "}
-          <span data-feevol className="ml-1.5 inline-block">
+          <span className="ml-1.5 inline-block">
             <Pill tone="tomato">Solutions Builder</Pill>
           </span>
         </span>{" "}
         <span className="whitespace-nowrap">
           and a{" "}
-          <span data-feevol className="ml-1.5 inline-block">
+          <span className="ml-1.5 inline-block">
             <Pill tone="sky">Tech Community Builder</Pill>
           </span>
         </span>

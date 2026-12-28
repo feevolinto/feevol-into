@@ -43,7 +43,7 @@ export function AboutLanding() {
         <PhotoPop
           label="Spin Feevol’s photo"
           className="absolute inset-0 rounded-3xl"
-          photoClassName="rounded-b-3xl"
+          photoClassName="overflow-hidden rounded-b-3xl"
         >
           <span className="absolute inset-x-0 bottom-0 h-[89.25%] rounded-3xl bg-sky" />
           <Image

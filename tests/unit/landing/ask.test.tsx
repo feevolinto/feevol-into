@@ -78,18 +78,26 @@ test("a chosen tab thinks, then writes its answer; reaching into it finishes it"
   open("/");
   const answer = screen.getByText("Notes answer");
   fireEvent.click(screen.getByRole("tab", { name: "Notes" }), { detail: 1 });
-  expect(screen.getByText("Thinking…")).toBeInTheDocument();
+  const button = () => screen.getByRole("button", { name: /Ask|answer/ });
+  expect(button()).toHaveAccessibleName("Show the whole answer");
   expect(answer).toHaveClass("opacity-0");
   act(() => vi.advanceTimersByTime(1000));
-  expect(screen.getByText("Writing the answer…")).toBeInTheDocument();
+  expect(button()).toHaveAccessibleName("Show the whole answer");
   expect(answer).not.toHaveClass("opacity-0");
   fireEvent.pointerDown(answer);
-  expect(screen.queryByText("Writing the answer…")).toBeNull();
+  expect(button()).toHaveAccessibleName("Ask");
+
+  // So does pressing the send button.
+  fireEvent.click(screen.getByRole("tab", { name: "Projects" }), { detail: 1 });
+  expect(screen.getByText("Projects answer")).toHaveClass("opacity-0");
+  fireEvent.click(button());
+  expect(button()).toHaveAccessibleName("Ask");
+  expect(screen.getByText("Projects answer")).not.toHaveClass("opacity-0");
 
   // The arrow keys do not wait.
-  fireEvent.keyDown(selected(), { key: "ArrowLeft" });
-  expect(screen.queryByText("Thinking…")).toBeNull();
-  expect(screen.getByText("Speaking answer")).not.toHaveClass("opacity-0");
+  fireEvent.keyDown(selected(), { key: "ArrowRight" });
+  expect(button()).toHaveAccessibleName("Ask");
+  expect(screen.getByText("Experience answer")).not.toHaveClass("opacity-0");
 });
 
 test("arrow keys, Home and End move between tabs, and only the chosen one is a tab stop", () => {

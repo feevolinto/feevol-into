@@ -52,6 +52,24 @@ export const photos = {
     height: 783,
     alt: "Feevol speaking into a microphone in front of a class",
   },
+  "certificate-ai-fluency": {
+    src: "/images/certificate-ai-fluency.webp",
+    width: 1250,
+    height: 946,
+    alt: "Certificate of completion: Feevol Into has completed AI Fluency: Framework & Foundations, by Anthropic",
+  },
+  "certificate-cloud-practitioner": {
+    src: "/images/certificate-cloud-practitioner.webp",
+    width: 1280,
+    height: 979,
+    alt: "Feevol Into, AWS Certified Cloud Practitioner, issued November 9, 2026, expires November 9, 2029",
+  },
+  "certification-bootcamp": {
+    src: "/images/certification-bootcamp.webp",
+    width: 1400,
+    height: 788,
+    alt: "Online session of the AWS Cloud Practitioner bootcamp, with a grid of participants",
+  },
   "community-day": {
     src: "/images/community-day.webp",
     width: 1600,

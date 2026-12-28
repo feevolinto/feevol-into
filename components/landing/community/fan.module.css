@@ -1,0 +1,203 @@
+/*
+ * Sizes are in em, and the em follows the space there is. A card is laid out at its open width and
+ * clipped to its closed one, so opening it shows the rest of the same photo and nothing reflows.
+ * Numbers without a unit are ems too, so they can be divided.
+ */
+.fan {
+  --half: 13.9;
+  --front: 1;
+  position: relative;
+  height: 30em;
+  font-size: 3.6cqw;
+
+  @container (width >= 40rem) {
+    --half: 25;
+    --front: 1.08;
+    height: 33.5em;
+    font-size: clamp(12.5px, 1.75cqw, 16px);
+  }
+
+  @container (width >= 60rem) {
+    --half: 42;
+    font-size: 1.19cqw;
+  }
+}
+
+.card {
+  --x: 0;
+  --y: 0;
+  --turn: 0;
+  --size: var(--front);
+  --photo-width: calc(19.4 * var(--ratio));
+  --width: calc(var(--photo-width) + 1.2);
+  --open-width: min(var(--width), 2 * var(--half) / var(--front) - 0.6);
+  --shown: 20;
+  --photo-scale: 1;
+  --edge: calc((var(--width) - var(--shown)) / 2 + 1.4);
+  position: absolute;
+  top: 15.2em;
+  left: 50%;
+  z-index: 5;
+
+  &[data-slot="-1"],
+  &[data-slot="1"] {
+    --x: 15;
+    --y: 2;
+    --turn: 6;
+    --size: 0.88;
+    z-index: 4;
+
+    @container (width >= 40rem) {
+      --x: 17.5;
+      --y: 3.5;
+      --size: 0.93;
+    }
+  }
+
+  &[data-slot="-2"],
+  &[data-slot="2"] {
+    --x: 18;
+    --y: 6;
+    --turn: 11;
+    --size: 0.8;
+    z-index: 3;
+
+    @container (width >= 60rem) {
+      --x: 31.5;
+      --y: 9.2;
+      --size: 0.86;
+    }
+  }
+
+  &[data-slot="3"] {
+    --y: 5;
+    --size: 0.8;
+    z-index: 2;
+  }
+
+  &[data-slot^="-"] {
+    --side: -1;
+  }
+}
+
+/* The space the card takes at rest. It keeps the pointer on the card while the card moves. */
+.rest,
+.body {
+  --side: 1;
+  position: absolute;
+  height: 28em;
+  top: -14em;
+}
+
+.card[data-slot^="-"] :is(.rest, .body) {
+  --side: -1;
+}
+
+.rest {
+  left: -10em;
+  width: 20em;
+  transform: translate(calc(var(--side) * var(--x) * 1em), calc(var(--y) * 1em))
+    rotate(calc(var(--side) * var(--turn) * 1deg)) scale(var(--size));
+}
+
+.body {
+  left: calc(var(--width) / -2 * 1em);
+  width: calc(var(--width) * 1em);
+  clip-path: inset(0 calc((var(--width) - var(--shown)) / 2 * 1em) round 2em);
+  transform: translate(calc(var(--side) * var(--x) * 1em), calc(var(--y) * 1em))
+    rotate(calc(var(--side) * var(--turn) * 1deg)) scale(var(--size));
+}
+
+.photo {
+  position: absolute;
+  top: 8em;
+  left: 0.6em;
+  width: calc(var(--photo-width) * 1em);
+  height: 19.4em;
+  clip-path: inset(0 calc((var(--width) - var(--shown)) / 2 * 1em) round 1.5em);
+  transform: scale(var(--photo-scale));
+}
+
+/* Left of its own edge, or right of it on the cards whose left side is covered. */
+.line {
+  width: fit-content;
+  white-space: pre;
+  transform: translateX(calc(var(--edge) * 1em));
+}
+
+.card:is([data-slot="1"], [data-slot="2"]):not([data-open]) .line {
+  transform: translateX(calc((var(--width) - var(--edge)) * 1em - 100%));
+}
+
+.cover,
+.badge {
+  transition: opacity 200ms ease;
+}
+
+.eventName {
+  font-size: calc(0.95em / var(--photo-scale));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .body,
+  .photo,
+  .line {
+    transition:
+      transform 420ms var(--ease-enter),
+      clip-path 420ms var(--ease-enter),
+      opacity 200ms ease;
+  }
+}
+
+.card[data-slot="3"] .body {
+  opacity: 0;
+}
+
+.card:is([data-slot="2"], [data-slot="-2"]) .body {
+  @container (width < 60rem) {
+    opacity: 0;
+  }
+}
+
+.card[data-slot="3"],
+.card:is([data-slot="2"], [data-slot="-2"]) {
+  @container (width < 60rem) {
+    visibility: hidden;
+  }
+}
+
+.card[data-slot="3"] {
+  visibility: hidden;
+}
+
+.card[data-open] {
+  z-index: 10;
+
+  & .body,
+  & .photo,
+  & .line {
+    --shown: var(--open-width);
+    --edge: calc((var(--width) - var(--shown)) / 2 + 1.4);
+    --photo-scale: min(1, (var(--open-width) - 1.2) / var(--photo-width));
+  }
+
+  & .body {
+    --turn: 0;
+    /* Stay on the page: only as far out as the open card fits. */
+    --reach: max(0, var(--half) - var(--open-width) * var(--size) / 2);
+    transform: translate(
+        calc(var(--side) * min(var(--x), var(--reach)) * 1em),
+        calc(var(--y) * 1em)
+      )
+      scale(var(--size));
+  }
+
+  & .photo {
+    clip-path: inset(0 0 round 1.5em);
+  }
+
+  & .cover,
+  & .badge {
+    opacity: 0;
+  }
+}
