@@ -12,6 +12,8 @@ export type Project = {
   tone: Tone;
 };
 
+export const projectsHeading = "Selected works";
+
 export const projects: readonly Project[] = [
   {
     id: "larpd",

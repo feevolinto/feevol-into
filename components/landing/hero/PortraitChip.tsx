@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { CommentPin } from "@/components/landing/hero/CommentPin";
 import { PhotoPop } from "@/components/ui/PhotoPop";
 import { photos } from "@/content/photos";
 
@@ -65,6 +66,7 @@ export function PortraitChip() {
           <path d="M3 18 9 34M31 3V26M65 14 53 34" />
         </svg>
       </span>
+      <CommentPin />
     </span>
   );
 }

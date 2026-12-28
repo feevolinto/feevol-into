@@ -1,4 +1,5 @@
 import type { PhotoId } from "@/content/photos";
+import type { ToolId } from "@/content/tools";
 import type { OrTodo } from "@/lib/todo";
 import type { Tone } from "@/lib/tone";
 
@@ -8,6 +9,7 @@ export type ExperienceEntry = {
   org: OrTodo;
   date: OrTodo;
   summary?: OrTodo;
+  tools?: readonly ToolId[];
   photo?: PhotoId;
   /** The certificate itself, on the back of its card. */
   certificate?: PhotoId;
@@ -16,7 +18,7 @@ export type ExperienceEntry = {
 };
 
 export type ExperienceGroup = {
-  id: "work" | "education" | "community" | "competitions" | "certifications";
+  id: "work" | "certifications" | "community" | "competitions" | "education";
   label: string;
   tone: Tone;
   entries: readonly ExperienceEntry[];
@@ -34,41 +36,53 @@ export const experience: readonly ExperienceGroup[] = [
     tone: "sky",
     entries: [
       {
-        id: "work-1",
-        title: { todo: "Work role 1" },
-        org: { todo: "Company 1" },
-        date: { todo: "Dates 1" },
-        summary: { todo: "One line about role 1" },
+        id: "larpd",
+        title: "Founder, Software Engineer and Product Designer",
+        org: "Larpd",
+        date: "Dec 2026 – Present",
+        tools: ["aws", "typescript", "nextjs", "react", "terraform", "dynamodb"],
       },
       {
-        id: "work-2",
-        title: { todo: "Work role 2" },
-        org: { todo: "Company 2" },
-        date: { todo: "Dates 2" },
-        summary: { todo: "One line about role 2" },
+        id: "frizko",
+        title: "Founder, Software Engineer, Product Designer and Business Analyst",
+        org: "Frizko",
+        date: "Sep 2026 – Present",
+        tools: ["aws", "nextjs", "fastapi"],
+      },
+      {
+        id: "sbg-engineer",
+        title: "Software Engineer",
+        org: "AWS SBG UP Mindanao",
+        date: "Jan 2026 – Present",
+        tools: ["aws"],
+      },
+      {
+        id: "provision",
+        title: "Product Designer and Business Analyst",
+        org: "ProVision",
+        date: "Oct 2025 – Present",
       },
     ],
   },
   {
-    id: "education",
-    label: "Education",
-    tone: "pink",
+    id: "certifications",
+    label: "Certifications",
+    tone: "blue",
     entries: [
       {
-        id: "up-mindanao",
-        title: "BS Computer Science",
-        org: "University of the Philippines Mindanao",
-        date: { todo: "UP degree dates" },
-        photo: "siyasat-team",
-        caption: "us presenting Siyasat",
+        id: "cloud-practitioner",
+        title: "AWS Certified Cloud Practitioner",
+        org: "Amazon Web Services",
+        date: "Nov 2026",
+        photo: "badge-cloud-practitioner",
+        certificate: "certificate-cloud-practitioner",
       },
       {
-        id: "aboitiz",
-        title: "Aboitiz Future Leaders Scholar",
-        org: "Aboitiz Foundation",
-        date: "2026",
-        photo: "aboitiz-moa-signing",
-        caption: "at the MOA signing",
+        id: "ai-fluency",
+        title: "AI Fluency",
+        org: "Anthropic",
+        date: { todo: "AI Fluency date" },
+        certificate: "certificate-ai-fluency",
       },
     ],
   },
@@ -141,24 +155,25 @@ export const experience: readonly ExperienceGroup[] = [
     ],
   },
   {
-    id: "certifications",
-    label: "Certifications",
-    tone: "blue",
+    id: "education",
+    label: "Education",
+    tone: "pink",
     entries: [
       {
-        id: "cloud-practitioner",
-        title: "AWS Certified Cloud Practitioner",
-        org: "Amazon Web Services",
-        date: "Nov 2026",
-        photo: "badge-cloud-practitioner",
-        certificate: "certificate-cloud-practitioner",
+        id: "up-mindanao",
+        title: "BS Computer Science",
+        org: "University of the Philippines Mindanao",
+        date: { todo: "UP degree dates" },
+        photo: "siyasat-team",
+        caption: "us presenting Siyasat",
       },
       {
-        id: "ai-fluency",
-        title: "AI Fluency",
-        org: "Anthropic",
-        date: { todo: "AI Fluency date" },
-        certificate: "certificate-ai-fluency",
+        id: "aboitiz",
+        title: "Aboitiz Future Leaders Scholar",
+        org: "Aboitiz Foundation",
+        date: "2026",
+        photo: "aboitiz-moa-signing",
+        caption: "at the MOA signing",
       },
     ],
   },

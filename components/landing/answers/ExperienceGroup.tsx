@@ -107,7 +107,11 @@ export function ExperienceGroup({ group, open, onToggle }: ExperienceGroupProps)
         ref={panel}
         id={panelId}
         hidden={!open}
-        className="relative lg:grid lg:grid-cols-[minmax(0,1.78fr)_minmax(0,1fr)] lg:gap-11 lg:pr-14"
+        className={cn(
+          "relative",
+          pictures.length > 0 &&
+            "lg:grid lg:grid-cols-[minmax(0,1.78fr)_minmax(0,1fr)] lg:gap-11 lg:pr-14",
+        )}
       >
         <svg
           aria-hidden
