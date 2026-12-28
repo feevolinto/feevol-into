@@ -68,6 +68,7 @@ export default function Speaking() {
           {talks.map(({ id, title, event, kind }) => (
             <li key={id} className="mb-1">
               <button
+                data-feevol="hover"
                 type="button"
                 aria-pressed={id === selected}
                 onClick={() => setSelected(id)}

@@ -57,6 +57,7 @@ export function ExperienceGroup({ group, open, onToggle }: ExperienceGroupProps)
     <div className="relative" style={{ "--tone": toneVar(group.tone) } as CSSProperties}>
       <h2 className="text-3xl sm:text-4xl lg:text-[3.25rem]">
         <button
+          data-feevol="hover"
           type="button"
           aria-expanded={open}
           aria-controls={panelId}

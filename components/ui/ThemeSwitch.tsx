@@ -9,6 +9,7 @@ export function ThemeSwitch() {
   const theme = useSyncExternalStore<Theme>(onThemeChange, getTheme, () => "dark");
   return (
     <button
+      data-feevol="hover"
       type="button"
       aria-label="Light theme"
       aria-pressed={theme === "light"}

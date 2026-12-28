@@ -42,7 +42,7 @@ export function Landing() {
         />
       </main>
       <Footer />
-      <FeevolCursor className="text-sm sm:text-base" />
+      <FeevolCursor header className="text-sm sm:text-base" />
     </div>
   );
 }

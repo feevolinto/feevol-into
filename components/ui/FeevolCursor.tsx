@@ -5,17 +5,17 @@ import { useEffect, useRef } from "react";
 import { AgentCursor } from "@/components/ui/AgentCursor";
 import { SelectionBox } from "@/components/ui/SelectionBox";
 import { cn } from "@/lib/cn";
-import { chooseReturn, chooseStop } from "@/lib/feevol";
+import { chooseRoam, chooseStop } from "@/lib/feevol";
 
 /** Quiet time before a burst, so nothing chases a scroll or a camera flight. */
 const SETTLE_MS = 350;
 const GLIDE_MS = 700;
 const HOLD_MS = 900;
 const FADE_MS = 200;
-/** Two stops take under five seconds. Then it rests until something new comes into view. */
+/** What it sees to when something new comes into view, before it goes on roaming. */
 const STOPS_PER_BURST = 2;
 /** The pause between stops while roaming. */
-const ROAM_MS = 2200;
+const ROAM_MS = 1200;
 /** Screen pixels between the visitor's pointer and the cursor at which it fades. */
 const NEAR = 70;
 
@@ -23,16 +23,17 @@ const ENTER = "cubic-bezier(0.23, 1, 0.32, 1)";
 
 type FeevolCursorProps = {
   className?: string;
-  /** Goes on from stop to stop when nothing new is in view, instead of resting. */
-  roams?: boolean;
+  /** Visits the site's header too. */
+  header?: boolean;
 };
 
 /**
- * Feevol's own cursor. It follows the visitor from one `data-feevol` element to the next, selects
- * each and, the first time, picks it up and puts it down. It starts at `data-feevol-home`.
+ * Feevol's own cursor. It roams the `data-feevol` elements in view: it selects each and, the first
+ * time, picks it up and puts it down. Those set to "hover" it goes over as a pointer does, and they
+ * show their `hover:` styles. It never clicks. It starts at `data-feevol-home`.
  * Decoration only. It works in the coordinates of its positioned parent, which may be scaled.
  */
-export function FeevolCursor({ className, roams = false }: FeevolCursorProps) {
+export function FeevolCursor({ className, header = false }: FeevolCursorProps) {
   const root = useRef<HTMLDivElement>(null);
   const cursor = useRef<HTMLSpanElement>(null);
   const selection = useRef<HTMLSpanElement>(null);
@@ -53,6 +54,7 @@ export function FeevolCursor({ className, roams = false }: FeevolCursorProps) {
     let working = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let stopped = false;
+    let over: HTMLElement | undefined;
 
     const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -65,8 +67,8 @@ export function FeevolCursor({ className, roams = false }: FeevolCursorProps) {
 
     function moveTo(element: Element, across: number, down: number) {
       const { origin, scale, rect } = measure(element);
-      // Room for the name, so it is never cut off at the right edge.
-      const room = pointer.offsetWidth * scale + 8;
+      // Room for the name, so it is not cut off at the right edge. A link there has to be reached.
+      const room = over ? 0 : pointer.offsetWidth * scale + 8;
       const x = Math.min(rect.left + rect.width * across, window.innerWidth - room);
       const y = rect.top + rect.height * down;
       pointer.style.transform = `translate(${(x - origin.left) / scale}px, ${(y - origin.top) / scale}px)`;
@@ -89,7 +91,15 @@ export function FeevolCursor({ className, roams = false }: FeevolCursorProps) {
       // Beside what has text or controls right under it. "lg:beside" is for what fills a small screen.
       const where = stop.dataset.feevol;
       const beside = where === "beside" || (where === "lg:beside" && wide.matches);
-      const [across, down] = beside ? [1.03, where === "beside" ? 0.3 : -0.15] : [0.9, 0.85];
+      const hovers = where === "hover";
+      const [across, down] = hovers
+        ? [0.5, 0.65]
+        : beside
+          ? [1.03, where === "beside" ? 0.3 : -0.15]
+          : [0.9, 0.85];
+      over?.removeAttribute("data-feevol-over");
+      over = hovers ? stop : undefined;
+      root.current?.toggleAttribute("data-high", Boolean(stop.closest("header")));
       visited.set(stop, performance.now());
       current = stop;
       box.style.opacity = "0";
@@ -117,6 +127,11 @@ export function FeevolCursor({ className, roams = false }: FeevolCursorProps) {
       placed = true;
       if (stopped || !stop.isConnected) return;
 
+      if (hovers) {
+        // It stays over it until it leaves, as a resting pointer does.
+        stop.setAttribute("data-feevol-over", "");
+        return wait(HOLD_MS);
+      }
       select(stop);
       if (!reduced.matches) {
         pointer.firstElementChild?.animate([{ scale: 1 }, { scale: 0.86 }, { scale: 1 }], {
@@ -141,33 +156,38 @@ export function FeevolCursor({ className, roams = false }: FeevolCursorProps) {
       if (working) return;
       working = true;
       pointer.removeAttribute("data-resting");
-      for (let count = 0; count < STOPS_PER_BURST && !stopped; count++) {
-        const shown = [...inView].filter(isShown);
-        const next =
-          chooseStop(shown.map(describe), current) ??
-          (roaming && count === 0 ? chooseReturn(shown, current, visited) : undefined);
+      for (let count = 0; count < (roaming ? 1 : STOPS_PER_BURST) && !stopped; count++) {
+        const shown = [...inView].filter(isShown).map(describe);
+        const next = roaming ? chooseRoam(shown, current) : chooseStop(shown, current);
         if (!next) break;
         await visit(next);
       }
       working = false;
       pointer.setAttribute("data-resting", "");
-      if (roams && !stopped) roamLater();
+      if (!stopped) roamLater();
     }
 
     function roamLater() {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        // Nobody is looking, or the visitor asked for less motion.
-        if (document.hidden || reduced.matches) roamLater();
+        // Nobody is looking, the visitor is typing, or they asked for less motion.
+        const typing = document.activeElement?.matches("input, textarea");
+        if (document.hidden || typing || reduced.matches) roamLater();
         else void burst(true);
       }, ROAM_MS);
     }
 
     function describe(element: HTMLElement) {
       const rect = element.getBoundingClientRect();
+      const tip = pointer.getBoundingClientRect();
       return {
         element,
         visited: visited.has(element),
+        lastVisit: visited.get(element) ?? 0,
+        away: Math.hypot(
+          rect.left + rect.width / 2 - tip.left,
+          rect.top + rect.height / 2 - tip.top,
+        ),
         distance: Math.hypot(
           rect.left + rect.width / 2 - window.innerWidth / 2,
           rect.top + rect.height / 2 - window.innerHeight / 2,
@@ -192,7 +212,9 @@ export function FeevolCursor({ className, roams = false }: FeevolCursorProps) {
     );
 
     function findStops() {
-      for (const stop of parent!.querySelectorAll("[data-feevol]")) {
+      const stops = [...parent!.querySelectorAll("[data-feevol]")];
+      if (header) stops.push(...document.querySelectorAll("header [data-feevol]"));
+      for (const stop of stops) {
         if (observed.has(stop)) continue;
         observed.add(stop);
         views.observe(stop);
@@ -218,19 +240,23 @@ export function FeevolCursor({ className, roams = false }: FeevolCursorProps) {
     window.addEventListener("pointermove", giveWay, { passive: true });
     return () => {
       stopped = true;
+      over?.removeAttribute("data-feevol-over");
       clearTimeout(timer);
       views.disconnect();
       changes.disconnect();
       window.removeEventListener("pointermove", giveWay);
     };
-  }, [roams]);
+  }, [header]);
 
   return (
     <div
       ref={root}
       aria-hidden
       data-feevol-cursor
-      className={cn("pointer-events-none absolute top-0 left-0 z-10 size-0", className)}
+      className={cn(
+        "pointer-events-none absolute top-0 left-0 z-10 size-0 data-high:z-40",
+        className,
+      )}
     >
       <span
         ref={selection}

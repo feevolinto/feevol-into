@@ -257,7 +257,6 @@ export function AboutCanvas() {
           />
         ))}
         <FeevolCursor
-          roams
           className={cn(
             "transition-opacity",
             canvas ? "text-[1.5rem]" : "text-sm sm:text-base",

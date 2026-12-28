@@ -30,10 +30,11 @@ export function CopyEmail({ className }: { className?: string }) {
     <span className={cn("relative inline-flex items-center", className)}>
       {site.email}
       <button
+        data-feevol="hover"
         type="button"
         onClick={copy}
         aria-label="Copy email address"
-        className="grid size-11 place-items-center rounded-full transition-colors hover:text-fg"
+        className="grid size-11 place-items-center rounded-full transition-colors hover:bg-raise hover:text-fg"
       >
         {state === "copied" ? <CheckIcon /> : <CopyIcon />}
       </button>

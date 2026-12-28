@@ -1,14 +1,26 @@
 export type Stop<T> = { element: T; visited: boolean; distance: number };
 
-/** For roaming with nothing new in view: the stop it left longest ago, never the one it is at. */
-export function chooseReturn<T extends object>(
-  elements: readonly T[],
+export type RoamStop<T> = { element: T; lastVisit: number; away: number };
+
+/** Screen pixels. Closer than this is no trip, so it only goes there when there is nothing else. */
+const TRIP = 220;
+
+/**
+ * For roaming: any of the stops it left longest ago, never the one it is at. Going for those some
+ * way off takes it across the page rather than along a row of neighbours.
+ */
+export function chooseRoam<T>(
+  stops: readonly RoamStop<T>[],
   current: T | undefined,
-  lastVisit: { get(element: T): number | undefined },
+  random: () => number = Math.random,
 ): T | undefined {
-  return elements
-    .filter((element) => element !== current)
-    .toSorted((a, b) => (lastVisit.get(a) ?? 0) - (lastVisit.get(b) ?? 0))[0];
+  const others = stops
+    .filter(({ element }) => element !== current)
+    .toSorted((a, b) => a.lastVisit - b.lastVisit);
+  const oldest = others.slice(0, Math.ceil(others.length / 2));
+  const trips = oldest.filter(({ away }) => away >= TRIP);
+  const choices = trips.length > 0 ? trips : oldest;
+  return choices[Math.floor(random() * choices.length)]?.element;
 }
 
 /**

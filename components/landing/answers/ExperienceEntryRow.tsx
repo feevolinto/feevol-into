@@ -67,6 +67,7 @@ export function ExperienceEntryRow({ entry, selected, onSelect }: ExperienceEntr
       />
       {onSelect ? (
         <button
+          data-feevol="hover"
           type="button"
           aria-pressed={selected}
           onClick={onSelect}

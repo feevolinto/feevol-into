@@ -164,6 +164,7 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
           {tabs.map(({ id, label, tone }) => (
             <button
               key={id}
+              data-feevol="hover"
               id={`tab-${id}`}
               type="button"
               role="tab"
@@ -172,8 +173,8 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
               tabIndex={id === tab ? 0 : -1}
               onClick={(event) => pick(event, id)}
               className={cn(
-                "min-h-11 rounded-full px-4 font-semibold transition-transform active:scale-97 sm:text-[0.9375rem] pointer-fine:sm:min-h-9",
-                id === tab ? toneFill[tone] : "bg-raise",
+                "min-h-11 rounded-full px-4 font-semibold transition active:scale-97 sm:text-[0.9375rem] pointer-fine:sm:min-h-9",
+                id === tab ? toneFill[tone] : "bg-raise pointer-fine:hover:bg-fg/15",
               )}
             >
               {label}

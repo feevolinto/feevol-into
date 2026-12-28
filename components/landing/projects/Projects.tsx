@@ -15,7 +15,7 @@ import { cn } from "@/lib/cn";
 const count = projects.length;
 const slides = Array.from({ length: COPIES }, () => projects).flat();
 const roundButton =
-  "grid size-12 place-items-center rounded-full bg-fg text-xl text-bg transition-transform active:scale-97";
+  "grid size-12 place-items-center rounded-full bg-fg text-xl text-bg transition-[scale] active:scale-97 motion-safe:hover:not-active:scale-105";
 
 export function Projects() {
   const root = useRef<HTMLDivElement>(null);
@@ -52,6 +52,7 @@ export function Projects() {
             {slides.map((project, index) => (
               <div
                 key={index}
+                data-feevol="hover"
                 data-piece="slide"
                 aria-hidden={toMiddle(index, count) !== index || undefined}
                 // A click on a neighbour brings it in. The buttons do the same for the keyboard.
@@ -80,6 +81,7 @@ export function Projects() {
               <span className="sr-only">: {projects[active]?.name}</span>
             </p>
             <button
+              data-feevol="hover"
               type="button"
               aria-label="Previous project"
               onClick={() => go(-1)}
@@ -88,6 +90,7 @@ export function Projects() {
               <ArrowIcon className="-rotate-90" />
             </button>
             <button
+              data-feevol="hover"
               type="button"
               aria-label="Next project"
               onClick={() => go(1)}

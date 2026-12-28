@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { chooseReturn, chooseStop } from "@/lib/feevol";
+import { chooseRoam, chooseStop } from "@/lib/feevol";
 
 const near = { element: "near", visited: true, distance: 10 };
 const far = { element: "far", visited: false, distance: 400 };
@@ -22,14 +22,19 @@ test("has nowhere to go without stops", () => {
   expect(chooseStop([], undefined)).toBeUndefined();
 });
 
-test("roaming goes back to the stop left longest ago, and never stays", () => {
-  const [a, b, c] = [{}, {}, {}];
-  const lastVisit = new Map([
-    [a, 30],
-    [b, 10],
-    [c, 20],
-  ]);
-  expect(chooseReturn([a, b, c], b, lastVisit)).toBe(c);
-  expect(chooseReturn([a, b, c], a, lastVisit)).toBe(b);
-  expect(chooseReturn([a], a, lastVisit)).toBeUndefined();
+const stop = (element: string, lastVisit: number, away = 500) => ({ element, lastVisit, away });
+
+test("roaming picks among the stops left longest ago, and never stays", () => {
+  const stops = [stop("a", 40), stop("b", 10), stop("c", 20), stop("d", 30), stop("e", 50)];
+  expect(chooseRoam(stops, "b", () => 0)).toBe("c");
+  expect(chooseRoam(stops, "b", () => 0.99)).toBe("d");
+  expect(chooseRoam([stop("a", 0)], "a")).toBeUndefined();
+});
+
+test("roaming crosses the page when it can", () => {
+  const beside = stop("beside", 0, 40);
+  expect(chooseRoam([beside, stop("far", 0), stop("x", 9), stop("y", 9)], "x", () => 0)).toBe(
+    "far",
+  );
+  expect(chooseRoam([beside], undefined)).toBe("beside");
 });

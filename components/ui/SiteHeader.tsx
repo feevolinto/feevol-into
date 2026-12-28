@@ -21,6 +21,7 @@ export function SiteHeader() {
         className="absolute inset-x-0 top-0 -bottom-7 -z-10 fade-in-on-scroll bg-linear-to-b from-bg from-35% via-bg/75 via-70% to-bg/0"
       />
       <Link
+        data-feevol="hover"
         href="/"
         className="pointer-events-auto inline-flex min-h-11 items-center text-xl font-bold tracking-tight whitespace-nowrap sm:text-2xl"
       >
@@ -31,13 +32,14 @@ export function SiteHeader() {
         className="pointer-events-auto flex items-center text-[0.9375rem] sm:text-base"
       >
         <Link
+          data-feevol="hover"
           href="/about"
           aria-current={pathname === "/about" ? "page" : undefined}
           className={item}
         >
           About
         </Link>
-        <button type="button" onClick={() => open()} className={item}>
+        <button data-feevol="hover" type="button" onClick={() => open()} className={item}>
           Say hi
         </button>
         <span className="sm:ml-2">

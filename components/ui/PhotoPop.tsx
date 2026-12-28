@@ -63,10 +63,14 @@ export function PhotoPop({ label, className, photoClassName, children }: PhotoPo
   return (
     <button
       ref={button}
+      data-feevol="hover"
       type="button"
       aria-label={label}
       onClick={pop}
-      className={cn("transition-[scale] active:scale-97", className)}
+      className={cn(
+        "transition-[scale] active:scale-97 motion-safe:hover:not-active:scale-105",
+        className,
+      )}
     >
       <span
         ref={burst}

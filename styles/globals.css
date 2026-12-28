@@ -2,6 +2,15 @@
 
 @custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
 
+/* Tailwind's own, and what Feevol's cursor is over, see FeevolCursor.tsx. */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:is(:hover, [data-feevol-over]) {
+      @slot;
+    }
+  }
+}
+
 /* Dark is the default theme. Light overrides the same variables below. */
 @theme static {
   --color-*: initial;
@@ -140,45 +149,44 @@
   }
 }
 
-/* A frame dragged by its bottom right corner until it meets the broken line, then let go. The two
-   run together: at scale s the corner is (s - 1) of the frame's size away from its place. */
+/* A frame dragged by its bottom right corner out to the broken line, held there for 3 seconds, and
+   dragged back. It grows from the middle of its top edge. The two run together: at scale s the corner
+   is (s - 1) / 2 of the frame's width and (s - 1) of its height away from its place. */
 @keyframes drag-frame {
   0% {
-    scale: 0.35;
+    scale: 1;
     animation-timing-function: var(--ease-move);
   }
 
-  62%,
-  76% {
-    scale: 1.08;
+  18.75%,
+  81.25% {
+    scale: 1.16;
     animation-timing-function: var(--ease-move);
   }
 }
 
 @keyframes drag-corner {
   0% {
-    translate: -65% -65%;
+    translate: 0 0;
     animation-timing-function: var(--ease-move);
   }
 
-  62%,
-  76% {
-    translate: 8% 8%;
+  18.75%,
+  81.25% {
+    translate: 8% 16%;
     animation-timing-function: var(--ease-move);
   }
 }
 
 @utility drag-frame {
-  animation: drag-frame 1600ms var(--delay, 0ms) backwards;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: enter-fade 300ms ease backwards;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: drag-frame 4800ms var(--delay, 0ms) backwards;
   }
 }
 
 @utility drag-corner {
   @media (prefers-reduced-motion: no-preference) {
-    animation: drag-corner 1600ms var(--delay, 0ms) backwards;
+    animation: drag-corner 4800ms var(--delay, 0ms) backwards;
   }
 }
 

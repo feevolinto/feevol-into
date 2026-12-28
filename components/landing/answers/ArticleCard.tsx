@@ -10,6 +10,7 @@ export function ArticleCard({ article, large }: { article: Article; large?: bool
   const { src, width, height, alt } = photos[article.photo];
   return (
     <article
+      data-feevol="hover"
       className={cn(
         "group relative transition-transform active:scale-97",
         !large && "grid grid-cols-[2fr_3fr] items-start gap-4 sm:gap-6 lg:grid-cols-[4fr_5fr]",

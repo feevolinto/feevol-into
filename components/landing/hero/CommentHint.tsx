@@ -7,6 +7,7 @@ export function CommentHint() {
   const { open } = useComment();
   return (
     <button
+      data-feevol="hover"
       type="button"
       onClick={() => open()}
       className="inline-flex min-h-11 items-center transition-colors hover:text-fg"

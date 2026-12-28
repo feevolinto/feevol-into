@@ -9,6 +9,7 @@ type ExternalLinkProps = { href: string; className?: string; children: ReactNode
 export function ExternalLink({ href, className, children }: ExternalLinkProps) {
   return (
     <a
+      data-feevol="hover"
       href={href}
       target="_blank"
       rel="noopener"
