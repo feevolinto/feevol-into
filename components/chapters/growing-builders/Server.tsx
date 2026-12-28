@@ -72,13 +72,13 @@ export function Server({ layout, built }: ChapterProps) {
         aria-label={`Photos: ${part.label}`}
         className={cn(
           "pointer-events-none absolute transition-[opacity,translate,visibility] duration-250",
-          canvas ? "left-[1000px] w-[370px]" : "inset-x-0",
+          canvas ? "left-[1000px] w-[460px]" : "inset-x-0",
           isOpen ? "opacity-100" : "invisible translate-y-3 opacity-0",
         )}
         // Two photos leave the top of their box empty, so stacked they move up by half of that.
         style={{ top: canvas ? part.photosTop : part.photos.length === 2 ? "-12%" : 0 }}
       >
-        <PartPhotos photos={part.photos} />
+        <PartPhotos photos={part.photos} label={part.label} active={isOpen} />
         <p
           aria-hidden
           className={cn(
@@ -88,6 +88,16 @@ export function Server({ layout, built }: ChapterProps) {
         >
           {part.label}
         </p>
+        {part.results && (
+          <div className={canvas ? "mt-4 ml-7 text-[23px] leading-8" : "mt-2 ml-3"}>
+            <p className="font-semibold">{part.results.event}</p>
+            {part.results.counts.map(({ count, label }) => (
+              <p key={label} className="text-mute">
+                <span className="font-bold text-fg">{count}</span> {label}
+              </p>
+            ))}
+          </div>
+        )}
       </div>
     );
   });
@@ -129,7 +139,7 @@ export function Server({ layout, built }: ChapterProps) {
           {buttons}
         </div>
       </div>
-      <div className="relative aspect-[370/370] w-full max-w-md">{photos}</div>
+      <div className="relative aspect-[370/450] w-full max-w-md">{photos}</div>
     </div>
   );
 }

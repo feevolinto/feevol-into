@@ -53,6 +53,21 @@ function sketchOutline(outline: Element, index: number, at: number): Animation {
   );
 }
 
+/**
+ * Four stops for an agent, as the pieces land. Each starts at its own part of the chapter, so all
+ * of them keep moving, however few pieces there are, and no two meet.
+ */
+function routeOf(agent: number, pieces: readonly Piece[]) {
+  const apart = Math.max(1, Math.floor(pieces.length / crew.length));
+  return [0, 1, 2, 3].map((stop) => {
+    const landing = Math.round((stop * (pieces.length - 1)) / 3);
+    return {
+      piece: pieces[(landing + agent * apart) % pieces.length]!,
+      at: FIRST_PIECE + ((LAST_PIECE - FIRST_PIECE) * stop) / 3,
+    };
+  });
+}
+
 /** From piece to piece, holding each by its lower right part. */
 function moveCursor(cursor: Element, route: { piece: Piece; at: number }[]): Animation {
   const hold = ({ x, y, width, height }: Piece, drop = 0) =>
@@ -63,7 +78,12 @@ function moveCursor(cursor: Element, route: { piece: Piece; at: number }[]): Ani
     [
       { opacity: 0, transform: hold(first, 160), offset: 0 },
       { opacity: 1, transform: hold(first), offset: 0.15 },
-      ...route.map(({ piece, at }) => ({ opacity: 1, transform: hold(piece), offset: at })),
+      ...route.map(({ piece, at }) => ({
+        opacity: 1,
+        transform: hold(piece),
+        offset: at,
+        easing: "cubic-bezier(0.77, 0, 0.175, 1)",
+      })),
       { opacity: 1, transform: hold(last), offset: 0.92 },
       { opacity: 0, transform: hold(last), offset: 1 },
     ],
@@ -83,14 +103,7 @@ export function BuildScene({ pieces, onDone }: { pieces: readonly Piece[]; onDon
     const animations = [
       ...pieces.flatMap((piece, index) => placePiece(piece, times[index]!)),
       ...pieces.map((_, index) => sketchOutline(outlines[index]!, index, times[index]!)),
-      ...[...cursors].map((cursor, agent) =>
-        moveCursor(
-          cursor,
-          pieces
-            .map((piece, index) => ({ piece, at: times[index]! }))
-            .filter((_, index) => index % crew.length === agent),
-        ),
-      ),
+      ...[...cursors].map((cursor, agent) => moveCursor(cursor, routeOf(agent, pieces))),
     ];
     const timer = setTimeout(done, BUILD_MS);
     return () => {

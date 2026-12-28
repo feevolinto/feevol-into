@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
+
 import { type PartId, parts } from "@/components/chapters/growing-builders/parts";
 import {
   awsLogo,
-  boardShape,
   chipShape,
   partShapes,
   type Shape,
@@ -18,7 +19,13 @@ type ServerDrawingProps = {
 
 const move = "transition-transform duration-700 ease-move";
 
-function Part({ id, open, apart, onOpen }: ServerDrawingProps & { id: PartId }) {
+function Part({
+  id,
+  open,
+  apart,
+  onOpen,
+  children,
+}: ServerDrawingProps & { id: PartId; children?: ReactNode }) {
   const { tone, closedShift } = parts.find((part) => part.id === id)!;
   const isOpen = open === id;
   return (
@@ -41,6 +48,7 @@ function Part({ id, open, apart, onOpen }: ServerDrawingProps & { id: PartId }) 
       onClick={() => onOpen(id)}
     >
       <Outline shape={partShapes[id]} />
+      {children}
     </g>
   );
 }
@@ -77,11 +85,10 @@ export function ServerDrawing(props: ServerDrawingProps) {
       />
       <Part {...props} id="events" />
       <Part {...props} id="team" />
-      <g strokeWidth={3.3} className="[--face:var(--color-bg)] [--line:var(--color-fg)]">
-        <Outline shape={boardShape} />
-        <path d={chipShape} className="fill-[#232f3e] stroke-(--line)" />
+      <Part {...props} id="hackathons">
+        <path d={chipShape} className="fill-[#232f3e] stroke-(--line) transition-colors" />
         <path d={awsLogo} transform="matrix(.866 .5 -.866 .5 224.5 461)" className="fill-white" />
-      </g>
+      </Part>
       <Part {...props} id="talks" />
       <Part {...props} id="workshops" />
     </svg>

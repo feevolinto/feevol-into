@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { AgentCursor } from "@/components/ui/AgentCursor";
 import { SelectionBox } from "@/components/ui/SelectionBox";
 import { cn } from "@/lib/cn";
-import { chooseStop } from "@/lib/feevol";
+import { chooseReturn, chooseStop } from "@/lib/feevol";
 
 /** Quiet time before a burst, so nothing chases a scroll or a camera flight. */
 const SETTLE_MS = 350;
@@ -14,17 +14,25 @@ const HOLD_MS = 900;
 const FADE_MS = 200;
 /** Two stops take under five seconds. Then it rests until something new comes into view. */
 const STOPS_PER_BURST = 2;
+/** The pause between stops while roaming. */
+const ROAM_MS = 2200;
 /** Screen pixels between the visitor's pointer and the cursor at which it fades. */
 const NEAR = 70;
 
 const ENTER = "cubic-bezier(0.23, 1, 0.32, 1)";
+
+type FeevolCursorProps = {
+  className?: string;
+  /** Goes on from stop to stop when nothing new is in view, instead of resting. */
+  roams?: boolean;
+};
 
 /**
  * Feevol's own cursor. It follows the visitor from one `data-feevol` element to the next, selects
  * each and, the first time, picks it up and puts it down. It starts at `data-feevol-home`.
  * Decoration only. It works in the coordinates of its positioned parent, which may be scaled.
  */
-export function FeevolCursor({ className }: { className?: string }) {
+export function FeevolCursor({ className, roams = false }: FeevolCursorProps) {
   const root = useRef<HTMLDivElement>(null);
   const cursor = useRef<HTMLSpanElement>(null);
   const selection = useRef<HTMLSpanElement>(null);
@@ -38,7 +46,7 @@ export function FeevolCursor({ className }: { className?: string }) {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const observed = new WeakSet<Element>();
-    const visited = new WeakSet<Element>();
+    const visited = new WeakMap<HTMLElement, number>();
     const inView = new Set<HTMLElement>();
     let current: HTMLElement | undefined;
     let placed = false;
@@ -82,7 +90,7 @@ export function FeevolCursor({ className }: { className?: string }) {
       const where = stop.dataset.feevol;
       const beside = where === "beside" || (where === "lg:beside" && wide.matches);
       const [across, down] = beside ? [1.03, where === "beside" ? 0.3 : -0.15] : [0.9, 0.85];
-      visited.add(stop);
+      visited.set(stop, performance.now());
       current = stop;
       box.style.opacity = "0";
 
@@ -123,21 +131,36 @@ export function FeevolCursor({ className }: { className?: string }) {
           });
         }
       }
-      await wait(HOLD_MS);
+      // Lets go early when the visitor swaps what it holds, so the frame is never around nothing.
+      const until = performance.now() + HOLD_MS;
+      while (!stopped && performance.now() < until && isShown(stop)) await wait(100);
       box.style.opacity = "0";
     }
 
-    async function burst() {
+    async function burst(roaming = false) {
       if (working) return;
       working = true;
       pointer.removeAttribute("data-resting");
       for (let count = 0; count < STOPS_PER_BURST && !stopped; count++) {
-        const next = chooseStop([...inView].filter(isShown).map(describe), current);
+        const shown = [...inView].filter(isShown);
+        const next =
+          chooseStop(shown.map(describe), current) ??
+          (roaming && count === 0 ? chooseReturn(shown, current, visited) : undefined);
         if (!next) break;
         await visit(next);
       }
       working = false;
       pointer.setAttribute("data-resting", "");
+      if (roams && !stopped) roamLater();
+    }
+
+    function roamLater() {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        // Nobody is looking, or the visitor asked for less motion.
+        if (document.hidden || reduced.matches) roamLater();
+        else void burst(true);
+      }, ROAM_MS);
     }
 
     function describe(element: HTMLElement) {
@@ -200,7 +223,7 @@ export function FeevolCursor({ className }: { className?: string }) {
       changes.disconnect();
       window.removeEventListener("pointermove", giveWay);
     };
-  }, []);
+  }, [roams]);
 
   return (
     <div
@@ -238,5 +261,10 @@ function isShown(element: HTMLElement) {
   if (!element.isConnected || element.closest("[data-folder]")) return false;
   if (!element.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return false;
   const { left, top, width, height } = element.getBoundingClientRect();
-  return element.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+  const layers = document.elementsFromPoint(left + width / 2, top + height / 2);
+  if (layers[0]?.closest("[data-canvas-ui], dialog")) return false;
+  // A photo's own button may lie over it, but not another stop.
+  return (
+    layers.find((layer) => layer.closest("[data-feevol]"))?.closest("[data-feevol]") === element
+  );
 }

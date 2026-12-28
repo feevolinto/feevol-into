@@ -89,7 +89,7 @@ Chapters, copy exactly as in `geometry.json`:
 
 1. **It started with a hackathon.** Night slider (`how-night-slider.png`): a real range input, sunset to sunrise. Sky, sun and moon follow it; the laptop shows "what if…?", then code, then `hackathon-stage`. The count stays "0 hours of sleep". Photos `hackathon-team`, `hackathon-product`.
 2. **Then I went to UP for CS.** ID card on a lanyard that tilts towards the pointer (`how-id-card.png`). UP Siyasat text, `siyasat-team`, `siyasat-poster`.
-3. **Then I grew builders.** The server (`how-server.png`, `server-parts/`) comes apart; each part is a button showing its photos: workshops (`sbg-workshop`, `serverless-workshop`), talks (`talk-speaking`, `bscs-orientation`), the team (`core-team`, `year-end-meetup`), community events (`community-day`, `tutorials-dojo-meetup`, `ai-workshop`). Innovation Cup photo reveals "120+ new founders, 25+ new projects and ventures".
+3. **Then I grew builders.** The server (`how-server.png`, `server-parts/`) comes apart; each part is a button showing its photos, and hovering or tapping the photos brings the next one to the front: workshops (`sbg-workshop`, `serverless-workshop`), talks (`talk-speaking`, `bscs-orientation`), hackathons, the AWS board (`innovation-cup`, `innovation-cup-3`, `innovation-cup-2`), the team (`core-team`, `year-end-meetup`), community events (`community-day`, `tutorials-dojo-meetup`, `ai-workshop`). The hackathons part also says what Innovation Cup produced: "120+ new founders, 25+ new projects and ventures".
 4. **I share what I learn.** Photo stack that fans out (`serverless-workshop`, `serverless-screen`), `panel-stage`, `innovation-cup-portrait`, and "I want to cultivate the next generation of builders from Mindanao and beyond."
 5. **Then came the competitions.** Three photos; choosing one changes text, panel and result (`how-competitions.png`). The Frizko panel is a scripted demo (`how-frizko-chat.png`) labelled as a sample: it never claims a live result.
 6. **Off the clock.** Desk (`how-desk.png`, `desk.svg`, `camera.svg`): the code types once; a line lights up its photos; the camera prints one. Photos volleyball, harbin, volunteering, shanghai, bros, vietnam, and the coffee todo.
@@ -99,7 +99,7 @@ Chapters, copy exactly as in `geometry.json`:
 
 - WCAG 2.2 AA. Everything works by keyboard, with visible focus. Hit targets 44px on touch.
 - Once something is built its agents leave. Feevol's is the only cursor that stays.
-- Feevol's cursor (`FeevolCursor`): starts at the portrait, visits up to two `data-feevol` elements each time something new comes into view, then rests. It fades near the visitor's pointer. The site's icon is the FAVICON frame in Figma.
+- Feevol's cursor (`FeevolCursor`): starts at the portrait, visits up to two `data-feevol` elements each time something new comes into view, then rests. On About it goes on from stop to stop. It fades near the visitor's pointer. The site's icon is the FAVICON frame in Figma.
 - `prefers-reduced-motion`: no movement; opacity and colour changes stay. The camera jumps, code is already typed, chapters fade in.
 - Easing `cubic-bezier(0.23, 1, 0.32, 1)` entering, `cubic-bezier(0.77, 0, 0.175, 1)` moving. UI motion under 300ms, camera about 700ms. Animate only transform and opacity. No animation on tab switches by keyboard.
 - Theme: dark default, light by switch, remembered, no flash on load, `color-scheme` set.

@@ -1,11 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
 
 import GrowingBuilders from "@/components/chapters/GrowingBuilders";
 
 const part = (name: string) => screen.getByRole("button", { name });
-const cup = () => screen.getByRole("button", { name: /Innovation Cup/ });
 
 function openParts() {
   return screen
@@ -43,23 +42,28 @@ describe.each(["canvas", "stacked"] as const)("the server, %s", (layout) => {
   });
 });
 
-test("a tap opens the Innovation Cup results and another closes them", () => {
-  render(<GrowingBuilders layout="stacked" built />);
-  const tap = () => {
-    fireEvent.pointerDown(cup(), { pointerType: "touch" });
-    fireEvent.click(cup(), { detail: 1 });
-  };
-  tap();
-  expect(cup()).toHaveAttribute("aria-expanded", "true");
-  tap();
-  expect(cup()).toHaveAttribute("aria-expanded", "false");
+test("hovering or clicking the photos brings the next one to the front", async () => {
+  const user = userEvent.setup();
+  render(<GrowingBuilders layout="canvas" built />);
+  const pile = part("Next photo: community events");
+  const front = () =>
+    [...pile.parentElement!.children].findIndex(
+      (child) => (child as HTMLElement).style.zIndex === "2",
+    );
+  expect(front()).toBe(0);
+  await user.hover(pile);
+  expect(front()).toBe(1);
+  await user.click(pile);
+  expect(front()).toBe(2);
 });
 
-test("a mouse click does not close the results the hover opened, and Escape does", async () => {
+test("the hackathons part tells what Innovation Cup produced", async () => {
   const user = userEvent.setup();
-  render(<GrowingBuilders layout="stacked" built />);
-  await user.click(cup());
-  expect(cup()).toHaveAttribute("aria-expanded", "true");
-  await user.keyboard("{Escape}");
-  expect(cup()).toHaveAttribute("aria-expanded", "false");
+  render(<GrowingBuilders layout="canvas" built />);
+  await user.hover(part("hackathons"));
+  const shown = document.getElementById(part("hackathons").getAttribute("aria-controls")!);
+  expect(shown).not.toHaveClass("invisible");
+  expect(shown).toHaveTextContent("Innovation Cup Mindanao");
+  expect(shown).toHaveTextContent("120+ new founders");
+  expect(shown).toHaveTextContent("25+ new projects and ventures");
 });

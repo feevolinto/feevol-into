@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { chooseStop } from "@/lib/feevol";
+import { chooseReturn, chooseStop } from "@/lib/feevol";
 
 const near = { element: "near", visited: true, distance: 10 };
 const far = { element: "far", visited: false, distance: 400 };
@@ -20,4 +20,16 @@ test("follows the visitor back to a stop it has visited", () => {
 
 test("has nowhere to go without stops", () => {
   expect(chooseStop([], undefined)).toBeUndefined();
+});
+
+test("roaming goes back to the stop left longest ago, and never stays", () => {
+  const [a, b, c] = [{}, {}, {}];
+  const lastVisit = new Map([
+    [a, 30],
+    [b, 10],
+    [c, 20],
+  ]);
+  expect(chooseReturn([a, b, c], b, lastVisit)).toBe(c);
+  expect(chooseReturn([a, b, c], a, lastVisit)).toBe(b);
+  expect(chooseReturn([a], a, lastVisit)).toBeUndefined();
 });

@@ -250,7 +250,7 @@ export function AboutCanvas() {
             onBuilt={finishBuild}
           />
         ))}
-        <FeevolCursor className={canvas ? "text-[1.5rem]" : "text-sm sm:text-base"} />
+        <FeevolCursor roams className={canvas ? "text-[1.5rem]" : "text-sm sm:text-base"} />
       </div>
       {canvas && (
         <>
