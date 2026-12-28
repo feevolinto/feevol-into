@@ -3,6 +3,7 @@ import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 import { CertificateCard } from "@/components/landing/answers/CertificateCard";
 import { CrossFade } from "@/components/landing/answers/CrossFade";
 import { ExperienceEntryRow } from "@/components/landing/answers/ExperienceEntryRow";
+import { useShowEntry } from "@/components/landing/showEntry";
 import { PhotoPrint } from "@/components/ui/PhotoPrint";
 import type { ExperienceEntry, ExperienceGroup as Group } from "@/content/experience";
 import { cn } from "@/lib/cn";
@@ -28,6 +29,9 @@ function getPicture(entry: ExperienceEntry) {
   );
 }
 
+/** By then a certificate that was asked for has scrolled into view, so it is seen turning round. */
+const TURN_MS = 800;
+
 type ExperienceGroupProps = {
   group: Group;
   open: boolean;
@@ -40,13 +44,17 @@ export function ExperienceGroup({ group, open, onToggle }: ExperienceGroupProps)
   const wasOpen = useRef(open);
   /** The certificate that is turned round. */
   const [turned, setTurned] = useState<string>();
+  const turning = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(turning.current), []);
+
+  function turn(entryId: string) {
+    clearTimeout(turning.current);
+    setTurned(turned === entryId ? undefined : entryId);
+  }
+
   const pictures = group.entries.flatMap((entry) => {
     const content = entry.certificate ? (
-      <CertificateCard
-        entry={entry}
-        turned={turned === entry.id}
-        onTurn={() => setTurned(turned === entry.id ? undefined : entry.id)}
-      />
+      <CertificateCard entry={entry} turned={turned === entry.id} onTurn={() => turn(entry.id)} />
     ) : (
       getPicture(entry)
     );
@@ -54,10 +62,20 @@ export function ExperienceGroup({ group, open, onToggle }: ExperienceGroupProps)
   });
   const [selected, setSelected] = useState(leadEntry[group.id] ?? pictures[0]?.id);
 
+  useShowEntry((entryId) => {
+    const entry = group.entries.find(({ id }) => id === entryId);
+    if (!entry) return;
+    clearTimeout(turning.current);
+    setSelected(entryId);
+    setTurned(undefined);
+    if (entry.certificate) turning.current = setTimeout(() => setTurned(entryId), TURN_MS);
+  });
+
   /** Pressing the entry that is already up turns its certificate, as pressing the card does. */
   function select(entry: ExperienceEntry) {
-    const turn = entry.certificate && entry.id === selected && turned !== entry.id;
-    setTurned(turn ? entry.id : undefined);
+    clearTimeout(turning.current);
+    const turns = entry.certificate && entry.id === selected && turned !== entry.id;
+    setTurned(turns ? entry.id : undefined);
     setSelected(entry.id);
   }
 

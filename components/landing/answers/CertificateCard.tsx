@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { cardId } from "@/components/landing/showEntry";
 import { photos } from "@/content/photos";
 import type { ExperienceEntry } from "@/content/experience";
 import { site } from "@/content/site";
@@ -26,6 +27,7 @@ export function CertificateCard({ entry, turned, onTurn }: CertificateCardProps)
   const certificate = entry.certificate && photos[entry.certificate];
   return (
     <button
+      id={cardId(entry.id)}
       data-feevol="hover"
       type="button"
       aria-label={turned ? "Turn the card back" : "Show the certificate"}

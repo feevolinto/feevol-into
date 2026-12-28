@@ -13,12 +13,12 @@ export function toneVar(tone: Tone): string {
   return `var(--color-${tone})`;
 }
 
-export type AgentRole = "designer" | "engineer" | "solutions" | "community" | "feevol";
+export type AgentRole = "designer" | "engineer" | "analyst" | "community" | "feevol";
 
 export const agentRoles: Record<AgentRole, { name: string; tone: Tone }> = {
   designer: { name: "Designer", tone: "pink" },
   engineer: { name: "Engineer", tone: "lime" },
-  solutions: { name: "Solutions Builder", tone: "tomato" },
+  analyst: { name: "Business Analyst", tone: "tomato" },
   community: { name: "Community Builder", tone: "sky" },
   feevol: { name: "Feevol", tone: "blue" },
 };

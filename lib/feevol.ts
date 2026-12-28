@@ -30,3 +30,11 @@ export function chooseRoam<T>(
 export function glideTime(pixels: number): number {
   return Math.min(Math.max(pixels * 4, 1400), 3600);
 }
+
+export const FEEVOL_CALL = "feevol:call";
+export type FeevolCall = { element: HTMLElement; words: string };
+
+/** Has Feevol's cursor drop what it is doing, go to the element and say something there. */
+export function callFeevol(element: HTMLElement, words: string) {
+  window.dispatchEvent(new CustomEvent<FeevolCall>(FEEVOL_CALL, { detail: { element, words } }));
+}

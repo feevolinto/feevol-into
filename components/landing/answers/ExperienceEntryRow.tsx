@@ -1,5 +1,6 @@
 import type { ExperienceEntry } from "@/content/experience";
 import { ToolLogo } from "@/components/landing/answers/ToolLogo";
+import { rowId } from "@/components/landing/showEntry";
 import { Todo } from "@/components/ui/Todo";
 import { tools } from "@/content/tools";
 import { cn } from "@/lib/cn";
@@ -79,6 +80,7 @@ export function ExperienceEntryRow({ entry, selected, onSelect }: ExperienceEntr
       />
       {onSelect ? (
         <button
+          id={rowId(entry.id)}
           data-feevol="hover"
           type="button"
           aria-pressed={selected}

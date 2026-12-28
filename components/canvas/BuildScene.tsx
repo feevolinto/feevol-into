@@ -15,7 +15,7 @@ const ENTER = "cubic-bezier(0.23, 1, 0.32, 1)";
 const crew: readonly { role: AgentRole; label?: string }[] = [
   { role: "designer", label: "Designer: laying it out" },
   { role: "engineer", label: "Engineer: wiring it" },
-  { role: "solutions" },
+  { role: "analyst" },
   { role: "community" },
 ];
 
