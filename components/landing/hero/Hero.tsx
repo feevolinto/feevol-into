@@ -42,7 +42,7 @@ export function Hero() {
           </span>
         </span>
       </p>
-      <div className="mt-1 flex enter flex-wrap items-center justify-center gap-x-8 text-base text-mute [--delay:380ms] sm:mt-2 sm:gap-x-9 sm:text-lg">
+      <div className="mt-3 flex enter flex-wrap items-center justify-center gap-x-8 text-base text-mute [--delay:380ms] sm:mt-[clamp(0.5rem,6.7svh-2.1rem,1.5rem)] sm:gap-x-9 sm:text-lg">
         <ExternalLink href={site.github} className="text-fg">
           GitHub
         </ExternalLink>
