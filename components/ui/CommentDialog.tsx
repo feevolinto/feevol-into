@@ -41,6 +41,7 @@ const field = "mt-1.5 block w-full rounded-xl border border-mute bg-bg px-4 py-3
 
 export function CommentProvider({ children }: { children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const name = useRef<HTMLInputElement>(null);
   const message = useRef<HTMLTextAreaElement>(null);
   const shortcut = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
@@ -52,13 +53,13 @@ export function CommentProvider({ children }: { children: ReactNode }) {
     shortcut.current.checked = isShortcutEnabled();
     setState((now) => (now === "sending" ? now : "idle"));
     if (!dialog.current.open) dialog.current.showModal();
-    message.current.focus();
+    (name.current?.value ? message.current : name.current)?.focus();
   }, []);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (dialog.current?.open || !isCommentShortcut(event) || !isShortcutEnabled()) return;
-      event.preventDefault(); // or the C would land in the message
+      event.preventDefault(); // or the C would land in the form
       open();
     }
     window.addEventListener("keydown", onKeyDown);
@@ -99,7 +100,7 @@ export function CommentProvider({ children }: { children: ReactNode }) {
         <form onSubmit={send} className="p-6 sm:p-8">
           <div className="flex items-center justify-between gap-4">
             <h2 id="comment-title" className="text-2xl sm:text-3xl">
-              Leave a comment
+              Let’s work together
             </h2>
             <button
               type="button"
@@ -110,20 +111,28 @@ export function CommentProvider({ children }: { children: ReactNode }) {
               <CloseIcon />
             </button>
           </div>
+          <p className="mt-2 text-mute">
+            Have a project, an event or an idea? Send me an inquiry and I’ll reply by email.
+          </p>
           <label className="mt-5 block">
-            Your name <span className="text-mute">(optional)</span>
+            Your name
             <input
+              ref={name}
               name="name"
               autoComplete="name"
+              required
+              pattern=".*\S.*"
+              title="Your name"
               maxLength={commentLimits.name}
               className={field}
             />
           </label>
           <label className="mt-4 block">
-            Your email <span className="text-mute">(optional, so I can write back)</span>
+            Your email
             <input
               name="email"
               type="email"
+              required
               autoComplete="email"
               maxLength={commentLimits.email}
               className={field}
@@ -147,10 +156,10 @@ export function CommentProvider({ children }: { children: ReactNode }) {
             aria-disabled={state === "sending"}
             className={`${pillButton} mt-5 w-full`}
           >
-            {state === "sending" ? "Sending…" : "Send"}
+            {state === "sending" ? "Sending…" : "Send inquiry"}
           </button>
           <p role="status" className="mt-3 text-sm text-fg empty:hidden">
-            {state === "sent" && "Sent! Thank you, it’s in my inbox."}
+            {state === "sent" && "Sent! Thank you, I’ll reply to your email."}
             {state === "failed" && (
               <>
                 That didn’t go through. Your message is still here:{" "}

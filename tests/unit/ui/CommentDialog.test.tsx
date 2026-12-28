@@ -28,11 +28,11 @@ beforeEach(() => {
   );
 });
 
-test("C opens the dialog with an empty, focused message", async () => {
+test("C opens the dialog with an empty message, on the first field", async () => {
   await userEvent.keyboard("c");
   expect(dialog()).toBeVisible();
   const message = screen.getByLabelText("Your message");
-  expect(message).toHaveFocus();
+  expect(screen.getByLabelText("Your name")).toHaveFocus();
   expect(message).toHaveValue("");
 });
 
@@ -76,8 +76,10 @@ async function sendWith(ok: boolean) {
   );
   vi.stubGlobal("fetch", fetch);
   await userEvent.keyboard("c");
-  await userEvent.keyboard("Hi Feevol");
-  await userEvent.click(screen.getByRole("button", { name: "Send" }));
+  await userEvent.type(screen.getByLabelText("Your name"), "Ana");
+  await userEvent.type(screen.getByLabelText("Your email"), "ana@example.com");
+  await userEvent.type(screen.getByLabelText("Your message"), "Hi Feevol");
+  await userEvent.click(screen.getByRole("button", { name: "Send inquiry" }));
   return fetch;
 }
 
@@ -86,8 +88,8 @@ test("a sent message is confirmed and cleared", async () => {
   expect(await screen.findByText(/^Sent!/)).toBeVisible();
   expect(screen.getByLabelText("Your message")).toHaveValue("");
   expect(JSON.parse(String(fetch.mock.calls[0]![1].body))).toEqual({
-    name: "",
-    email: "",
+    name: "Ana",
+    email: "ana@example.com",
     message: "Hi Feevol",
     website: "",
   });
@@ -98,4 +100,10 @@ test("a message that fails to send is kept, with the mail app as a way out", asy
   const link = await screen.findByRole("link", { name: "send it from your mail app" });
   expect(link).toHaveAttribute("href", expect.stringContaining("body=Hi%20Feevol"));
   expect(screen.getByLabelText("Your message")).toHaveValue("Hi Feevol");
+});
+
+test("name and email have to be filled in", async () => {
+  await userEvent.keyboard("c");
+  expect(screen.getByLabelText("Your name")).toBeRequired();
+  expect(screen.getByLabelText("Your email")).toBeRequired();
 });
