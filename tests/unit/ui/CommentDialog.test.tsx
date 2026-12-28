@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { CommentProvider, useComment } from "@/components/ui/CommentDialog";
 
@@ -16,6 +16,8 @@ function Page() {
 }
 
 const dialog = () => screen.queryByRole("dialog");
+
+afterEach(() => vi.unstubAllGlobals());
 
 beforeEach(() => {
   localStorage.clear();
@@ -66,4 +68,34 @@ test("the shortcut can be switched off", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Close" }));
   await userEvent.keyboard("c");
   expect(dialog()).toBeNull();
+});
+
+async function sendWith(ok: boolean) {
+  const fetch = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(
+    async () => new Response(null, { status: ok ? 200 : 502 }),
+  );
+  vi.stubGlobal("fetch", fetch);
+  await userEvent.keyboard("c");
+  await userEvent.keyboard("Hi Feevol");
+  await userEvent.click(screen.getByRole("button", { name: "Send" }));
+  return fetch;
+}
+
+test("a sent message is confirmed and cleared", async () => {
+  const fetch = await sendWith(true);
+  expect(await screen.findByText(/^Sent!/)).toBeVisible();
+  expect(screen.getByLabelText("Your message")).toHaveValue("");
+  expect(JSON.parse(String(fetch.mock.calls[0]![1].body))).toEqual({
+    name: "",
+    email: "",
+    message: "Hi Feevol",
+    website: "",
+  });
+});
+
+test("a message that fails to send is kept, with the mail app as a way out", async () => {
+  await sendWith(false);
+  const link = await screen.findByRole("link", { name: "send it from your mail app" });
+  expect(link).toHaveAttribute("href", expect.stringContaining("body=Hi%20Feevol"));
+  expect(screen.getByLabelText("Your message")).toHaveValue("Hi Feevol");
 });

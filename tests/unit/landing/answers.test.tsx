@@ -53,6 +53,23 @@ describe("Experience", () => {
     expect(isActive("community-day")).toBe(false);
   });
 
+  it("turns a certification round to its certificate, and back", async () => {
+    render(<Experience />);
+    await userEvent.click(heading("Certifications"));
+    const row = screen.getByRole("button", { name: /AI Fluency/ });
+    await userEvent.click(row);
+    const shown = () =>
+      screen
+        .getByAltText(photos["certificate-ai-fluency"].alt)
+        .closest("[aria-hidden]")!
+        .getAttribute("aria-hidden");
+    expect(shown()).toBe("true");
+    await userEvent.click(row);
+    expect(shown()).toBe("false");
+    await userEvent.click(screen.getByRole("button", { name: "Turn the card back" }));
+    expect(shown()).toBe("true");
+  });
+
   it("leaves out Work in production, where it has no facts yet", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("NEXT_PUBLIC_SHOW_TODOS", "");

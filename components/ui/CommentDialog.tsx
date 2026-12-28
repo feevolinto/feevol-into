@@ -17,8 +17,10 @@ import { pillButton } from "@/components/ui/Pill";
 import { CloseIcon } from "@/components/ui/icons";
 import {
   buildCommentLink,
+  commentLimits,
   isCommentShortcut,
   isShortcutEnabled,
+  sendComment,
   setShortcutEnabled,
 } from "@/lib/comment";
 
@@ -41,13 +43,14 @@ export function CommentProvider({ children }: { children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const message = useRef<HTMLTextAreaElement>(null);
   const shortcut = useRef<HTMLInputElement>(null);
-  const [sent, setSent] = useState(false);
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [mailLink, setMailLink] = useState("");
 
   const open = useCallback((prefill?: string) => {
     if (!dialog.current || !message.current || !shortcut.current) return;
     if (prefill !== undefined) message.current.value = prefill;
     shortcut.current.checked = isShortcutEnabled();
-    setSent(false);
+    setState((now) => (now === "sending" ? now : "idle"));
     if (!dialog.current.open) dialog.current.showModal();
     message.current.focus();
   }, []);
@@ -62,13 +65,21 @@ export function CommentProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
-  function send(event: FormEvent<HTMLFormElement>) {
+  async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (state === "sending") return;
     const data = new FormData(event.currentTarget);
-    window.location.assign(
-      buildCommentLink({ name: String(data.get("name")), message: String(data.get("message")) }),
-    );
-    setSent(true);
+    const read = (key: string) => String(data.get(key) ?? "");
+    const comment = { name: read("name"), email: read("email"), message: read("message") };
+    setState("sending");
+    if (await sendComment({ ...comment, website: read("website") })) {
+      // Only what was sent: they may have typed on meanwhile.
+      if (message.current?.value === comment.message) message.current.value = "";
+      setState("sent");
+    } else {
+      setMailLink(buildCommentLink(comment));
+      setState("failed");
+    }
   }
 
   const api = useMemo(() => ({ open }), [open]);
@@ -101,8 +112,25 @@ export function CommentProvider({ children }: { children: ReactNode }) {
           </div>
           <label className="mt-5 block">
             Your name <span className="text-mute">(optional)</span>
-            <input name="name" autoComplete="name" maxLength={80} className={field} />
+            <input
+              name="name"
+              autoComplete="name"
+              maxLength={commentLimits.name}
+              className={field}
+            />
           </label>
+          <label className="mt-4 block">
+            Your email <span className="text-mute">(optional, so I can write back)</span>
+            <input
+              name="email"
+              type="email"
+              autoComplete="email"
+              maxLength={commentLimits.email}
+              className={field}
+            />
+          </label>
+          {/* A trap for bots: visitors never see it or reach it. */}
+          <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
           <label className="mt-4 block">
             Your message
             <textarea
@@ -110,20 +138,31 @@ export function CommentProvider({ children }: { children: ReactNode }) {
               name="message"
               required
               rows={5}
-              maxLength={1500}
+              maxLength={commentLimits.message}
               className={field}
             />
           </label>
-          <button type="submit" className={`${pillButton} mt-5 w-full`}>
-            Send from your mail app
+          <button
+            type="submit"
+            aria-disabled={state === "sending"}
+            className={`${pillButton} mt-5 w-full`}
+          >
+            {state === "sending" ? "Sending…" : "Send"}
           </button>
-          <p role="status" className="mt-3 text-sm text-mute">
-            {sent
-              ? "Your mail app should now have the message. Press send there."
-              : "This opens an email with your message filled in."}
+          <p role="status" className="mt-3 text-sm text-fg empty:hidden">
+            {state === "sent" && "Sent! Thank you, it’s in my inbox."}
+            {state === "failed" && (
+              <>
+                That didn’t go through. Your message is still here:{" "}
+                <a href={mailLink} className="text-fg underline underline-offset-4">
+                  send it from your mail app
+                </a>
+                .
+              </>
+            )}
           </p>
           <div className="mt-2 text-sm text-mute">
-            No mail app? Write to <CopyEmail />
+            Or write to <CopyEmail />
           </div>
           <label className="mt-2 flex min-h-11 items-center gap-3 text-sm text-mute">
             <input

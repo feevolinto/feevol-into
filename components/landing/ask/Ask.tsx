@@ -11,12 +11,11 @@ import {
   useState,
 } from "react";
 
-import { ArrowIcon } from "@/components/landing/ask/ArrowIcon";
 import { UrlTab } from "@/components/landing/ask/UrlTab";
 import { clearFirstPaint, firstPaintScript } from "@/components/landing/ask/firstPaint";
 import { matchTab } from "@/components/landing/ask/matchTab";
+import { SendIcon } from "@/components/landing/ask/SendIcon";
 import { DEFAULT_TAB, type TabId, questionFor, tabs, withTab } from "@/components/landing/ask/tabs";
-import { Thinking } from "@/components/landing/ask/Thinking";
 import { useAnswering } from "@/components/landing/ask/useAnswering";
 import { useTypedText } from "@/components/landing/ask/useTypedText";
 import { useReducedMotion } from "@/lib/media";
@@ -135,11 +134,13 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
             </span>
           </div>
           <button
-            type="submit"
-            aria-label="Ask"
+            // While the agent works, pressing it shows the whole answer.
+            type={phase ? "button" : "submit"}
+            onClick={phase && finish}
+            aria-label={phase ? "Show the whole answer" : "Ask"}
             className="grid size-11 shrink-0 place-items-center rounded-full bg-fg text-xl text-bg transition-transform active:scale-97 sm:size-10 pointer-coarse:size-11"
           >
-            <ArrowIcon />
+            <SendIcon phase={phase} />
           </button>
         </form>
         <p role="status" className="text-center text-lg">
@@ -195,7 +196,6 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
         onPointerDown={phase && finish}
         onFocus={phase && finish}
       >
-        {phase && <Thinking phase={phase} />}
         <span
           ref={caret}
           aria-hidden

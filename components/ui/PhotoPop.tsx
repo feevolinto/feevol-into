@@ -13,7 +13,7 @@ type PhotoPopProps = {
   label: string;
   /** Size and place of the button. */
   className?: string;
-  /** The photo's own shape: corners, border, background. */
+  /** The photo's own shape: corners, border, background, and whether it hides what sticks out. */
   photoClassName?: string;
   children: ReactNode;
 };
@@ -89,10 +89,7 @@ export function PhotoPop({ label, className, photoClassName, children }: PhotoPo
         ))}
       </span>
       <span
-        className={cn(
-          "absolute inset-0 block overflow-hidden transition-transform duration-700",
-          photoClassName,
-        )}
+        className={cn("absolute inset-0 block transition-transform duration-700", photoClassName)}
         style={{ transform: `perspective(60rem) rotateY(${turns * 360}deg)` }}
       >
         {children}

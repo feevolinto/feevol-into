@@ -9,6 +9,8 @@ export type ExperienceEntry = {
   date: OrTodo;
   summary?: OrTodo;
   photo?: PhotoId;
+  /** The certificate itself, on the back of its card. */
+  certificate?: PhotoId;
   /** Handwritten under the photo. */
   caption?: string;
 };
@@ -62,7 +64,7 @@ export const experience: readonly ExperienceGroup[] = [
       },
       {
         id: "aboitiz",
-        title: "Future Leaders Scholar",
+        title: "Aboitiz Future Leaders Scholar",
         org: "Aboitiz Foundation",
         date: { todo: "Scholarship dates" },
       },
@@ -145,14 +147,16 @@ export const experience: readonly ExperienceGroup[] = [
         id: "cloud-practitioner",
         title: "AWS Certified Cloud Practitioner",
         org: "Amazon Web Services",
-        date: { todo: "Cloud Practitioner date" },
+        date: "Nov 2026",
         photo: "badge-cloud-practitioner",
+        certificate: "certificate-cloud-practitioner",
       },
       {
         id: "ai-fluency",
         title: "AI Fluency",
         org: "Anthropic",
         date: { todo: "AI Fluency date" },
+        certificate: "certificate-ai-fluency",
       },
     ],
   },

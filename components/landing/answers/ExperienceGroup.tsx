@@ -14,8 +14,7 @@ const leadEntry: Partial<Record<Group["id"], string>> = {
   competitions: "ai-hackathon",
 };
 
-function getPicture(group: Group, entry: ExperienceEntry) {
-  if (group.id === "certifications") return <CertificateCard entry={entry} />;
+function getPicture(entry: ExperienceEntry) {
   if (!entry.photo) return null;
   return (
     <PhotoPrint
@@ -39,11 +38,28 @@ export function ExperienceGroup({ group, open, onToggle }: ExperienceGroupProps)
   const panelId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(open);
+  /** The certificate that is turned round. */
+  const [turned, setTurned] = useState<string>();
   const pictures = group.entries.flatMap((entry) => {
-    const content = getPicture(group, entry);
+    const content = entry.certificate ? (
+      <CertificateCard
+        entry={entry}
+        turned={turned === entry.id}
+        onTurn={() => setTurned(turned === entry.id ? undefined : entry.id)}
+      />
+    ) : (
+      getPicture(entry)
+    );
     return content ? [{ id: entry.id, content }] : [];
   });
   const [selected, setSelected] = useState(leadEntry[group.id] ?? pictures[0]?.id);
+
+  /** Pressing the entry that is already up turns its certificate, as pressing the card does. */
+  function select(entry: ExperienceEntry) {
+    const turn = entry.certificate && entry.id === selected && turned !== entry.id;
+    setTurned(turn ? entry.id : undefined);
+    setSelected(entry.id);
+  }
 
   // Not @starting-style: that would also run each time the landing shows this tab.
   useEffect(() => {
@@ -114,7 +130,7 @@ export function ExperienceGroup({ group, open, onToggle }: ExperienceGroupProps)
               entry={entry}
               selected={entry.id === selected}
               onSelect={
-                pictures.some(({ id }) => id === entry.id) ? () => setSelected(entry.id) : undefined
+                pictures.some(({ id }) => id === entry.id) ? () => select(entry) : undefined
               }
             />
           ))}

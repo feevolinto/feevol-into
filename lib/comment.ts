@@ -1,11 +1,32 @@
 import { site } from "@/content/site";
 
-export type Comment = { name?: string; message: string };
+export type Comment = { name?: string; email?: string; message: string };
 
-/** There is no backend: a comment is an email the visitor sends from their own mail app. */
-export function buildCommentLink({ name, message }: Comment): string {
+export const commentLimits = { name: 80, email: 254, message: 1500 };
+
+export function commentSubject(name?: string): string {
   const from = name?.trim();
-  const subject = from ? `Comment from ${from}` : "Comment from your portfolio";
+  return from ? `Comment from ${from}` : "Comment from your portfolio";
+}
+
+/** Sends the comment to Feevol's inbox. False when it did not go through. */
+export async function sendComment(comment: Comment & { website: string }): Promise<boolean> {
+  try {
+    const response = await fetch("/api/comment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(comment),
+      signal: AbortSignal.timeout(15_000),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** The way out when sending fails: the same comment as an email in the visitor's own mail app. */
+export function buildCommentLink({ name, message }: Comment): string {
+  const subject = commentSubject(name);
   // Mail links need CRLF line breaks (RFC 6068).
   const body = message.trim().replace(/\r?\n/g, "\r\n");
   return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
