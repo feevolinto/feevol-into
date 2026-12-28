@@ -13,7 +13,7 @@ const intro = "Leave a comment or send me the idea, even if it’s half done.";
 const agents: { role: AgentRole; at: { left: number; top: number }; stacked: string }[] = [
   { role: "designer", at: { left: 23, top: 460 }, stacked: "ml-0" },
   { role: "engineer", at: { left: 219, top: 541 }, stacked: "ml-28" },
-  { role: "solutions", at: { left: 69, top: 656 }, stacked: "ml-4" },
+  { role: "analyst", at: { left: 69, top: 656 }, stacked: "ml-4" },
   { role: "community", at: { left: 334, top: 736 }, stacked: "ml-16" },
 ];
 

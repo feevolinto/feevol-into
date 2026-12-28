@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 
 import { ExperienceGroup } from "@/components/landing/answers/ExperienceGroup";
 import { ToolLoop } from "@/components/landing/answers/ToolLoop";
+import { useShowEntry } from "@/components/landing/showEntry";
 import {
   type ExperienceGroup as Group,
   defaultExperienceGroup,
@@ -17,6 +18,11 @@ import { isShown } from "@/lib/todo";
 export default function Experience() {
   const [openId, setOpenId] = useState<Group["id"] | null>(defaultExperienceGroup);
   const groups = experience.filter(({ entries }) => entries.some(({ title }) => isShown(title)));
+
+  useShowEntry((entryId) => {
+    const group = groups.find(({ entries }) => entries.some(({ id }) => id === entryId));
+    if (group) setOpenId(group.id);
+  });
 
   /** Closing a group higher up moves the page, so scroll by as much and the pressed heading stays put. */
   function toggle(id: Group["id"], heading: HTMLElement) {

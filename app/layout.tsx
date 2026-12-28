@@ -22,7 +22,7 @@ const code = Google_Sans_Code({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: site.name, template: `%s | ${site.name}` },
+  title: { default: `${site.name} · ${site.role}`, template: `%s · ${site.name}` },
   description: `${site.tagline} ${site.intro}`,
   // The picture for shared links is opengraph-image.png, next to this file.
   openGraph: { type: "website", siteName: site.name },

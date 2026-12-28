@@ -32,7 +32,7 @@ export function Hero() {
         <span className="whitespace-nowrap">
           Also a{" "}
           <span className="ml-1.5 inline-block">
-            <Pill tone="tomato">Solutions Builder</Pill>
+            <Pill tone="tomato">Business Analyst</Pill>
           </span>
         </span>{" "}
         <span className="whitespace-nowrap">

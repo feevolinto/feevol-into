@@ -18,6 +18,7 @@ import { SendIcon } from "@/components/landing/ask/SendIcon";
 import { DEFAULT_TAB, type TabId, questionFor, tabs, withTab } from "@/components/landing/ask/tabs";
 import { useAnswering } from "@/components/landing/ask/useAnswering";
 import { useTypedText } from "@/components/landing/ask/useTypedText";
+import { useShowEntry } from "@/components/landing/showEntry";
 import { useReducedMotion } from "@/lib/media";
 import { cn } from "@/lib/cn";
 import { toneFill } from "@/lib/tone";
@@ -55,6 +56,11 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
     } else finish();
     window.history.replaceState(null, "", withTab(window.location.href, next));
   }
+
+  useShowEntry(() => {
+    show("experience", false);
+    question.set(questionFor("experience"));
+  });
 
   function followUrl(next: TabId) {
     if (next === tab) return;

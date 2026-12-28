@@ -1,13 +1,18 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { AgentCursor } from "@/components/ui/AgentCursor";
 import { SelectionBox } from "@/components/ui/SelectionBox";
 import { cn } from "@/lib/cn";
-import { chooseRoam, glideTime } from "@/lib/feevol";
+import { type FeevolCall, FEEVOL_CALL, chooseRoam, glideTime } from "@/lib/feevol";
 
 const HOLD_MS = 2000;
+/** How long it stays when it has something to say. */
+const SPEAK_MS = 5000;
+/** Called, it hurries: the visitor is already there. */
+const CALLED_MS = 1400;
 const FADE_MS = 200;
 const START_MS = 600;
 /** Scrolled further than this, the header no longer belongs to the top of the page. */
@@ -30,12 +35,14 @@ type FeevolCursorProps = {
  * does not follow the visitor's scrolling or panning. It selects each and, the first time, picks it
  * up and puts it down. Those set to "hover" it goes over as a pointer does, and they
  * show their `hover:` styles. It never clicks. It starts at `data-feevol-home`.
+ * Called with `callFeevol` it goes there at once, says its words and then carries on.
  * Decoration only. It works in the coordinates of its positioned parent, which may be scaled.
  */
 export function FeevolCursor({ className, header = false }: FeevolCursorProps) {
   const root = useRef<HTMLDivElement>(null);
   const cursor = useRef<HTMLSpanElement>(null);
   const selection = useRef<HTMLSpanElement>(null);
+  const [words, setWords] = useState<string>();
 
   useEffect(() => {
     const parent = root.current?.parentElement;
@@ -53,7 +60,19 @@ export function FeevolCursor({ className, header = false }: FeevolCursorProps) {
     let stopped = false;
     let over: HTMLElement | undefined;
 
-    const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+    let roaming = false;
+    let call: FeevolCall | undefined;
+    let wake: (() => void) | undefined;
+
+    /** Ends early when it is called away. */
+    const wait = (ms: number) =>
+      new Promise<void>((resolve) => {
+        const done = setTimeout(resolve, ms);
+        wake = () => {
+          clearTimeout(done);
+          resolve();
+        };
+      });
 
     function measure(element: Element) {
       const origin = parent!.getBoundingClientRect();
@@ -62,7 +81,7 @@ export function FeevolCursor({ className, header = false }: FeevolCursorProps) {
       return { origin, scale, rect };
     }
 
-    function moveTo(element: Element, across: number, down: number) {
+    function moveTo(element: Element, across: number, down: number, longest = Infinity) {
       const { origin, scale, rect } = measure(element);
       // Room for the name, so it is not cut off at the right edge. A link there has to be reached.
       const room = over ? 0 : pointer.offsetWidth * scale + 8;
@@ -71,7 +90,7 @@ export function FeevolCursor({ className, header = false }: FeevolCursorProps) {
         x = Math.min(x, window.innerWidth - room);
       const y = rect.top + rect.height * down;
       const tip = pointer.getBoundingClientRect();
-      const time = glideTime(Math.hypot(x - tip.left, y - tip.top));
+      const time = Math.min(glideTime(Math.hypot(x - tip.left, y - tip.top)), longest);
       pointer.style.transitionDuration = `${time}ms, ${FADE_MS}ms`;
       pointer.style.transform = `translate(${(x - origin.left) / scale}px, ${(y - origin.top) / scale}px)`;
       return time;
@@ -89,17 +108,19 @@ export function FeevolCursor({ className, header = false }: FeevolCursorProps) {
       });
     }
 
-    async function visit(stop: HTMLElement) {
+    async function visit(stop: HTMLElement, called = false) {
       const isNew = !visited.has(stop);
       // Beside what has text or controls right under it. "lg:beside" is for what fills a small screen.
       const where = stop.dataset.feevol;
       const beside = where === "beside" || (where === "lg:beside" && wide.matches);
-      const hovers = where === "hover";
-      const [across, down] = hovers
-        ? [0.5, 0.65]
-        : beside
-          ? [1.03, where === "beside" ? 0.3 : -0.15]
-          : [0.9, 0.85];
+      const hovers = where === "hover" && !called;
+      const [across, down] = called
+        ? [0.35, 0.94]
+        : hovers
+          ? [0.5, 0.65]
+          : beside
+            ? [1.03, where === "beside" ? 0.3 : -0.15]
+            : [0.9, 0.85];
       over?.removeAttribute("data-feevol-over");
       over = hovers ? stop : undefined;
       root.current?.toggleAttribute("data-high", Boolean(stop.closest("header")));
@@ -110,7 +131,7 @@ export function FeevolCursor({ className, header = false }: FeevolCursorProps) {
       if (reduced.matches) {
         pointer.style.opacity = "0";
         await wait(placed ? FADE_MS : 0);
-        if (stopped) return;
+        if (stopped || call) return;
         moveTo(stop, across, down);
         pointer.style.opacity = "1";
         await wait(FADE_MS);
@@ -124,10 +145,11 @@ export function FeevolCursor({ className, header = false }: FeevolCursorProps) {
           pointer.style.transition = "";
         }
         pointer.style.opacity = "1";
-        await wait(moveTo(stop, across, down));
+        await wait(moveTo(stop, across, down, called ? CALLED_MS : undefined));
       }
       placed = true;
-      if (stopped || !stop.isConnected) return;
+      if (stopped || call || !stop.isConnected) return;
+      if (called) return wait(SPEAK_MS);
 
       if (hovers) {
         // It stays over it until it leaves, as a resting pointer does.
@@ -150,11 +172,22 @@ export function FeevolCursor({ className, header = false }: FeevolCursorProps) {
       }
       // Lets go early when the visitor swaps what it holds, so the frame is never around nothing.
       const until = performance.now() + HOLD_MS;
-      while (!stopped && performance.now() < until && isShown(stop)) await wait(100);
+      while (!stopped && !call && performance.now() < until && isShown(stop)) await wait(100);
       box.style.opacity = "0";
     }
 
     async function roam() {
+      roaming = true;
+      while (call && !stopped) {
+        const { element, words } = call;
+        call = undefined;
+        // Rendered first, since its size decides how close to the edge it can go.
+        flushSync(() => setWords(words));
+        pointer.removeAttribute("data-resting");
+        await visit(element, true);
+        if (!stopped) setWords(undefined);
+        pointer.setAttribute("data-resting", "");
+      }
       // Nobody is looking, the visitor is typing, or they asked for less motion.
       const typing = document.activeElement?.matches("input, textarea");
       if (!document.hidden && !(placed && (typing || reduced.matches))) {
@@ -167,7 +200,15 @@ export function FeevolCursor({ className, header = false }: FeevolCursorProps) {
           pointer.setAttribute("data-resting", "");
         }
       }
-      if (!stopped) timer = setTimeout(() => void roam(), REST_MS);
+      roaming = false;
+      if (!stopped) timer = setTimeout(() => void roam(), call ? 0 : REST_MS);
+    }
+
+    function answer(event: Event) {
+      call = (event as CustomEvent<FeevolCall>).detail;
+      if (roaming) return wake?.();
+      clearTimeout(timer);
+      void roam();
     }
 
     // Looked up each time: chapters are built, and answers swapped, long after this has started.
@@ -203,11 +244,13 @@ export function FeevolCursor({ className, header = false }: FeevolCursorProps) {
 
     timer = setTimeout(() => void roam(), START_MS);
     window.addEventListener("pointermove", giveWay, { passive: true });
+    window.addEventListener(FEEVOL_CALL, answer);
     return () => {
       stopped = true;
       over?.removeAttribute("data-feevol-over");
       clearTimeout(timer);
       window.removeEventListener("pointermove", giveWay);
+      window.removeEventListener(FEEVOL_CALL, answer);
     };
   }, [header]);
 
@@ -233,7 +276,13 @@ export function FeevolCursor({ className, header = false }: FeevolCursorProps) {
       >
         <AgentCursor
           role="feevol"
-          className="transition-opacity group-data-near/feevol:opacity-20 [&_[data-name]]:transition-opacity max-lg:group-data-resting/feevol:[&_[data-name]]:opacity-0"
+          label={words}
+          className={cn(
+            "transition-opacity",
+            words
+              ? "[&_[data-name]]:max-w-64 [&_[data-name]]:whitespace-normal"
+              : "group-data-near/feevol:opacity-20 [&_[data-name]]:transition-opacity max-lg:group-data-resting/feevol:[&_[data-name]]:opacity-0",
+          )}
         />
       </span>
     </div>

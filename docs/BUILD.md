@@ -33,7 +33,7 @@ Next.js (App Router, static but for the comment route), React, TypeScript strict
 | pink | #ffa6cf | #ffa6cf |
 | code | #2a2a30 | #17171b |
 
-Agent roles: Designer pink, Engineer lime, Solutions Builder tomato, Community Builder sky.
+Agent roles: Designer pink, Engineer lime, Business Analyst tomato, Community Builder sky.
 
 Type: Google Sans Flex (Medium 500, SemiBold 600, Bold 700; headings -3% to -5% tracking), Caveat Bold for handwriting, Google Sans Code Medium for code. Self-host with `next/font`.
 
@@ -53,7 +53,7 @@ Reference: `landing-projects.png`.
 
 Intro (`Intro`, `introScript`): on opening or reloading `/`, about 2.5s. The tagline, "that scale." dragged up to size by the Designer, "Feevol Into" small below. Any press, key or scroll skips it. Not on `/?tab=…`, on going back or on moves within the site.
 
-Hero, centred: "I design [portrait chip] solutions / that scale." with "that's me!" and its arrow pointing at the chip (hovered, Feevol grows out of the top of the frame), a comment pin with Feevol's face that opens to "AWS Cloud Practitioner · Aboitiz Scholar", a blue selection box with handles and two dashed offsets round "that scale." On opening, the Engineer draws the dashed outlines and leaves; then the Designer drags the corner until the words reach them, holds for 3s, drags back and leaves. Below: "I'm Feevol Into, a software engineer and product designer." / "Also a [Solutions Builder] and a [Tech Community Builder]". Then GitHub (https://github.com/feevolinto), LinkedIn (https://www.linkedin.com/in/feevolinto) with a ↗, `intofeevol@gmail.com` with a copy button that confirms, and "press C to leave a comment".
+Hero, centred: "I design [portrait chip] solutions / that scale." with "that's me!" and its arrow pointing at the chip (hovered, Feevol grows out of the top of the frame), a comment pin with Feevol's face that opens to "AWS Certified Cloud Practitioner · Aboitiz Scholar", each of which goes to its entry in Experience (for the certification, its certificate, where Feevol's cursor comes to say thanks), a blue selection box with handles and two dashed offsets round "that scale." On opening, the Engineer draws the dashed outlines and leaves; then the Designer drags the corner until the words reach them, holds for 3s, drags back and leaves. Below: "I'm Feevol Into, a software engineer and product designer." / "Also a [Business Analyst] and a [Tech Community Builder]". Then GitHub (https://github.com/feevolinto), LinkedIn (https://www.linkedin.com/in/feevolinto) with a ↗, `intofeevol@gmail.com` with a copy button that confirms, and "press C to leave a comment".
 
 Ask box: a prompt line and five real tabs (`role="tablist"`, arrow keys). Choosing one types its question into the box and swaps the answer. The tab is in the URL (`/?tab=notes`) and survives refresh. "or pick one" is handwritten beside the tabs. The user may also type: match words to a tab, and say so plainly when nothing matches.
 
