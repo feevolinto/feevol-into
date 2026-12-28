@@ -1,49 +1,5 @@
+import { arrowPath, wireTo } from "@/components/canvas/wirePaths";
 import { type ChapterId, WORLD, chapters } from "@/content/chapters";
-
-const PITCH = 1960;
-
-/** Start and end of each curve along x, from the design. The fourth wire drops straight down. */
-const curves: readonly [number, number][] = [
-  [1648, 2257],
-  [3724, 4218],
-  [5681, 6114],
-  [6910, 6910],
-  [6104, 5800],
-  [4099, 3877],
-  [2100, 1792],
-];
-
-type Wire = { dotted: string; start: [number, number]; curve: string; head: string };
-
-/** Between two stops: a dotted line, and a curve once the second one is built. */
-function wireTo(index: number): Wire {
-  const [from, to] = curves[index]!;
-  const middle = (from + to) / 2;
-  if (index < 3) {
-    const x = PITCH * index;
-    return {
-      dotted: `M${x + (index === 0 ? 1698 : 1840)} 730H${x + 2180}`,
-      start: [from, 690],
-      curve: `C${middle} 690 ${middle} 330 ${to} 330`,
-      head: `M${to - 20} 310l20 20-20 20`,
-    };
-  }
-  if (index === 3) {
-    return {
-      dotted: `M${from} 1244V1540`,
-      start: [from, 1240],
-      curve: "V1500",
-      head: `M${from - 20} 1480l20 20 20-20`,
-    };
-  }
-  const x = PITCH * (index - 4);
-  return {
-    dotted: `M${6097 - x} 2050H${5760 - x}`,
-    start: [from, 1650],
-    curve: `C${middle} 1650 ${middle} 2010 ${to} 2010`,
-    head: `M${to + 20} 1990l-20 20 20 20`,
-  };
-}
 
 const sparkle = "M0-28Q4-4 28 0Q4 4 0 28Q-4 4-28 0Q-4-4 0-28Z";
 const squiggle = "M-54 8Q-36-16-18 0T18 0T54-6";
@@ -66,8 +22,14 @@ const doodles: readonly { d: string; x: number; y: number; stroke?: string }[] =
   { d: plus, x: 2005, y: 2243, stroke: "var(--color-sky)" },
 ];
 
+type WiresProps = {
+  built: ReadonlySet<ChapterId>;
+  /** Arrows still in the Engineer's hand, see WireDrag. */
+  dragged: readonly ChapterId[];
+};
+
 /** Joins the chapters in story order, with small drawings in the gaps. */
-export function Wires({ built }: { built: ReadonlySet<ChapterId> }) {
+export function Wires({ built, dragged }: WiresProps) {
   return (
     <svg
       aria-hidden
@@ -79,16 +41,17 @@ export function Wires({ built }: { built: ReadonlySet<ChapterId> }) {
       className="pointer-events-none absolute inset-0 max-w-none"
     >
       {chapters.map(({ id }, index) => {
-        const { dotted, start, curve, head } = wireTo(index);
+        if (dragged.includes(id)) return null;
+        const wire = wireTo(index);
         return built.has(id) ? (
           <g key={id} stroke="var(--color-blue)" strokeWidth={5}>
-            <path d={`M${start}${curve}${head}`} />
-            <circle cx={start[0]} cy={start[1]} r={8} fill="var(--color-bg)" />
+            <path d={arrowPath(wire)} />
+            <circle cx={wire.start.x} cy={wire.start.y} r={8} fill="var(--color-bg)" />
           </g>
         ) : (
           <path
             key={id}
-            d={dotted}
+            d={wire.dotted}
             stroke="var(--color-mute)"
             strokeWidth={7}
             strokeDasharray="0 25"

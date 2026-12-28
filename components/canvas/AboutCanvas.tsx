@@ -14,6 +14,7 @@ import { AboutLanding } from "@/components/canvas/AboutLanding";
 import { ChapterFrame } from "@/components/canvas/ChapterFrame";
 import { Minimap } from "@/components/canvas/Minimap";
 import { Toolbar } from "@/components/canvas/Toolbar";
+import { WireDrag } from "@/components/canvas/WireDrag";
 import { Wires } from "@/components/canvas/Wires";
 import { clearBuilt, isBuilt, markBuilt, useBuilt } from "@/components/canvas/buildState";
 import styles from "@/components/canvas/canvas.module.css";
@@ -55,6 +56,8 @@ export function AboutCanvas() {
   const reducedMotion = useReducedMotion();
   const built = useBuilt();
   const [scenes, setScenes] = useState<Scenes>({});
+  /** Chapters just built, whose arrow is being pulled to them. */
+  const [wiring, setWiring] = useState<readonly ChapterId[]>([]);
   const [position, setPosition] = useState<Position>({ place: 0, overview: false });
 
   const [tool, setTool] = useState<Tool>("pointer");
@@ -83,6 +86,7 @@ export function AboutCanvas() {
   const finishBuild = useCallback((id: ChapterId) => {
     markBuilt(id);
     setScenes((current) => ({ ...current, [id]: undefined }));
+    setWiring((current) => [...current, id]);
   }, []);
 
   /** Flies to a place and opens it. Keyboard focus goes along. */
@@ -167,6 +171,7 @@ export function AboutCanvas() {
   function takeApart() {
     reveals.current.forEach(clearTimeout);
     setScenes({});
+    setWiring([]);
     clearBuilt();
   }
 
@@ -243,7 +248,7 @@ export function AboutCanvas() {
     >
       <div ref={dots} aria-hidden className={cn("pointer-events-none dot-grid", styles.dots)} />
       <div ref={world} className={cn("relative", styles.world)}>
-        {canvas && <Wires built={built} />}
+        {canvas && <Wires built={built} dragged={wiring} />}
         <AboutLanding />
         {chapters.map((chapter, index) => (
           <ChapterFrame
@@ -256,12 +261,20 @@ export function AboutCanvas() {
             onBuilt={finishBuild}
           />
         ))}
+        {canvas &&
+          wiring.map((id) => (
+            <WireDrag
+              key={id}
+              index={chapters.findIndex((chapter) => chapter.id === id)}
+              onDone={() => setWiring((current) => current.filter((other) => other !== id))}
+            />
+          ))}
         <FeevolCursor
           className={cn(
             "transition-opacity",
             canvas ? "text-[1.5rem]" : "text-sm sm:text-base",
             // While the others drag, a cursor that only passes by is in the way.
-            Object.values(scenes).some(Boolean) && "opacity-0",
+            (wiring.length > 0 || Object.values(scenes).some(Boolean)) && "opacity-0",
           )}
         />
       </div>
