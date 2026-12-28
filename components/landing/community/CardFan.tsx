@@ -3,8 +3,10 @@
 import Image from "next/image";
 import { type CSSProperties, useState } from "react";
 
+import { ArrowIcon } from "@/components/landing/ask/ArrowIcon";
 import { Topics } from "@/components/landing/community/Topics";
 import styles from "@/components/landing/community/fan.module.css";
+import { roundButton } from "@/components/ui/Pill";
 import type { CommunityCard } from "@/content/community";
 import { photos } from "@/content/photos";
 import { cn } from "@/lib/cn";
@@ -158,6 +160,8 @@ export function CardFan({
     setHovered(undefined);
   }
 
+  const step = (by: number) => bring((front + by + cards.length) % cards.length);
+
   return (
     <div role="group" aria-label="What the community does" className="@container">
       <ul className={styles.fan}>
@@ -174,6 +178,25 @@ export function CardFan({
           />
         ))}
       </ul>
+      {/* Phones only: there the neighbours are slivers, and hard to tell are buttons. */}
+      <div className="mt-2 mb-8 flex justify-center gap-3 @min-[40rem]:hidden">
+        <button
+          type="button"
+          aria-label="Previous card"
+          onClick={() => step(-1)}
+          className={roundButton}
+        >
+          <ArrowIcon className="-rotate-90" />
+        </button>
+        <button
+          type="button"
+          aria-label="Next card"
+          onClick={() => step(1)}
+          className={roundButton}
+        >
+          <ArrowIcon className="rotate-90" />
+        </button>
+      </div>
       <div className="relative mx-auto max-w-[36rem] text-center">
         <h2 className="text-xl font-semibold tracking-[-0.01em] text-balance @min-[72rem]:text-[1.625rem]">
           {headline}
