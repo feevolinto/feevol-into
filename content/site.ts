@@ -1,5 +1,6 @@
 export const site = {
   name: "Feevol Into",
+  url: "https://www.fvlnt.tech",
   tagline: "I design solutions that scale.",
   intro: "I’m Feevol Into, a software engineer and product designer.",
   email: "intofeevol@gmail.com",
