@@ -89,6 +89,7 @@ function EmptyFrame({ chapter: { label, buildLabel, tone } }: { chapter: Chapter
         {label}
       </span>
       <button
+        data-feevol
         type="button"
         className={cn(
           "absolute top-1/2 left-1/2 flex -translate-1/2 items-center gap-6 rounded-full border-3 border-mute bg-raise py-5 pr-12 pl-5 text-[2.875rem] leading-none font-semibold whitespace-nowrap transition active:scale-97 pointer-fine:group-hover/frame:border-(--tone) pointer-fine:group-hover/frame:bg-(--tone)",

@@ -98,6 +98,7 @@ Chapters, copy exactly as in `geometry.json`:
 ## Quality bar
 
 - WCAG 2.2 AA. Everything works by keyboard, with visible focus. Hit targets 44px on touch.
+- Feevol's cursor (`FeevolCursor`): starts at the portrait, visits up to two `data-feevol` elements each time something new comes into view, then rests. It fades near the visitor's pointer. The site's icon is the portrait.
 - `prefers-reduced-motion`: no movement; opacity and colour changes stay. The camera jumps, code is already typed, chapters fade in.
 - Easing `cubic-bezier(0.23, 1, 0.32, 1)` entering, `cubic-bezier(0.77, 0, 0.175, 1)` moving. UI motion under 300ms, camera about 700ms. Animate only transform and opacity. No animation on tab switches by keyboard.
 - Theme: dark default, light by switch, remembered, no flash on load, `color-scheme` set.

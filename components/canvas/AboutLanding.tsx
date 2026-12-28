@@ -33,8 +33,9 @@ export function AboutLanding() {
       className={cn("mx-auto max-w-5xl px-10 pt-6 pb-16 text-center outline-none", styles.landing)}
     >
       <div
+        data-feevol-home
         className={cn(
-          "relative mx-auto aspect-[363/400] w-[min(20rem,100%)] overflow-hidden rounded-b-3xl",
+          "relative mx-auto aspect-[363/400] w-[min(20rem,100%)] enter overflow-hidden rounded-b-3xl",
           styles.portrait,
         )}
       >
@@ -53,7 +54,7 @@ export function AboutLanding() {
       <h1
         id="about-heading"
         className={cn(
-          "mt-6 font-hand text-[clamp(3.25rem,16vw,5.5rem)] leading-none whitespace-nowrap",
+          "mt-6 enter font-hand text-[clamp(3.25rem,16vw,5.5rem)] leading-none whitespace-nowrap [--delay:120ms]",
           styles.title,
         )}
       >
@@ -61,7 +62,7 @@ export function AboutLanding() {
       </h1>
       <p
         className={cn(
-          "-mx-4 mt-5 text-lg leading-loose sm:mx-auto sm:max-w-2xl sm:text-xl",
+          "-mx-4 mt-5 enter text-lg leading-loose [--delay:200ms] sm:mx-auto sm:max-w-2xl sm:text-xl",
           styles.sentence,
         )}
       >
@@ -89,18 +90,26 @@ export function AboutLanding() {
           styles.folders,
         )}
       >
-        {folders.map(({ id, x, y, tilt }) => {
+        {folders.map(({ id, x, y, tilt }, index) => {
           const { slug, tone, folder } = getChapter(id);
           return (
             folder && (
               <div
                 key={id}
+                // The Designer has the first one.
+                data-feevol={index > 0 || undefined}
                 className={cn(
-                  "group/pick mx-auto w-full max-w-48 has-data-open:z-1",
+                  "group/pick mx-auto w-full max-w-48 enter has-data-open:z-1",
                   styles.folder,
                 )}
                 style={
-                  { "--x": `${x}px`, "--y": `${y}px`, "--tilt": `${tilt}deg` } as CSSProperties
+                  {
+                    "--x": `${x}px`,
+                    "--y": `${y}px`,
+                    "--tilt": `${tilt}deg`,
+                    // Each follows a little sooner than the one before.
+                    "--delay": `${Math.round(260 + 95 * index ** 0.75)}ms`,
+                  } as CSSProperties
                 }
               >
                 <Folder
@@ -127,7 +136,7 @@ export function AboutLanding() {
       </nav>
       <span
         className={cn(
-          "pointer-events-none absolute top-49 left-176 z-2 hidden text-[1.3125rem]",
+          "pointer-events-none absolute top-49 left-176 z-2 hidden enter text-[1.3125rem] [--delay:800ms] [--from-x:9rem] [--from-y:7rem]",
           styles.cursor,
         )}
       >

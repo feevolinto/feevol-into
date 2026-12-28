@@ -24,6 +24,7 @@ import { watchGestures } from "@/components/canvas/gestures";
 import { CANVAS_MEDIA } from "@/components/canvas/media";
 import { type Piece, measurePieces } from "@/components/canvas/pieces";
 import { placeOf, stops } from "@/components/canvas/stops";
+import { FeevolCursor } from "@/components/ui/FeevolCursor";
 import { type ChapterId, chapters } from "@/content/chapters";
 import { cn } from "@/lib/cn";
 import { useMediaQuery, useReducedMotion } from "@/lib/media";
@@ -142,7 +143,7 @@ export function AboutCanvas() {
       className={cn("outline-none", styles.viewport)}
     >
       <div ref={dots} aria-hidden className={cn("pointer-events-none dot-grid", styles.dots)} />
-      <div ref={world} className={styles.world}>
+      <div ref={world} className={cn("relative", styles.world)}>
         {canvas && <Wires built={built} />}
         <AboutLanding />
         {chapters.map((chapter, index) => (
@@ -156,6 +157,7 @@ export function AboutCanvas() {
             onBuilt={finishBuild}
           />
         ))}
+        <FeevolCursor className={canvas ? "text-[1.5rem]" : "text-sm sm:text-base"} />
       </div>
       {canvas && (
         <CanvasControl

@@ -14,7 +14,10 @@ const line = {
 export function PortraitChip() {
   const { src, width, height, alt } = photos.portrait;
   return (
-    <span className="relative inline-block h-[0.7em] w-[1.42em]">
+    <span
+      data-feevol-home
+      className="relative inline-block h-[0.7em] w-[1.42em] enter [--delay:180ms] [--from-y:-0.35em]"
+    >
       <span className="absolute inset-x-0 top-1/2 h-[1.03em] -translate-y-1/2 -rotate-4 overflow-hidden rounded-[0.25em] border-[0.047em] border-raise bg-sky">
         <Image
           src={src}

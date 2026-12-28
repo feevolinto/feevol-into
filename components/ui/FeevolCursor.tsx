@@ -1,0 +1,239 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+import { AgentCursor } from "@/components/ui/AgentCursor";
+import { SelectionBox } from "@/components/ui/SelectionBox";
+import { cn } from "@/lib/cn";
+import { chooseStop } from "@/lib/feevol";
+
+/** Quiet time before a burst, so nothing chases a scroll or a camera flight. */
+const SETTLE_MS = 350;
+const GLIDE_MS = 700;
+const HOLD_MS = 900;
+const FADE_MS = 200;
+/** Two stops take under five seconds. Then it rests until something new comes into view. */
+const STOPS_PER_BURST = 2;
+/** Screen pixels between the visitor's pointer and the cursor at which it fades. */
+const NEAR = 70;
+
+const ENTER = "cubic-bezier(0.23, 1, 0.32, 1)";
+
+/**
+ * Feevol's own cursor. It follows the visitor from one `data-feevol` element to the next, selects
+ * each and, the first time, picks it up and puts it down. It starts at `data-feevol-home`.
+ * Decoration only. It works in the coordinates of its positioned parent, which may be scaled.
+ */
+export function FeevolCursor({ className }: { className?: string }) {
+  const root = useRef<HTMLDivElement>(null);
+  const cursor = useRef<HTMLSpanElement>(null);
+  const selection = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const parent = root.current?.parentElement;
+    if (!parent || !("IntersectionObserver" in window)) return;
+    const pointer = cursor.current!;
+    const box = selection.current!;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const observed = new WeakSet<Element>();
+    const visited = new WeakSet<Element>();
+    const inView = new Set<HTMLElement>();
+    let current: HTMLElement | undefined;
+    let placed = false;
+    let working = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let stopped = false;
+
+    const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+    function measure(element: Element) {
+      const origin = parent!.getBoundingClientRect();
+      const scale = origin.width / parent!.offsetWidth || 1;
+      const rect = element.getBoundingClientRect();
+      return { origin, scale, rect };
+    }
+
+    function moveTo(element: Element, across: number, down: number) {
+      const { origin, scale, rect } = measure(element);
+      // Room for the name, so it is never cut off at the right edge.
+      const room = pointer.offsetWidth * scale + 8;
+      const x = Math.min(rect.left + rect.width * across, window.innerWidth - room);
+      const y = rect.top + rect.height * down;
+      pointer.style.transform = `translate(${(x - origin.left) / scale}px, ${(y - origin.top) / scale}px)`;
+    }
+
+    function select(element: Element) {
+      const { origin, scale, rect } = measure(element);
+      const pad = 6;
+      Object.assign(box.style, {
+        left: `${(rect.left - origin.left) / scale - pad}px`,
+        top: `${(rect.top - origin.top) / scale - pad}px`,
+        width: `${rect.width / scale + pad * 2}px`,
+        height: `${rect.height / scale + pad * 2}px`,
+        opacity: "1",
+      });
+    }
+
+    async function visit(stop: HTMLElement) {
+      const isNew = !visited.has(stop);
+      // Beside a heading, where the text under it stays readable.
+      const [across, down] = stop.dataset.feevol === "beside" ? [1.03, 0.3] : [0.9, 0.85];
+      visited.add(stop);
+      current = stop;
+      box.style.opacity = "0";
+
+      if (reduced.matches) {
+        pointer.style.opacity = "0";
+        await wait(placed ? FADE_MS : 0);
+        if (stopped) return;
+        moveTo(stop, across, down);
+        pointer.style.opacity = "1";
+        await wait(FADE_MS);
+      } else {
+        if (!placed) {
+          const home = parent!.querySelector("[data-feevol-home]");
+          pointer.style.transition = "none";
+          if (home && inViewport(home)) moveTo(home, 0.5, 0.5);
+          else moveTo(stop, 1.1, 1.6);
+          void pointer.offsetWidth; // Commits the start, so the glide has somewhere to come from.
+          pointer.style.transition = "";
+        }
+        pointer.style.opacity = "1";
+        moveTo(stop, across, down);
+        await wait(GLIDE_MS);
+      }
+      placed = true;
+      if (stopped || !stop.isConnected) return;
+
+      select(stop);
+      if (!reduced.matches) {
+        pointer.firstElementChild?.animate([{ scale: 1 }, { scale: 0.86 }, { scale: 1 }], {
+          duration: 220,
+          easing: ENTER,
+        });
+        if (isNew) {
+          stop.animate([{ translate: "0 0" }, { translate: "0 -8px" }, { translate: "0 0" }], {
+            duration: 480,
+            easing: "ease-in-out",
+            composite: "add",
+          });
+        }
+      }
+      await wait(HOLD_MS);
+      box.style.opacity = "0";
+    }
+
+    async function burst() {
+      if (working) return;
+      working = true;
+      pointer.removeAttribute("data-resting");
+      for (let count = 0; count < STOPS_PER_BURST && !stopped; count++) {
+        const next = chooseStop([...inView].filter(isShown).map(describe), current);
+        if (!next) break;
+        await visit(next);
+      }
+      working = false;
+      pointer.setAttribute("data-resting", "");
+    }
+
+    function describe(element: HTMLElement) {
+      const rect = element.getBoundingClientRect();
+      return {
+        element,
+        visited: visited.has(element),
+        distance: Math.hypot(
+          rect.left + rect.width / 2 - window.innerWidth / 2,
+          rect.top + rect.height / 2 - window.innerHeight / 2,
+        ),
+      };
+    }
+
+    function settle() {
+      clearTimeout(timer);
+      timer = setTimeout(() => (working ? settle() : void burst()), SETTLE_MS);
+    }
+
+    const views = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (isIntersecting) inView.add(target as HTMLElement);
+          else inView.delete(target as HTMLElement);
+        }
+        settle();
+      },
+      { threshold: 0.6 },
+    );
+
+    function findStops() {
+      for (const stop of parent!.querySelectorAll("[data-feevol]")) {
+        if (observed.has(stop)) continue;
+        observed.add(stop);
+        views.observe(stop);
+      }
+    }
+
+    // Chapters are built, and answers swapped, long after this has started.
+    const changes = new MutationObserver(() => {
+      findStops();
+      settle();
+    });
+
+    function giveWay(event: PointerEvent) {
+      if (event.pointerType !== "mouse" || !placed) return;
+      const rect = pointer.getBoundingClientRect();
+      const dx = Math.max(rect.left - event.clientX, 0, event.clientX - rect.right);
+      const dy = Math.max(rect.top - event.clientY, 0, event.clientY - rect.bottom);
+      pointer.toggleAttribute("data-near", Math.hypot(dx, dy) < NEAR);
+    }
+
+    findStops();
+    changes.observe(parent, { childList: true, subtree: true });
+    window.addEventListener("pointermove", giveWay, { passive: true });
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      views.disconnect();
+      changes.disconnect();
+      window.removeEventListener("pointermove", giveWay);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={root}
+      aria-hidden
+      data-feevol-cursor
+      className={cn("pointer-events-none absolute top-0 left-0 z-10 size-0", className)}
+    >
+      <span
+        ref={selection}
+        className="absolute block opacity-0 transition-opacity duration-150 motion-reduce:duration-200"
+      >
+        <SelectionBox className="size-full" />
+      </span>
+      <span
+        ref={cursor}
+        className="group/feevol absolute top-0 left-0 block w-max opacity-0 [transition:transform_700ms_var(--ease-move),opacity_200ms_var(--ease-enter)]"
+      >
+        <AgentCursor
+          role="feevol"
+          className="transition-opacity group-data-near/feevol:opacity-20 [&>span]:transition-opacity max-lg:group-data-resting/feevol:[&>span]:opacity-0"
+        />
+      </span>
+    </div>
+  );
+}
+
+function inViewport(element: Element) {
+  const { top, bottom, left, right } = element.getBoundingClientRect();
+  return bottom > 0 && right > 0 && top < window.innerHeight && left < window.innerWidth;
+}
+
+/** False for parts of an unbuilt chapter, photos in a folder and photos under others in a pile. */
+function isShown(element: HTMLElement) {
+  if (!element.isConnected || element.closest("[data-folder]")) return false;
+  if (!element.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return false;
+  const { left, top, width, height } = element.getBoundingClientRect();
+  return element.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+}

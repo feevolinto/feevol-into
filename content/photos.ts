@@ -80,7 +80,7 @@ export const photos = {
     src: "/images/hackathon-stage.webp",
     width: 1400,
     height: 874,
-    alt: "Feevol on stage beside a large screen showing a product called AuAIR",
+    alt: "Feevol on stage beside a large screen showing a product called AwAir",
   },
   "hackathon-team": {
     src: "/images/hackathon-team.webp",

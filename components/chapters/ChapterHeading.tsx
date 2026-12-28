@@ -23,10 +23,11 @@ export function ChapterHeading({ chapter, lead, hand, tone, size, layout }: Chap
   const canvas = layout === "canvas";
   return (
     <h2
+      data-feevol="beside"
       id={`${slug}-heading`}
       className={cn(
-        "leading-none whitespace-nowrap",
-        canvas ? "absolute top-0" : "text-[clamp(2.5rem,9vw,4rem)]",
+        "enter-view leading-none whitespace-nowrap",
+        canvas ? "absolute top-0" : "w-fit " + "text-[clamp(2.5rem,9vw,4rem)]",
       )}
       style={canvas ? { left: designX, fontSize: size ?? 97 } : undefined}
     >

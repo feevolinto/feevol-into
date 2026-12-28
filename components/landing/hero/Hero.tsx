@@ -15,11 +15,11 @@ export function Hero() {
         aria-label={site.tagline}
         className="text-[min(16.5vw,5rem)] leading-[1.2] tracking-tighter whitespace-nowrap sm:text-[min(9.6vw,7.6rem)]"
       >
-        <span className="block">
+        <span className="block enter">
           I design <PortraitChip /> <br className="sm:hidden" />
           solutions
         </span>
-        <SelectionBox className="px-[0.12em]">
+        <SelectionBox className="enter px-[0.12em] [--delay:120ms]">
           that scale.
           <span
             aria-hidden
@@ -31,19 +31,21 @@ export function Hero() {
           />
           <AgentCursor
             role="engineer"
-            className="absolute top-[128%] -left-[10%] text-sm lg:top-1/2 lg:-left-[30%] lg:text-base"
+            className="absolute top-[128%] -left-[10%] enter text-sm [--delay:550ms] [--from-x:-7rem] [--from-y:3rem] lg:top-1/2 lg:-left-[30%] lg:text-base"
           />
           <AgentCursor
             role="designer"
-            className="absolute top-[120%] left-[68%] text-sm lg:top-[104%] lg:left-[104.5%] lg:text-base"
+            className="absolute top-[120%] left-[68%] enter text-sm [--delay:700ms] [--from-x:7rem] [--from-y:4rem] lg:top-[104%] lg:left-[104.5%] lg:text-base"
           />
         </SelectionBox>
       </h1>
 
-      <p className="mt-22 text-xl font-semibold tracking-tight text-balance sm:text-[1.75rem]">
-        {site.intro}
+      <p className="mt-22 enter text-xl font-semibold tracking-tight text-balance [--delay:260ms] sm:text-[1.75rem]">
+        <span data-feevol className="inline-block">
+          {site.intro}
+        </span>
       </p>
-      <p className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-lg text-mute sm:text-xl">
+      <p className="mt-5 flex enter flex-wrap items-center justify-center gap-x-3 gap-y-2 text-lg text-mute [--delay:330ms] sm:text-xl">
         <span className="whitespace-nowrap">
           Also a{" "}
           <Pill tone="tomato" className="ml-1.5">
@@ -57,7 +59,7 @@ export function Hero() {
           </Pill>
         </span>
       </p>
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-x-8 text-lg text-mute sm:gap-x-10 sm:text-xl">
+      <div className="mt-6 flex enter flex-wrap items-center justify-center gap-x-8 text-lg text-mute [--delay:380ms] sm:gap-x-10 sm:text-xl">
         <ExternalLink href={site.github} className="text-fg">
           GitHub
         </ExternalLink>

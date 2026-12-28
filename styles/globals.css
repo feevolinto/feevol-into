@@ -116,6 +116,44 @@
 }
 
 /*
+ * A piece gliding into place when the page opens. Set --delay, and --from-x or --from-y for where
+ * it comes from. It writes `translate`, so not for elements that are placed with it.
+ */
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: var(--from-x, 0) var(--from-y, 1.5rem);
+  }
+}
+
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility enter {
+  animation: enter 700ms var(--ease-enter) var(--delay, 0ms) backwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: enter-fade 300ms ease backwards;
+  }
+}
+
+/* The same as it scrolls into view, where the browser can. Never on the canvas, which has agents. */
+@utility enter-view {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not([data-canvas] *, [data-folder] *) {
+        animation: enter linear backwards;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+    }
+  }
+}
+
+/*
  * Reduced motion: anything that would move jumps instead, fades and colour changes stay.
  * This covers transitions. Keyframes and Web Animations must check for themselves
  * (`motion-safe:` or `useReducedMotion()`).

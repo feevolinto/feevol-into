@@ -35,8 +35,9 @@ export function PhotoPrint({
   const print = frame === "print";
   return (
     <figure
+      data-feevol
       className={cn(
-        "rotate-(--rotation)",
+        "rotate-(--rotation) enter-view",
         print && "rounded-md bg-white p-3 text-ink shadow-lg shadow-ink/25",
         className,
       )}

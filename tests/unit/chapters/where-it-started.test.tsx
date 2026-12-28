@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 import WhereItStarted from "@/components/chapters/WhereItStarted";
 import { nightAt } from "@/components/chapters/where-it-started/night";
 
-const stage = "Feevol on stage beside a large screen showing a product called AuAIR";
+const stage = "Feevol on stage beside a large screen showing a product called AwAir";
 
 test("the slider reads as a time of night and the laptop follows it", () => {
   render(<WhereItStarted layout="stacked" built />);

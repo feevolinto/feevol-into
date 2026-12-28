@@ -6,7 +6,12 @@ import { pillButton } from "@/components/ui/Pill";
 export function LeaveComment() {
   const { open } = useComment();
   return (
-    <button type="button" onClick={() => open()} className={`${pillButton} text-xl`}>
+    <button
+      data-feevol
+      type="button"
+      onClick={() => open()}
+      className={`${pillButton} text-xl whitespace-nowrap`}
+    >
       Leave a comment
     </button>
   );
