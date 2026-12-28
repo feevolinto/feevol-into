@@ -182,6 +182,51 @@
   }
 }
 
+/* Words of an answer that the agent has not written yet, see streamAnswer.ts. */
+::highlight(unwritten) {
+  color: transparent;
+}
+
+/* Light passing over the words of an agent at work. */
+@keyframes think-text {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+@utility think-text {
+  color: transparent;
+  background: linear-gradient(
+      90deg,
+      var(--color-mute) 40%,
+      var(--color-fg) 50%,
+      var(--color-mute) 60%
+    )
+    100% 0 / 300% 100%;
+  background-clip: text;
+  animation: think-text 1100ms linear infinite;
+}
+
+@keyframes think-dot {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+
+  35% {
+    transform: translateY(-0.3rem);
+  }
+}
+
+@utility think-dot {
+  animation: think-dot 900ms var(--ease-move) infinite;
+}
+
 /* The fade under the header: only once something has scrolled under it. The canvas does not scroll
    the page, so there it is always shown, as it is where scroll timelines are not supported. */
 @utility fade-in-on-scroll {

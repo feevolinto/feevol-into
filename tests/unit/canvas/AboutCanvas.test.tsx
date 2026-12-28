@@ -112,7 +112,7 @@ test("an unbuilt chapter is inert, and its button builds it for the session", ()
   expect(content("up-for-cs")).toHaveAttribute("inert");
   expect(content("up-for-cs")).toHaveTextContent("waiting");
 
-  wait(1600); // the agents
+  wait(3000); // the agents
   expect(content("up-for-cs")).not.toHaveAttribute("inert");
   expect(content("up-for-cs")).toHaveTextContent("canvas built");
   expect(content("competitions")).toHaveAttribute("inert");
@@ -137,7 +137,7 @@ test("a folder flies to its chapter, sets the hash and builds it", () => {
   expect(location.hash).toBe("#off-the-clock");
   expect(place()).toBe("Off the clock");
   wait(800);
-  wait(1600);
+  wait(3000);
   expect(content("off-the-clock")).not.toHaveAttribute("inert");
 });
 
@@ -146,7 +146,7 @@ test("a hash in the address opens its chapter; an unknown one opens the landing"
   const { unmount } = render(<AboutCanvas />);
   expect(place()).toBe("Competitions");
   wait(100);
-  wait(1600);
+  wait(3000);
   expect(content("competitions")).not.toHaveAttribute("inert");
 
   unmount();
@@ -166,7 +166,7 @@ test("a drag across a frame pans and does not build; a click after it does", () 
 
   fireEvent.click(frame);
   wait(800);
-  wait(1600);
+  wait(3000);
   expect(content("where-it-started")).not.toHaveAttribute("inert");
 });
 
@@ -199,7 +199,7 @@ test("panning interrupts a flight, and the chapter is still built", () => {
   const stopped = world().style.transform;
   wait(600);
   expect(world().style.transform).toBe(stopped);
-  wait(1600);
+  wait(3000);
   expect(content("competitions")).not.toHaveAttribute("inert");
 });
 
@@ -214,7 +214,7 @@ test("the chapter list flies to a chapter and builds it, and Fit shows everythin
   expect(place()).toBe("UP for CS");
   expect(location.hash).toBe("#up-for-cs");
   wait(800);
-  wait(1600);
+  wait(3000);
   expect(content("up-for-cs")).not.toHaveAttribute("inert");
 
   fireEvent.click(buildButton("Fit"));
@@ -226,7 +226,7 @@ test("Reveal all builds every chapter, and Start over takes them back", () => {
   fireEvent.click(buildButton("Reveal all"));
   wait(800);
   wait(1300);
-  wait(1600);
+  wait(3000);
   expect(document.querySelector("[data-content][inert]")).toBeNull();
 
   fireEvent.click(buildButton("Start over"));
@@ -238,7 +238,7 @@ test("the tour goes from chapter to chapter until the visitor takes over", () =>
   render(<AboutCanvas />);
   fireEvent.click(buildButton("Show me around"));
   expect(place()).toBe("Where it started");
-  wait(5500);
+  wait(6500);
   expect(place()).toBe("UP for CS");
   wait(800); // the flight
   fireEvent.wheel(world(), { deltaX: 1 });
@@ -251,14 +251,18 @@ test("once everything is built, the tour's button builds it all again", () => {
   fireEvent.click(buildButton("Reveal all"));
   wait(800);
   wait(1300);
-  wait(1600);
+  wait(3000);
   expect(screen.queryByRole("button", { name: "Reveal all" })).toBeNull();
 
   fireEvent.click(buildButton("Rewatch"));
-  expect(place()).toBe("Where it started");
+  expect(content("where-it-started")).toHaveAttribute("inert");
   expect(content("up-for-cs")).toHaveAttribute("inert");
+  wait(2000); // a look at the empty canvas
+  expect(place()).not.toBe("Where it started");
+  wait(400);
+  expect(place()).toBe("Where it started");
   wait(800);
-  wait(1600);
+  wait(3000);
   expect(content("where-it-started")).not.toHaveAttribute("inert");
 });
 

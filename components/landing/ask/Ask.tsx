@@ -16,6 +16,8 @@ import { UrlTab } from "@/components/landing/ask/UrlTab";
 import { clearFirstPaint, firstPaintScript } from "@/components/landing/ask/firstPaint";
 import { matchTab } from "@/components/landing/ask/matchTab";
 import { DEFAULT_TAB, type TabId, questionFor, tabs, withTab } from "@/components/landing/ask/tabs";
+import { Thinking } from "@/components/landing/ask/Thinking";
+import { useAnswering } from "@/components/landing/ask/useAnswering";
 import { useTypedText } from "@/components/landing/ask/useTypedText";
 import { useReducedMotion } from "@/lib/media";
 import { cn } from "@/lib/cn";
@@ -31,16 +33,27 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
   const question = useTypedText(questionFor(DEFAULT_TAB));
   const reducedMotion = useReducedMotion();
   const tablist = useRef<HTMLDivElement>(null);
+  const section = useRef<HTMLElement>(null);
+  const caret = useRef<HTMLSpanElement>(null);
+  const { phase, answer, finish } = useAnswering(caret);
 
   // Once another answer is up, the first paint's styles have done their job.
   useLayoutEffect(() => {
     if (tab !== DEFAULT_TAB) clearFirstPaint();
   }, [tab]);
 
-  function show(next: TabId, animate: boolean) {
+  /** Asking has the agent think and write. The arrow keys, used to flick through, show it at once. */
+  function show(next: TabId, asked: boolean) {
     setMissed(false);
-    setFade(animate);
+    setFade(asked && reducedMotion);
     setTab(next);
+    if (asked && !reducedMotion) {
+      clearFirstPaint();
+      answer(`panel-${next}`);
+      // The answer is below the first screen. Bring it up, as a chat does.
+      if (section.current!.getBoundingClientRect().top > window.innerHeight / 4)
+        section.current!.scrollIntoView({ behavior: "smooth" });
+    } else finish();
     window.history.replaceState(null, "", withTab(window.location.href, next));
   }
 
@@ -48,12 +61,14 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
     if (next === tab) return;
     setMissed(false);
     setFade(false);
+    finish();
     setTab(next);
     question.set(questionFor(next));
   }
 
   function pick(event: MouseEvent, next: TabId) {
     const byPointer = event.detail > 0;
+    if (next === tab && byPointer) return question.set(questionFor(next));
     show(next, byPointer);
     if (byPointer && !reducedMotion) question.type(questionFor(next));
     else question.set(questionFor(next));
@@ -78,12 +93,16 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
   function ask(event: FormEvent) {
     event.preventDefault();
     const match = matchTab(question.text);
-    if (match) show(match, false);
+    if (match) show(match, true);
     else setMissed(true);
   }
 
   return (
-    <section aria-label="Ask about Feevol" className="mt-4 sm:mt-6">
+    <section
+      ref={section}
+      aria-label="Ask about Feevol"
+      className="mt-7 scroll-mt-20 sm:mt-[clamp(1.75rem,5.4svh,3rem)]"
+    >
       <Suspense fallback={null}>
         <UrlTab onChange={followUrl} />
       </Suspense>
@@ -170,14 +189,28 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
         dangerouslySetInnerHTML={{ __html: firstPaintScript }}
       />
 
-      <div className="mt-10 sm:mt-14">
+      <div
+        className="relative mt-10 sm:mt-14"
+        onPointerDown={phase && finish}
+        onFocus={phase && finish}
+      >
+        {phase && <Thinking phase={phase} />}
+        <span
+          ref={caret}
+          aria-hidden
+          className="pointer-events-none absolute top-0 left-0 z-1 w-[3px] bg-blue opacity-0"
+        />
         {tabs.map(({ id }) => (
           <div
             key={id}
             id={`panel-${id}`}
             role="tabpanel"
             aria-labelledby={`tab-${id}`}
-            className={cn(id !== tab && "hidden", fade && "transition-opacity starting:opacity-0")}
+            className={cn(
+              id !== tab && "hidden",
+              fade && "transition-opacity starting:opacity-0",
+              phase === "thinking" && "pointer-events-none opacity-0",
+            )}
           >
             {answers[id]}
           </div>

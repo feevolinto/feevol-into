@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { Ask } from "@/components/landing/ask/Ask";
 import { matchTab } from "@/components/landing/ask/matchTab";
@@ -27,6 +27,10 @@ function open(address: string) {
 
 const selected = () => screen.getByRole("tab", { selected: true });
 const question = () => screen.getByLabelText("Your question");
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 beforeEach(() => {
   vi.stubGlobal("matchMedia", () => ({
@@ -59,6 +63,33 @@ test("choosing a tab asks its question and puts it in the address", async () => 
   expect(window.location.search).toBe("?tab=speaking");
   await userEvent.click(screen.getByRole("tab", { name: "Projects" }));
   expect(window.location.search).toBe("");
+});
+
+test("a chosen tab thinks, then writes its answer; reaching into it finishes it", () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("matchMedia", () => ({
+    matches: false,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+  Element.prototype.scrollIntoView = vi.fn();
+  Element.prototype.checkVisibility = () => true;
+  Range.prototype.getBoundingClientRect = () => ({ height: 0 }) as DOMRect;
+  open("/");
+  const answer = screen.getByText("Notes answer");
+  fireEvent.click(screen.getByRole("tab", { name: "Notes" }), { detail: 1 });
+  expect(screen.getByText("Thinking…")).toBeInTheDocument();
+  expect(answer).toHaveClass("opacity-0");
+  act(() => vi.advanceTimersByTime(1000));
+  expect(screen.getByText("Writing the answer…")).toBeInTheDocument();
+  expect(answer).not.toHaveClass("opacity-0");
+  fireEvent.pointerDown(answer);
+  expect(screen.queryByText("Writing the answer…")).toBeNull();
+
+  // The arrow keys do not wait.
+  fireEvent.keyDown(selected(), { key: "ArrowLeft" });
+  expect(screen.queryByText("Thinking…")).toBeNull();
+  expect(screen.getByText("Speaking answer")).not.toHaveClass("opacity-0");
 });
 
 test("arrow keys, Home and End move between tabs, and only the chosen one is a tab stop", () => {

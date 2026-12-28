@@ -7,15 +7,12 @@ export type Piece = {
   y: number;
   width: number;
   height: number;
-  /** Text is sketched as a solid bar, everything else as a dashed box. */
-  text: boolean;
 };
-
-const NOT_TEXT = "img, svg, button, input, textarea";
 
 /**
  * Reads a chapter's pieces from the page, so chapters need not describe themselves. A wrapper
- * round most of the chapter, or one without a size, counts as its children.
+ * round most of the chapter, or one without a size, counts as its children. What would stay unseen,
+ * such as the photos of a closed server part, is left out.
  */
 export function measurePieces(box: Element): Piece[] {
   const origin = box.getBoundingClientRect();
@@ -23,6 +20,7 @@ export function measurePieces(box: Element): Piece[] {
 
   function collect(parent: Element): Piece[] {
     return [...parent.children].flatMap((element) => {
+      if (getComputedStyle(element).opacity === "0") return [];
       const rect = element.getBoundingClientRect();
       const width = rect.width / scale;
       const height = rect.height / scale;
@@ -36,7 +34,6 @@ export function measurePieces(box: Element): Piece[] {
         y: (rect.y - origin.y) / scale,
         width,
         height,
-        text: !element.matches(NOT_TEXT) && !element.querySelector(NOT_TEXT),
       };
     });
   }

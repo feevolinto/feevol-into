@@ -33,7 +33,9 @@ import { cn } from "@/lib/cn";
 import { useMediaQuery, useReducedMotion } from "@/lib/media";
 
 /** At each stop of the tour: the flight, the build, and time to look. */
-const TOUR_STOP_MS = 5500;
+const TOUR_STOP_MS = 6500;
+/** Rewatching starts with a look at the empty canvas. The flight there takes part of it. */
+const BLANK_MS = 2400;
 const REVEAL_GAP_MS = 180;
 
 type Scenes = Partial<Record<ChapterId, Piece[]>>;
@@ -56,7 +58,7 @@ export function AboutCanvas() {
   const [position, setPosition] = useState<Position>({ place: 0, overview: false });
 
   const [tool, setTool] = useState<Tool>("pointer");
-  /** The place the tour is at, while there is one. */
+  /** The place the tour is at, while there is one. At 0 it shows the empty canvas from above. */
   const [tour, setTour] = useState<number>();
 
   const viewport = useRef<HTMLElement>(null);
@@ -124,17 +126,21 @@ export function AboutCanvas() {
 
   const visit = useEffectEvent((place: number) => {
     setHash(place, "replace");
-    camera.current?.flyTo(place, () => build(place));
+    if (place === 0) camera.current?.flyTo("overview");
+    else camera.current?.flyTo(place, () => build(place));
   });
 
   useEffect(() => {
     if (tour === undefined || !canvas) return;
     visit(tour);
-    const timer = setTimeout(() => {
-      if (tour + 1 < stops.length) return setTour(tour + 1);
-      setTour(undefined);
-      camera.current?.flyTo("overview");
-    }, TOUR_STOP_MS);
+    const timer = setTimeout(
+      () => {
+        if (tour + 1 < stops.length) return setTour(tour + 1);
+        setTour(undefined);
+        camera.current?.flyTo("overview");
+      },
+      tour === 0 ? BLANK_MS : TOUR_STOP_MS,
+    );
     // Whoever reaches for the canvas has taken over. The toolbar's own button stops it by itself.
     function takeOver(event: Event) {
       if ((event.target as Element).closest?.("[data-canvas-ui]")) return;
@@ -250,7 +256,15 @@ export function AboutCanvas() {
             onBuilt={finishBuild}
           />
         ))}
-        <FeevolCursor roams className={canvas ? "text-[1.5rem]" : "text-sm sm:text-base"} />
+        <FeevolCursor
+          roams
+          className={cn(
+            "transition-opacity",
+            canvas ? "text-[1.5rem]" : "text-sm sm:text-base",
+            // While the others drag, a cursor that only passes by is in the way.
+            Object.values(scenes).some(Boolean) && "opacity-0",
+          )}
+        />
       </div>
       {canvas && (
         <>
@@ -269,7 +283,7 @@ export function AboutCanvas() {
             onTour={() => setTour(tour === undefined ? 1 : undefined)}
             onRewatch={() => {
               takeApart();
-              setTour(1);
+              setTour(0);
             }}
             onRevealAll={revealAll}
             onStartOver={startOver}

@@ -40,7 +40,14 @@ export const ChapterFrame = memo(function ChapterFrame({
       tabIndex={-1}
       aria-labelledby={`${slug}-heading`}
       className={cn("mx-auto max-w-5xl px-4 py-16 outline-none", styles.chapter)}
-      style={{ "--x": `${x}px`, "--y": `${y}px` } as CSSProperties}
+      style={
+        {
+          "--x": `${x}px`,
+          "--y": `${y}px`,
+          // Pieces are dragged in from outside, where the class would cut them off.
+          contentVisibility: pieces && "visible",
+        } as CSSProperties
+      }
     >
       <div className={styles.box}>
         {empty && <EmptyFrame chapter={chapter} />}
