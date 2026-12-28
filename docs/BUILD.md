@@ -51,6 +51,8 @@ Open: work roles, companies, dates and one-liners; dates for the UP degree, the 
 
 Reference: `landing-projects.png`.
 
+Intro (`Intro`, `introScript`): on opening or reloading `/`, about 2.5s. The tagline, "that scale." dragged up to size by the Designer, "Feevol Into" small below. Any press, key or scroll skips it. Not on `/?tab=…`, on going back or on moves within the site.
+
 Hero, centred: "I design [portrait chip] solutions / that scale." with "that's me!" and its arrow pointing at the chip, a blue selection box with handles and two dashed offsets round "that scale.", an Engineer and a Designer cursor. Below: "I'm Feevol Into, a software engineer and product designer." / "Also a [Solutions Builder] and a [Tech Community Builder]". Then GitHub (https://github.com/feevolinto), LinkedIn (https://www.linkedin.com/in/feevolinto) with a ↗, `intofeevol@gmail.com` with a copy button that confirms, and "press C to leave a comment".
 
 Ask box: a prompt line and five real tabs (`role="tablist"`, arrow keys). Choosing one types its question into the box and swaps the answer. The tab is in the URL (`/?tab=notes`) and survives refresh. "or pick one" is handwritten beside the tabs. The user may also type: match words to a tab, and say so plainly when nothing matches.

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Caveat, Google_Sans_Code, Google_Sans_Flex } from "next/font/google";
 import type { ReactNode } from "react";
 
+import { introScript } from "@/components/landing/intro/introScript";
 import { CommentProvider } from "@/components/ui/CommentDialog";
 import { SiteHeader } from "@/components/ui/SiteHeader";
 import { site } from "@/content/site";
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // The theme script sets data-theme on <html> before React hydrates.
+    // The scripts set data-theme and data-intro on <html> before React hydrates.
     <html
       lang="en"
       className={cn(sans.variable, hand.variable, code.variable)}
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>
       <body>
         <a

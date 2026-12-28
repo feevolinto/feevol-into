@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 
 /** A whole run: taking hold, out, 3 seconds there, and back. */
 const RUN_MS = 6300;
+const INTRO_MS = 2500;
 
 /**
  * The Designer takes the frame by its corner and drags it, words and all, out to the broken line,
@@ -19,7 +20,9 @@ export function ScaleWords({ children }: { children: ReactNode }) {
   const last = useRef(0);
 
   useEffect(() => {
-    last.current = Date.now();
+    // The first run waits for the intro.
+    const wait = document.documentElement.dataset.intro ? INTRO_MS : 0;
+    last.current = Date.now() + wait;
   }, []);
 
   function replay() {

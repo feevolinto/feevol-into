@@ -88,6 +88,11 @@
   }
 }
 
+/* The page's entrances begin when the intro lets go. */
+[data-intro="on"] body *:not(.intro-screen, .intro-screen *) {
+  animation-play-state: paused !important;
+}
+
 /* 1.5px dots every 24px. */
 @utility dot-grid {
   background-image: radial-gradient(circle, var(--color-dot) 0.75px, transparent 1.25px);
@@ -187,6 +192,61 @@
 @utility drag-corner {
   @media (prefers-reduced-motion: no-preference) {
     animation: drag-corner 4800ms var(--delay, 0ms) backwards;
+  }
+}
+
+/* The intro, see introScript.ts. Its own animation tells the script when it has been up long enough. */
+@keyframes intro-hold {
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes intro-grow {
+  from {
+    scale: 0.35;
+  }
+}
+
+@keyframes intro-pull {
+  from {
+    translate: -32.5% -65%;
+  }
+}
+
+@utility intro-screen {
+  display: none;
+
+  [data-intro] & {
+    display: grid;
+    animation: intro-hold 2500ms;
+  }
+
+  [data-intro="out"] & {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 400ms ease;
+  }
+}
+
+/* The frame and the hand on its corner run together, as in drag-frame. */
+@utility intro-grow {
+  animation: enter-fade 200ms ease 450ms backwards;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation:
+      enter-fade 200ms ease 450ms backwards,
+      intro-grow 800ms var(--ease-move) 600ms backwards;
+  }
+}
+
+@utility intro-pull {
+  animation: enter-fade 200ms ease 450ms backwards;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation:
+      enter-fade 200ms ease 450ms backwards,
+      intro-pull 800ms var(--ease-move) 600ms backwards;
   }
 }
 
