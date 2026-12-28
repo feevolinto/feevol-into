@@ -31,7 +31,7 @@ export function Minimap({ built, frame, onGo }: MinimapProps) {
       aria-hidden
       data-canvas-ui
       onClick={go}
-      className="fixed right-16 bottom-5 z-20 hidden w-48 cursor-pointer overflow-hidden rounded-2xl border border-raise bg-panel shadow-lg shadow-ink/25 min-[1360px]:block"
+      className="fixed right-10 bottom-4 z-20 hidden w-40 cursor-pointer overflow-hidden rounded-xl border border-raise bg-panel shadow-lg shadow-ink/25 min-[1100px]:block"
       style={{ aspectRatio: `${WORLD.width} / ${WORLD.height}` }}
     >
       {stops.map(({ label, rect }, place) => {

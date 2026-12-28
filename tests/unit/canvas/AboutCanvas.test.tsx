@@ -246,6 +246,22 @@ test("the tour goes from chapter to chapter until the visitor takes over", () =>
   expect(place()).toBe("UP for CS");
 });
 
+test("once everything is built, the tour's button builds it all again", () => {
+  render(<AboutCanvas />);
+  fireEvent.click(buildButton("Reveal all"));
+  wait(800);
+  wait(1300);
+  wait(1600);
+  expect(screen.queryByRole("button", { name: "Reveal all" })).toBeNull();
+
+  fireEvent.click(buildButton("Rewatch"));
+  expect(place()).toBe("Where it started");
+  expect(content("up-for-cs")).toHaveAttribute("inert");
+  wait(800);
+  wait(1600);
+  expect(content("where-it-started")).not.toHaveAttribute("inert");
+});
+
 test("the hand pans from a link and does not follow it", () => {
   render(<AboutCanvas />);
   fireEvent.click(buildButton("Hand"));

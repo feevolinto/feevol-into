@@ -81,7 +81,7 @@ export function FeevolCursor({ className }: { className?: string }) {
       // Beside what has text or controls right under it. "lg:beside" is for what fills a small screen.
       const where = stop.dataset.feevol;
       const beside = where === "beside" || (where === "lg:beside" && wide.matches);
-      const [across, down] = beside ? [1.03, 0.3] : [0.9, 0.85];
+      const [across, down] = beside ? [1.03, where === "beside" ? 0.3 : -0.15] : [0.9, 0.85];
       visited.add(stop);
       current = stop;
       box.style.opacity = "0";

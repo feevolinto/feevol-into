@@ -40,7 +40,7 @@
   /* cameraAt(0) from stops.ts, until the script takes over. tan(atan2()) divides two lengths. */
   .world {
     --top: 36px;
-    --bottom: 84px;
+    --bottom: 72px;
     --fit: min(
       1.5,
       tan(atan2(100vw, 1555px)),

@@ -93,7 +93,7 @@ test("a flight starts and ends exactly on its views, and eases in the middle", (
 
 describe("stops", () => {
   test("the landing fills the window between the header and the toolbar", () => {
-    expect(cameraAt(0, view).scale).toBeCloseTo((900 - 36 - 84) / 972);
+    expect(cameraAt(0, view).scale).toBeCloseTo((900 - 36 - 72) / 972);
   });
 
   test("looking at a stop makes it the nearest one, at every supported size", () => {

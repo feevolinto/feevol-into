@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 
 import type { Position } from "@/components/canvas/controlCamera";
@@ -7,7 +6,6 @@ import { stops } from "@/components/canvas/stops";
 import { useComment } from "@/components/ui/CommentDialog";
 import { CheckIcon } from "@/components/ui/icons";
 import { type ChapterId, chapters } from "@/content/chapters";
-import { photos } from "@/content/photos";
 import { cn } from "@/lib/cn";
 import { toneVar } from "@/lib/tone";
 
@@ -16,6 +14,8 @@ type ToolbarProps = {
   built: ReadonlySet<ChapterId>;
   tool: Tool;
   touring: boolean;
+  /** Builds everything again, from the first chapter on. */
+  onRewatch: () => void;
   /** The camera writes the zoom here, so React does not render per frame. */
   percent: Ref<HTMLSpanElement>;
   onTool: (tool: Tool) => void;
@@ -27,7 +27,7 @@ type ToolbarProps = {
   onFit: () => void;
 };
 
-/** The canvas's tools: how much is built, chapters, pointer or hand, a tour, and the zoom. */
+/** The canvas's tools: chapters, pointer or hand, a tour, and the zoom. */
 export function Toolbar({
   position,
   built,
@@ -37,13 +37,14 @@ export function Toolbar({
   onTool,
   onGo,
   onTour,
+  onRewatch,
   onRevealAll,
   onStartOver,
   onZoom,
   onFit,
 }: ToolbarProps) {
   const { open } = useComment();
-  const { portrait } = photos;
+  const action = useRef<HTMLButtonElement>(null);
   const allBuilt = built.size === chapters.length;
 
   return (
@@ -51,29 +52,10 @@ export function Toolbar({
       role="toolbar"
       aria-label="Canvas"
       data-canvas-ui
-      className="fixed bottom-5 left-1/2 z-20 flex -translate-x-1/2 cursor-default items-center gap-0.5 rounded-3xl border border-raise bg-panel p-1.5 text-[0.9375rem] font-semibold whitespace-nowrap shadow-lg shadow-ink/25 min-[1360px]:left-16 min-[1360px]:translate-x-0"
+      className="fixed bottom-4 left-1/2 z-20 flex -translate-x-1/2 cursor-default items-center gap-0.5 rounded-2xl border border-raise bg-panel p-1 text-sm font-semibold whitespace-nowrap shadow-lg shadow-ink/25"
     >
       <p aria-live="polite" className="sr-only">
         {position.overview ? "Overview" : stops[position.place]!.label}
-      </p>
-      <span className="relative ml-1 size-9 shrink-0 overflow-hidden rounded-full bg-sky">
-        <Image
-          src={portrait.src}
-          width={portrait.width}
-          height={portrait.height}
-          alt=""
-          sizes="72px"
-          draggable={false}
-          className="absolute top-[6%] left-[-22%] w-[144%] max-w-none"
-        />
-      </span>
-      <p className="mr-1 ml-2 tabular-nums">
-        <span aria-hidden>
-          {built.size}/{chapters.length}
-        </span>
-        <span className="sr-only">
-          {built.size} of {chapters.length} chapters built
-        </span>
       </p>
       <ChapterMenu position={position} built={built} onGo={onGo} />
       <IconButton label="Pointer" pressed={tool === "pointer"} onClick={() => onTool("pointer")}>
@@ -91,32 +73,41 @@ export function Toolbar({
       </IconButton>
       <button
         type="button"
-        onClick={onTour}
-        className="flex min-h-11 items-center gap-2 rounded-2xl bg-blue px-4 text-on-blue transition-transform active:scale-97"
+        ref={action}
+        onClick={allBuilt && !touring ? onRewatch : onTour}
+        className="flex min-h-9 items-center gap-1.5 rounded-xl bg-blue px-3 text-on-blue transition-transform active:scale-97"
       >
-        <svg aria-hidden viewBox="0 0 12 12" className="size-3" fill="currentColor">
+        <svg aria-hidden viewBox="0 0 12 12" className="size-2.5" fill="currentColor">
           <path d={touring ? "M1 1h10v10H1z" : "M2 0.5 11 6 2 11.5z"} />
         </svg>
         {/* Both words share one cell, so the bar keeps its width. */}
-        <span className="grid *:col-start-1 *:row-start-1">
+        <span className="grid text-center *:col-start-1 *:row-start-1">
           <span aria-hidden={touring} className={cn(touring && "invisible")}>
-            Show me around
+            {allBuilt ? "Rewatch" : "Show me around"}
           </span>
           <span aria-hidden={!touring} className={cn(!touring && "invisible")}>
-            Stop the tour
+            Stop
           </span>
         </span>
       </button>
-      <TextButton disabled={allBuilt} onClick={onRevealAll}>
-        Reveal all
-      </TextButton>
+      {!allBuilt && (
+        <TextButton
+          onClick={() => {
+            // This button goes once all is built, so the keyboard's place moves on now.
+            action.current?.focus();
+            onRevealAll();
+          }}
+        >
+          Reveal all
+        </TextButton>
+      )}
       <Divider />
       <IconButton label="Zoom out" onClick={() => onZoom(0.8)}>
         <path d="M5 12h14" />
       </IconButton>
       <span
         ref={percent}
-        className="w-11 text-center font-code text-sm text-mute"
+        className="w-10 text-center font-code text-xs text-mute"
         suppressHydrationWarning
       />
       <IconButton label="Zoom in" onClick={() => onZoom(1.25)}>
@@ -196,7 +187,7 @@ function ChapterMenu({ position, built, onGo }: Pick<ToolbarProps, "position" | 
   );
 }
 
-const Divider = () => <span aria-hidden className="mx-1.5 h-6 w-px shrink-0 bg-raise" />;
+const Divider = () => <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-raise" />;
 
 type ButtonProps = {
   /** Stays focusable, so the keyboard keeps its place. */
@@ -209,14 +200,16 @@ type ButtonProps = {
 const look = (disabled?: boolean) =>
   disabled ? "opacity-40" : "active:scale-97 pointer-fine:not-aria-pressed:hover:bg-raise";
 
-function TextButton({ disabled, pressed, onClick, children }: ButtonProps) {
+function TextButton({ pressed, onClick, children }: Omit<ButtonProps, "disabled">) {
   return (
     <button
       type="button"
-      aria-disabled={disabled}
       aria-pressed={pressed}
-      onClick={disabled ? undefined : onClick}
-      className={cn("min-h-11 rounded-2xl px-3 transition aria-pressed:bg-raise", look(disabled))}
+      onClick={onClick}
+      className={cn(
+        "min-h-9 rounded-xl px-2.5 transition aria-pressed:bg-raise pointer-coarse:min-h-11",
+        look(),
+      )}
     >
       {children}
     </button>
@@ -241,14 +234,14 @@ function IconButton({
       aria-pressed={pressed}
       onClick={disabled ? undefined : onClick}
       className={cn(
-        "grid size-11 shrink-0 place-items-center rounded-2xl transition aria-expanded:bg-raise aria-pressed:bg-blue aria-pressed:text-on-blue",
+        "grid size-9 shrink-0 place-items-center rounded-xl transition aria-expanded:bg-raise aria-pressed:bg-blue aria-pressed:text-on-blue pointer-coarse:size-11",
         look(disabled),
       )}
     >
       <svg
         aria-hidden
         viewBox="0 0 24 24"
-        className="size-5"
+        className="size-[1.125rem]"
         fill="none"
         stroke="currentColor"
         strokeWidth={2}

@@ -6,11 +6,11 @@ import { AgentCursor } from "@/components/ui/AgentCursor";
 import { SelectionBox } from "@/components/ui/SelectionBox";
 import { cn } from "@/lib/cn";
 
-const REPLAY_AFTER_MS = 1800;
+const REPLAY_AFTER_MS = 2600;
 
 /**
- * The words grow out to the broken lines and settle in their frame, which stays still: on load,
- * and on each hover or tap. The two agents leave once the page is built.
+ * The Designer takes the frame by its corner and drags it, words and all, out to the broken line,
+ * then lets it settle: on load, and on each hover or tap. Both agents leave when it is done.
  */
 export function ScaleWords({ children }: { children: ReactNode }) {
   const [run, setRun] = useState(0);
@@ -23,33 +23,38 @@ export function ScaleWords({ children }: { children: ReactNode }) {
     setRun((current) => current + 1);
   }
 
+  // The frame and the hand on its corner share one delay, so they never part.
+  const drag = run === 0 ? "[--delay:650ms]" : "[--delay:300ms]";
   return (
     <span className="relative inline-block" onPointerEnter={replay}>
-      <SelectionBox className="enter px-[0.12em] [--delay:120ms]">
-        <span
-          key={run}
-          className={cn("inline-block origin-top scale-words", run === 0 && "[--delay:500ms]")}
-        >
-          {children}
-        </span>
-        <span
-          aria-hidden
-          className="absolute -inset-x-[0.19em] top-0 -bottom-[0.17em] border-2 border-dashed border-blue"
-        />
-        <span
-          aria-hidden
-          className="absolute -inset-x-[0.4em] top-0 -bottom-[0.37em] border-2 border-dashed border-blue"
-        />
-      </SelectionBox>
+      <span key={`frame-${run}`} className={cn("block origin-top-left drag-frame", drag)}>
+        <SelectionBox className="px-[0.12em]">{children}</SelectionBox>
+      </span>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -inset-x-[0.19em] top-0 -bottom-[0.17em] enter border-2 border-dashed border-blue"
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -inset-x-[0.4em] top-0 -bottom-[0.37em] enter border-2 border-dashed border-blue"
+      />
       <span className="pointer-events-none absolute inset-0 leave">
         <AgentCursor
           role="engineer"
           className="absolute top-[128%] -left-[10%] enter text-sm [--delay:450ms] [--from-x:-7rem] [--from-y:3rem] lg:top-1/2 lg:-left-[34%] lg:text-base"
         />
-        <AgentCursor
-          role="designer"
-          className="absolute top-[120%] left-[68%] enter text-sm [--delay:300ms] [--drift:-3s] [--from-x:6rem] [--from-y:4rem] lg:top-[58%] lg:left-[109%] lg:text-base"
-        />
+      </span>
+      <span
+        key={`hand-${run}`}
+        className={cn("pointer-events-none absolute inset-0 leave", run > 0 && "[--leave:2100ms]")}
+      >
+        <span className={cn("absolute inset-0 drag-corner", drag)}>
+          <AgentCursor
+            role="designer"
+            still
+            className="absolute top-full left-full enter text-sm [--from-x:4rem] [--from-y:3rem] lg:text-base"
+          />
+        </span>
       </span>
     </span>
   );

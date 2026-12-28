@@ -140,25 +140,45 @@
   }
 }
 
-/* Words growing until they touch the broken lines round their frame, then settling in it. */
-@keyframes scale-words {
+/* A frame dragged by its bottom right corner until it meets the broken line, then let go. The two
+   run together: at scale s the corner is (s - 1) of the frame's size away from its place. */
+@keyframes drag-frame {
   0% {
     scale: 0.35;
     animation-timing-function: var(--ease-move);
   }
 
-  55%,
-  68% {
-    scale: 1.2;
+  62%,
+  76% {
+    scale: 1.08;
     animation-timing-function: var(--ease-move);
   }
 }
 
-@utility scale-words {
-  animation: scale-words 1600ms var(--delay, 0ms) backwards;
+@keyframes drag-corner {
+  0% {
+    translate: -65% -65%;
+    animation-timing-function: var(--ease-move);
+  }
+
+  62%,
+  76% {
+    translate: 8% 8%;
+    animation-timing-function: var(--ease-move);
+  }
+}
+
+@utility drag-frame {
+  animation: drag-frame 1600ms var(--delay, 0ms) backwards;
 
   @media (prefers-reduced-motion: reduce) {
     animation: enter-fade 300ms ease backwards;
+  }
+}
+
+@utility drag-corner {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: drag-corner 1600ms var(--delay, 0ms) backwards;
   }
 }
 
@@ -181,7 +201,7 @@
 }
 
 @utility leave {
-  animation: leave 400ms ease 3200ms forwards;
+  animation: leave 400ms ease var(--leave, 3200ms) forwards;
 }
 
 /* A cursor at work: a short move, a pause, another move. Small enough to stay off nearby text. */

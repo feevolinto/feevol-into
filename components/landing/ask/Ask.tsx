@@ -88,13 +88,13 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
         <UrlTab onChange={followUrl} />
       </Suspense>
 
-      <div className="mx-auto max-w-[48rem] px-4">
+      <div className="mx-auto max-w-[42rem] px-4">
         <form
           data-feevol="lg:beside"
           onSubmit={ask}
-          className="flex items-center gap-1 rounded-[1.75rem] bg-raise p-1.5 pl-4 outline-blue has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-3 sm:gap-2 sm:p-2.5 sm:pl-7"
+          className="flex items-center gap-1 rounded-[1.75rem] bg-raise p-1.5 pl-4 outline-blue has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-3 sm:pl-5"
         >
-          <div className="relative min-w-0 grow text-base max-sm:tracking-tight max-[22.5rem]:text-sm sm:text-2xl">
+          <div className="relative min-w-0 grow text-base max-sm:tracking-tight max-[22.5rem]:text-sm">
             <input
               id="question"
               aria-label="Your question"
@@ -104,7 +104,7 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
               maxLength={120}
               autoComplete="off"
               enterKeyHint="go"
-              className="peer h-11 w-full caret-blue outline-none sm:h-12"
+              className="peer h-11 w-full caret-blue outline-none sm:h-10"
             />
             {/* The caret of the design, until the real one takes over. */}
             <span
@@ -118,7 +118,7 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
           <button
             type="submit"
             aria-label="Ask"
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-fg text-xl text-bg transition-transform active:scale-97 sm:size-12 sm:text-2xl"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-fg text-xl text-bg transition-transform active:scale-97 sm:size-10 pointer-coarse:size-11"
           >
             <ArrowIcon />
           </button>
@@ -131,7 +131,7 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
       <div className="relative mx-auto mt-3 flex w-fit flex-col items-center px-4 sm:mt-4">
         <span
           aria-hidden
-          className="mb-2 -rotate-3 font-hand text-2xl leading-none whitespace-nowrap max-sm:hidden lg:absolute lg:top-1/2 lg:left-full lg:mb-0 lg:-translate-y-1/2 xl:text-4xl"
+          className="mb-2 -rotate-3 font-hand text-2xl leading-none whitespace-nowrap max-sm:hidden lg:absolute lg:top-1/2 lg:left-full lg:mb-0 lg:-translate-y-1/2 xl:text-3xl"
         >
           or pick one
         </span>
@@ -140,7 +140,7 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
           role="tablist"
           aria-label="Questions"
           onKeyDown={onTabKeyDown}
-          className="flex flex-wrap justify-center gap-2 sm:gap-3"
+          className="flex flex-wrap justify-center gap-2"
         >
           {tabs.map(({ id, label, tone }) => (
             <button
@@ -153,7 +153,7 @@ export function Ask({ answers }: { answers: Record<TabId, ReactNode> }) {
               tabIndex={id === tab ? 0 : -1}
               onClick={(event) => pick(event, id)}
               className={cn(
-                "min-h-11 rounded-full px-4 font-semibold transition-transform active:scale-97 sm:px-5 sm:text-lg",
+                "min-h-11 rounded-full px-4 font-semibold transition-transform active:scale-97 sm:text-[0.9375rem] pointer-fine:sm:min-h-9",
                 id === tab ? toneFill[tone] : "bg-raise",
               )}
             >

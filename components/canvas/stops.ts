@@ -10,7 +10,7 @@ import {
 import { CHAPTER_SIZE, cellOrigin, chapters } from "@/content/chapters";
 
 /** Clear of the header above and the toolbar below. */
-export const SAFE_AREA: Insets = { top: 72, right: 24, bottom: 88, left: 24 };
+export const SAFE_AREA: Insets = { top: 72, right: 24, bottom: 76, left: 24 };
 
 /** The landing fills a 1440 x 900 window exactly. canvas.module.css has the same numbers. */
 const LANDING: Rect = { x: 261, y: 170, width: 1555, height: 972 };
@@ -43,7 +43,7 @@ export function placeOf(hash: string): number | undefined {
 }
 
 /** Clears the open folder from the header and the sentence from the toolbar. Also in canvas.module.css. */
-const LANDING_INSETS: Insets = { ...NO_INSETS, top: 36, bottom: 84 };
+const LANDING_INSETS: Insets = { ...NO_INSETS, top: 36, bottom: 72 };
 
 export function cameraAt(place: number, view: Size): Camera {
   const { rect } = stops[place]!;

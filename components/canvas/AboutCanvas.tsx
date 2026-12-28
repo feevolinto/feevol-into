@@ -158,11 +158,15 @@ export function AboutCanvas() {
     });
   }
 
-  function startOver() {
-    setTour(undefined);
+  function takeApart() {
     reveals.current.forEach(clearTimeout);
     setScenes({});
     clearBuilt();
+  }
+
+  function startOver() {
+    setTour(undefined);
+    takeApart();
     setHash(0, "replace");
     camera.current?.flyTo(0);
   }
@@ -252,7 +256,7 @@ export function AboutCanvas() {
         <>
           <span
             aria-hidden
-            className="pointer-events-none fixed inset-x-0 bottom-0 z-10 h-28 bg-linear-to-t from-bg from-20% via-bg/70 via-60% to-bg/0"
+            className="pointer-events-none fixed inset-x-0 bottom-0 z-10 h-24 bg-linear-to-t from-bg from-20% via-bg/70 via-60% to-bg/0"
           />
           <Toolbar
             position={position}
@@ -263,6 +267,10 @@ export function AboutCanvas() {
             onTool={setTool}
             onGo={goTo}
             onTour={() => setTour(tour === undefined ? 1 : undefined)}
+            onRewatch={() => {
+              takeApart();
+              setTour(1);
+            }}
             onRevealAll={revealAll}
             onStartOver={startOver}
             onZoom={(factor) => {
