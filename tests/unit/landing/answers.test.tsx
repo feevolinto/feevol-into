@@ -112,7 +112,7 @@ describe("Speaking", () => {
   it("opens the comment dialog from the invitation", async () => {
     setup();
     await userEvent.click(screen.getByRole("button", { name: "Invite me to speak" }));
-    expect(screen.getByRole("dialog", { name: "Leave a comment" })).toBeVisible();
+    expect(screen.getByRole("dialog", { name: "Let’s work together" })).toBeVisible();
   });
 });
 

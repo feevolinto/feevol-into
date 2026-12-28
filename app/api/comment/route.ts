@@ -44,9 +44,9 @@ function parse(text: string): (Comment & { website: string }) | null {
   const name = read("name").replace(/\s+/g, " ");
   const email = read("email");
   const message = read("message");
-  if (!message || message.length > commentLimits.message) return null;
+  if (!name || !message || message.length > commentLimits.message) return null;
   if (name.length > commentLimits.name || email.length > commentLimits.email) return null;
-  if (email && !/^[^\s@<>,;"]+@[^\s@<>,;"]+$/.test(email)) return null;
+  if (!/^[^\s@<>,;"]+@[^\s@<>,;"]+$/.test(email)) return null;
   return { name, email, message, website: read("website") };
 }
 
@@ -76,8 +76,8 @@ export async function POST(request: Request) {
         from: "Portfolio <onboarding@resend.dev>",
         to: site.email,
         subject: commentSubject(name),
-        text: `${message}\n\nFrom: ${name || "no name"}\nEmail: ${email || "not given"}`,
-        ...(email && { reply_to: email }),
+        text: `${message}\n\nFrom: ${name}\nEmail: ${email}`,
+        reply_to: email,
       }),
       signal: AbortSignal.timeout(10_000),
     });

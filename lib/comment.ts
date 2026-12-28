@@ -6,7 +6,7 @@ export const commentLimits = { name: 80, email: 254, message: 1500 };
 
 export function commentSubject(name?: string): string {
   const from = name?.trim();
-  return from ? `Comment from ${from}` : "Comment from your portfolio";
+  return from ? `Inquiry from ${from}` : "Inquiry from your portfolio";
 }
 
 /** Sends the comment to Feevol's inbox. False when it did not go through. */

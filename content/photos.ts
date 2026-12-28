@@ -4,6 +4,12 @@ export type Photo = { src: string; width: number; height: number; alt: string };
  * Every picture, keyed by the name docs/BUILD.md uses. Alt text says only what the picture shows.
  */
 export const photos = {
+  "aboitiz-moa-signing": {
+    src: "/images/aboitiz-moa-signing.webp",
+    width: 1400,
+    height: 1050,
+    alt: "Feevol holding a certificate of scholarship, with four others in front of an Aboitiz Future Leaders MOA signing banner",
+  },
   "ai-workshop": {
     src: "/images/ai-workshop.webp",
     width: 1400,
