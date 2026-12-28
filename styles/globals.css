@@ -195,6 +195,51 @@
   }
 }
 
+/* The two broken lines round a frame, drawn from its top left corner: first both at once, then the
+   outer one is pulled out further. Sizes, not `scale`, which would stretch the dashes; the boxes are
+   empty, so nothing else is laid out again. The hand sits in a box that runs like the outer line. */
+@keyframes draw-outline {
+  0% {
+    right: 104%;
+    bottom: 100%;
+    animation-timing-function: var(--ease-move);
+  }
+
+  55% {
+    right: -4%;
+    bottom: -8%;
+  }
+}
+
+@keyframes draw-outline-outer {
+  0% {
+    right: 104%;
+    bottom: 100%;
+    left: -4%;
+    animation-timing-function: var(--ease-move);
+  }
+
+  55%,
+  65% {
+    right: -4%;
+    bottom: -8%;
+    left: -4%;
+    animation-timing-function: var(--ease-move);
+  }
+}
+
+@utility draw-outline {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: draw-outline 1300ms var(--delay, 0ms) backwards;
+  }
+}
+
+@utility draw-outline-outer {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: draw-outline-outer 1300ms var(--delay, 0ms) backwards;
+  }
+}
+
 /* The intro, see introScript.ts. Its own animation tells the script when it has been up long enough. */
 @keyframes intro-hold {
   to {
