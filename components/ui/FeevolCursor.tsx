@@ -5,17 +5,15 @@ import { useEffect, useRef } from "react";
 import { AgentCursor } from "@/components/ui/AgentCursor";
 import { SelectionBox } from "@/components/ui/SelectionBox";
 import { cn } from "@/lib/cn";
-import { chooseRoam, chooseStop } from "@/lib/feevol";
+import { chooseRoam, glideTime } from "@/lib/feevol";
 
-/** Quiet time before a burst, so nothing chases a scroll or a camera flight. */
-const SETTLE_MS = 350;
-const GLIDE_MS = 700;
-const HOLD_MS = 900;
+const HOLD_MS = 2000;
 const FADE_MS = 200;
-/** What it sees to when something new comes into view, before it goes on roaming. */
-const STOPS_PER_BURST = 2;
-/** The pause between stops while roaming. */
-const ROAM_MS = 1200;
+const START_MS = 600;
+/** Scrolled further than this, the header no longer belongs to the top of the page. */
+const HEADER_LEFT = 80;
+/** The rest between one stop and the next. */
+const REST_MS = 2500;
 /** Screen pixels between the visitor's pointer and the cursor at which it fades. */
 const NEAR = 70;
 
@@ -28,8 +26,9 @@ type FeevolCursorProps = {
 };
 
 /**
- * Feevol's own cursor. It roams the `data-feevol` elements in view: it selects each and, the first
- * time, picks it up and puts it down. Those set to "hover" it goes over as a pointer does, and they
+ * Feevol's own cursor. It strolls round the `data-feevol` elements of the page at its own pace, and
+ * does not follow the visitor's scrolling or panning. It selects each and, the first time, picks it
+ * up and puts it down. Those set to "hover" it goes over as a pointer does, and they
  * show their `hover:` styles. It never clicks. It starts at `data-feevol-home`.
  * Decoration only. It works in the coordinates of its positioned parent, which may be scaled.
  */
@@ -40,18 +39,16 @@ export function FeevolCursor({ className, header = false }: FeevolCursorProps) {
 
   useEffect(() => {
     const parent = root.current?.parentElement;
-    if (!parent || !("IntersectionObserver" in window)) return;
+    // Decoration, so a browser too old to say what is visible goes without.
+    if (!parent || !("checkVisibility" in parent)) return;
     const pointer = cursor.current!;
     const box = selection.current!;
     const wide = window.matchMedia("(min-width: 1024px)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    const observed = new WeakSet<Element>();
     const visited = new WeakMap<HTMLElement, number>();
-    const inView = new Set<HTMLElement>();
     let current: HTMLElement | undefined;
     let placed = false;
-    let working = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let stopped = false;
     let over: HTMLElement | undefined;
@@ -69,9 +66,15 @@ export function FeevolCursor({ className, header = false }: FeevolCursorProps) {
       const { origin, scale, rect } = measure(element);
       // Room for the name, so it is not cut off at the right edge. A link there has to be reached.
       const room = over ? 0 : pointer.offsetWidth * scale + 8;
-      const x = Math.min(rect.left + rect.width * across, window.innerWidth - room);
+      let x = rect.left + rect.width * across;
+      if (rect.left >= 0 && rect.right <= window.innerWidth)
+        x = Math.min(x, window.innerWidth - room);
       const y = rect.top + rect.height * down;
+      const tip = pointer.getBoundingClientRect();
+      const time = glideTime(Math.hypot(x - tip.left, y - tip.top));
+      pointer.style.transitionDuration = `${time}ms, ${FADE_MS}ms`;
       pointer.style.transform = `translate(${(x - origin.left) / scale}px, ${(y - origin.top) / scale}px)`;
+      return time;
     }
 
     function select(element: Element) {
@@ -121,8 +124,7 @@ export function FeevolCursor({ className, header = false }: FeevolCursorProps) {
           pointer.style.transition = "";
         }
         pointer.style.opacity = "1";
-        moveTo(stop, across, down);
-        await wait(GLIDE_MS);
+        await wait(moveTo(stop, across, down));
       }
       placed = true;
       if (stopped || !stop.isConnected) return;
@@ -152,29 +154,30 @@ export function FeevolCursor({ className, header = false }: FeevolCursorProps) {
       box.style.opacity = "0";
     }
 
-    async function burst(roaming = false) {
-      if (working) return;
-      working = true;
-      pointer.removeAttribute("data-resting");
-      for (let count = 0; count < (roaming ? 1 : STOPS_PER_BURST) && !stopped; count++) {
-        const shown = [...inView].filter(isShown).map(describe);
-        const next = roaming ? chooseRoam(shown, current) : chooseStop(shown, current);
-        if (!next) break;
-        await visit(next);
+    async function roam() {
+      // Nobody is looking, the visitor is typing, or they asked for less motion.
+      const typing = document.activeElement?.matches("input, textarea");
+      if (!document.hidden && !(placed && (typing || reduced.matches))) {
+        const stops = findStops();
+        // It appears where it can be seen. From there it goes its own way.
+        const next = chooseRoam((placed ? stops : stops.filter(inViewport)).map(describe), current);
+        if (next) {
+          pointer.removeAttribute("data-resting");
+          await visit(next);
+          pointer.setAttribute("data-resting", "");
+        }
       }
-      working = false;
-      pointer.setAttribute("data-resting", "");
-      if (!stopped) roamLater();
+      if (!stopped) timer = setTimeout(() => void roam(), REST_MS);
     }
 
-    function roamLater() {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        // Nobody is looking, the visitor is typing, or they asked for less motion.
-        const typing = document.activeElement?.matches("input, textarea");
-        if (document.hidden || typing || reduced.matches) roamLater();
-        else void burst(true);
-      }, ROAM_MS);
+    // Looked up each time: chapters are built, and answers swapped, long after this has started.
+    function findStops() {
+      const stops = [...parent!.querySelectorAll<HTMLElement>("[data-feevol]")];
+      // The header stays with the visitor, so it is only part of the page at the top.
+      if (header && window.scrollY < HEADER_LEFT) {
+        stops.push(...document.querySelectorAll<HTMLElement>("header [data-feevol]"));
+      }
+      return stops.filter((stop) => isShown(stop) && !isScrolledAway(stop, parent!));
     }
 
     function describe(element: HTMLElement) {
@@ -182,50 +185,13 @@ export function FeevolCursor({ className, header = false }: FeevolCursorProps) {
       const tip = pointer.getBoundingClientRect();
       return {
         element,
-        visited: visited.has(element),
         lastVisit: visited.get(element) ?? 0,
         away: Math.hypot(
           rect.left + rect.width / 2 - tip.left,
           rect.top + rect.height / 2 - tip.top,
         ),
-        distance: Math.hypot(
-          rect.left + rect.width / 2 - window.innerWidth / 2,
-          rect.top + rect.height / 2 - window.innerHeight / 2,
-        ),
       };
     }
-
-    function settle() {
-      clearTimeout(timer);
-      timer = setTimeout(() => (working ? settle() : void burst()), SETTLE_MS);
-    }
-
-    const views = new IntersectionObserver(
-      (entries) => {
-        for (const { target, isIntersecting } of entries) {
-          if (isIntersecting) inView.add(target as HTMLElement);
-          else inView.delete(target as HTMLElement);
-        }
-        settle();
-      },
-      { threshold: 0.6 },
-    );
-
-    function findStops() {
-      const stops = [...parent!.querySelectorAll("[data-feevol]")];
-      if (header) stops.push(...document.querySelectorAll("header [data-feevol]"));
-      for (const stop of stops) {
-        if (observed.has(stop)) continue;
-        observed.add(stop);
-        views.observe(stop);
-      }
-    }
-
-    // Chapters are built, and answers swapped, long after this has started.
-    const changes = new MutationObserver(() => {
-      findStops();
-      settle();
-    });
 
     function giveWay(event: PointerEvent) {
       if (event.pointerType !== "mouse" || !placed) return;
@@ -235,15 +201,12 @@ export function FeevolCursor({ className, header = false }: FeevolCursorProps) {
       pointer.toggleAttribute("data-near", Math.hypot(dx, dy) < NEAR);
     }
 
-    findStops();
-    changes.observe(parent, { childList: true, subtree: true });
+    timer = setTimeout(() => void roam(), START_MS);
     window.addEventListener("pointermove", giveWay, { passive: true });
     return () => {
       stopped = true;
       over?.removeAttribute("data-feevol-over");
       clearTimeout(timer);
-      views.disconnect();
-      changes.disconnect();
       window.removeEventListener("pointermove", giveWay);
     };
   }, [header]);
@@ -266,7 +229,7 @@ export function FeevolCursor({ className, header = false }: FeevolCursorProps) {
       </span>
       <span
         ref={cursor}
-        className="group/feevol absolute top-0 left-0 block w-max opacity-0 [transition:transform_700ms_var(--ease-move),opacity_200ms_var(--ease-enter)]"
+        className="group/feevol absolute top-0 left-0 block w-max opacity-0 [transition:transform_1400ms_cubic-bezier(0.65,0,0.35,1),opacity_200ms_var(--ease-enter)]"
       >
         <AgentCursor
           role="feevol"
@@ -287,10 +250,27 @@ function isShown(element: HTMLElement) {
   if (!element.isConnected || element.closest("[data-folder]")) return false;
   if (!element.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return false;
   const { left, top, width, height } = element.getBoundingClientRect();
-  const layers = document.elementsFromPoint(left + width / 2, top + height / 2);
+  const x = left + width / 2;
+  const y = top + height / 2;
+  // What lies over it can only be told on the screen.
+  if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) return true;
+  const layers = document.elementsFromPoint(x, y);
   if (layers[0]?.closest("[data-canvas-ui], dialog")) return false;
   // A photo's own button may lie over it, but not another stop.
   return (
     layers.find((layer) => layer.closest("[data-feevol]"))?.closest("[data-feevol]") === element
   );
+}
+
+/** True for what a scroller inside the page hides, such as the other slides of the carousel. */
+function isScrolledAway(element: HTMLElement, page: Element) {
+  const { left, top, width, height } = element.getBoundingClientRect();
+  const x = left + width / 2;
+  const y = top + height / 2;
+  for (let box = element.parentElement; box && box !== page; box = box.parentElement) {
+    if (getComputedStyle(box).overflow === "visible") continue;
+    const edge = box.getBoundingClientRect();
+    if (x < edge.left || x > edge.right || y < edge.top || y > edge.bottom) return true;
+  }
+  return false;
 }

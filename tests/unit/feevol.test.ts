@@ -1,26 +1,6 @@
 import { expect, test } from "vitest";
 
-import { chooseRoam, chooseStop } from "@/lib/feevol";
-
-const near = { element: "near", visited: true, distance: 10 };
-const far = { element: "far", visited: false, distance: 400 };
-const farther = { element: "farther", visited: false, distance: 500 };
-
-test("goes to the nearest stop it has not visited", () => {
-  expect(chooseStop([farther, near, far], "near")).toBe("far");
-});
-
-test("rests when there is nothing new and its stop is still in view", () => {
-  expect(chooseStop([near], "near")).toBeUndefined();
-});
-
-test("follows the visitor back to a stop it has visited", () => {
-  expect(chooseStop([near], "far")).toBe("near");
-});
-
-test("has nowhere to go without stops", () => {
-  expect(chooseStop([], undefined)).toBeUndefined();
-});
+import { chooseRoam, glideTime } from "@/lib/feevol";
 
 const stop = (element: string, lastVisit: number, away = 500) => ({ element, lastVisit, away });
 
@@ -37,4 +17,16 @@ test("roaming crosses the page when it can", () => {
     "far",
   );
   expect(chooseRoam([beside], undefined)).toBe("beside");
+});
+
+test("roaming takes near stops first, and the nearest when none is in reach", () => {
+  expect(chooseRoam([stop("away", 0, 3000), stop("near", 9)], undefined)).toBe("near");
+  expect(chooseRoam([stop("away", 0, 3000), stop("less", 9, 1200)], undefined)).toBe("less");
+  expect(chooseRoam([], undefined)).toBeUndefined();
+});
+
+test("glides are slow, and longer for a longer way", () => {
+  expect(glideTime(50)).toBe(1400);
+  expect(glideTime(500)).toBe(2000);
+  expect(glideTime(5000)).toBe(3600);
 });
